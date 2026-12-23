@@ -1,0 +1,74 @@
+# GEMINI.md — Guida Operativa PrezzoPieno
+
+## Identità del Progetto
+- **Nome:** PrezzoPieno
+- **Package:** `io.github.prezzopieno`
+- **Licenza:** GPL-3.0 (`LICENSE`)
+- **Obiettivo:** app Android nativa open source, privacy-first, zero backend e zero API key per consultare i prezzi ufficiali carburanti in Italia (Open Data MIMIT).
+
+## Struttura Repository
+- `app/src/main/java/io/github/prezzopieno/`
+  - `data/` — parser streaming CSV MIMIT (`parser/`), database Room (`local/`), client OkHttp MIMIT/OSpz/Photon (`remote/`), DataStore (`preferences/`), `LocationManager` nativo (`location/`), WorkManager (`sync/`).
+  - `domain/` — modelli (`model/`), utilità matematiche/geografiche (`util/`), use case (`usecase/`).
+  - `ui/` — design system (`theme/`), componenti vettoriali (`components/`), schermate (`explore/`, `detail/`, `favorites/`, `settings/`, `onboarding/`, `navigation/`).
+- `app/src/test/java/io/github/prezzopieno/` — unit test JVM (parser CSV, normalizzatore, Haversine, convenienza, filtri/regola GPL).
+- `scripts/` — `setup-dev-env.sh`, `teardown-dev-env.sh`, `build-and-install.sh`.
+- `docs/` — `ARCHITECTURE.md`, `DECISIONS.md`, `DEVELOPMENT.md`, `RELEASE_GUIDE.md`, `COMPLIANCE_AND_LICENSES.md`.
+- `fastlane/metadata/android/it-IT/` — metadati per F-Droid / IzzyOnDroid / store.
+- `.github/workflows/` — `ci.yml` (test/lint/debug APK) e `release.yml` (tag `v*.*.*`, APK/AAB, SHA256SUMS, GitHub Release).
+
+## Comandi Principali
+```bash
+# 1. Prepara SDK isolato e .local/env.sh (riutilizza SDK valido se presente, oppure --isolated)
+./scripts/setup-dev-env.sh --isolated
+
+# 2. Carica JDK 17/21 e ANDROID_HOME nella shell corrente
+source .local/env.sh
+
+# 3. Verifica task Gradle
+./gradlew tasks --console=plain
+
+# 4. Unit test JVM
+./gradlew testDebugUnitTest --console=plain
+
+# 5. Lint
+./gradlew lintDebug --console=plain
+
+# 6. Build APK debug e release (R8)
+./gradlew assembleDebug --console=plain
+./gradlew assembleRelease --console=plain
+
+# 7. Build + installa su dispositivo adb + arresta daemon
+./scripts/build-and-install.sh
+
+# 8. Arresto immediato daemon Gradle (sempre a fine sessione)
+./gradlew --stop
+
+# 9. Rimozione totale ambiente isolato, cache e build (codice intatto)
+./scripts/teardown-dev-env.sh
+```
+
+> **Nota JDK:** Gradle 8.11.1 richiede JDK 17 o 21 (non JDK 25+). `scripts/setup-dev-env.sh` rileva automaticamente JDK 17/21 e salva `JAVA_HOME` in `.local/env.sh`.
+
+## Vincoli Architetturali & Privacy (Non Negoziabili)
+1. **Zero Backend & Zero API Key:** nessun server proprietario, nessun login, nessun token.
+2. **Zero Google Play Services / Analytics / Crashlytics / Pubblicità:** usa esclusivamente `LocationManager` / `LocationManagerCompat` nativo Android.
+3. **GPS locale:** le coordinate GPS non devono mai lasciare il dispositivo né essere scritte in log nelle build release.
+4. **Unico traffico di rete ammesso:**
+   - CSV ufficiali MIMIT (`anagrafica_impianti_attivi.csv`, `prezzo_alle_8.csv`) via HTTPS.
+   - Tile vettoriali OpenFreeMap (`tiles.openfreemap.org`).
+   - On-demand su azione esplicita: scheda live singolo impianto via `idImpianto` (`carburanti.mise.gov.it/ospzApi/...`) e geocoding Photon Komoot (`photon.komoot.io`) solo se la ricerca locale non trova risultati e l'utente conferma.
+5. **Sicurezza build FOSS:** `android:allowBackup="false"`, `dependenciesInfo { includeInApk = false; includeInBundle = false }`, nessun segreto/keystore nel repository.
+6. **UI solo vettoriale:** zero immagini raster/AI, zero gradienti neon, zero glassmorphism, zero emoji come icone UI. Palette editoriale stradale Material 3 con `fontFeatureSettings = "tnum"` sui prezzi.
+
+## Convenzioni di Codice
+- Kotlin idiomatico, Clean Architecture 3-layer pragmatica (`data`, `domain`, `ui`), MVVM + `StateFlow` (UDF).
+- DI manuale tramite `AppContainer` (unico annotation processor: KSP per Room).
+- Naming italiano nella UI e nei testi utente; codice, commenti tecnici e commit in inglese.
+- Regola GPL Italia obbligatoria: se il filtro servizio è `SELF_ONLY` e il carburante attivo è `GPL`, applicare automaticamente `SERVED_ONLY` con avviso informativo `GPL: solo servito`.
+
+## Regola di Documentazione Autoprogressiva (Obbligatoria)
+Ogni modifica a contratti dati, dipendenze, architettura, schermate o flussi di rilascio **deve** aggiornare nello stesso ciclo di lavoro:
+1. `CHANGELOG.md` (sezione `[Unreleased]`, formato Keep a Changelog + SemVer);
+2. `docs/ARCHITECTURE.md` (se cambiano layer, DB, flussi o dipendenze);
+3. `docs/DECISIONS.md` (nuovo ADR sintetico per ogni scelta tecnica rilevante).

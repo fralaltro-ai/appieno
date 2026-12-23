@@ -1,0 +1,16 @@
+PrezzoPieno è un'app Android open source (GPL-3.0), leggera e privacy-first per consultare i prezzi ufficiali dei carburanti in Italia (GPL, Benzina, Gasolio e Metano) dai dataset Open Data del Ministero delle Imprese e del Made in Italy (Osservaprezzi Carburanti, IODL 2.0).
+
+Caratteristiche principali:
+• Zero backend, zero account, zero API key e zero pubblicità.
+• Privacy totale: la posizione GPS non lascia mai il dispositivo ed è gestita tramite LocationManager nativo (nessun Google Play Services).
+• Database locale Room (SQLite): ricerche, filtri, distanze e preferiti funzionano anche offline.
+• Profilo carburanti rapido con supporto Bi-Fuel (switch 1-tap, es. GPL / Benzina) e toggle Standard / Speciali.
+• Regola GPL Italia: se filtri per "Solo Self" con GPL attivo, mostra automaticamente il Servito con avviso dedicato.
+• Mappa vettoriale MapLibre + OpenFreeMap (temi chiaro/scuro) con clustering, pillole prezzo per percentile e vista Lista.
+• Calcolatore "Conviene deviare?" per confrontare il costo reale del pieno inclusa deviazione A/R.
+• Navigazione esterna universale via intent geo: (Organic Maps, OsmAnd, Google Maps, Waze, Magic Earth).
+• Verifica live singolo impianto e geocoding Photon/Komoot solo su azione esplicita dell'utente.
+
+Fonti e attribuzioni:
+• Prezzi: Ministero delle Imprese e del Made in Italy – Osservaprezzi Carburanti (IODL 2.0). App indipendente non affiliata al Ministero.
+• Mappe: © OpenStreetMap contributors (ODbL) tramite OpenFreeMap.

@@ -1,0 +1,127 @@
+package io.github.prezzopieno.domain.model
+
+data class Station(
+    val idImpianto: Long,
+    val gestore: String,
+    val bandiera: String,
+    val tipoImpianto: String,
+    val nomeImpianto: String,
+    val indirizzo: String,
+    val comune: String,
+    val provincia: String,
+    val lat: Double,
+    val lon: Double,
+    val isWhitePump: Boolean
+) {
+    val isHighway: Boolean
+        get() = tipoImpianto.equals("Autostradale", ignoreCase = true)
+
+    val displayName: String
+        get() = nomeImpianto.ifBlank {
+            if (isWhitePump) "Pompa Bianca" else bandiera.ifBlank { "Distributore" }
+        }
+
+    val fullAddress: String
+        get() = buildString {
+            if (indirizzo.isNotBlank()) append(indirizzo)
+            if (comune.isNotBlank()) {
+                if (isNotEmpty()) append(", ")
+                append(comune)
+            }
+            if (provincia.isNotBlank()) {
+                if (isNotEmpty()) append(" ($provincia)") else append(provincia)
+            }
+        }
+}
+
+data class FuelPrice(
+    val idImpianto: Long,
+    val descCarburante: String,
+    val fuelCategory: FuelCategory,
+    val isSpecial: Boolean,
+    val price: Double,
+    val isSelf: Boolean,
+    val updatedAtMillis: Long
+)
+
+data class StationWithPrice(
+    val station: Station,
+    val selectedPrice: FuelPrice,
+    val distanceKm: Double?,
+    val deltaFromAverage: Double?,
+    val priceTier: PriceTier,
+    val estimatedTotalCost: Double?,
+    val isFavorite: Boolean
+)
+
+data class ZoneStats(
+    val count: Int,
+    val averagePrice: Double?,
+    val minPrice: Double?,
+    val maxPrice: Double?,
+    val p25: Double?,
+    val p75: Double?
+)
+
+data class FilterResult(
+    val items: List<StationWithPrice>,
+    val stats: ZoneStats,
+    val gplSelfFallbackActive: Boolean,
+    val availableBrands: List<String>
+)
+
+data class StationDetail(
+    val station: Station,
+    val prices: List<FuelPrice>,
+    val isFavorite: Boolean
+)
+
+data class UserPreferences(
+    val onboardingCompleted: Boolean = false,
+    val primaryFuel: FuelCategory = FuelCategory.GPL,
+    val secondaryFuel: FuelCategory? = FuelCategory.BENZINA,
+    val activeFuel: FuelCategory = FuelCategory.GPL,
+    val includeSpecialFuels: Boolean = false,
+    val serviceFilter: ServiceFilter = ServiceFilter.ALL,
+    val radiusKm: Int = 10,
+    val roadTypeFilter: RoadTypeFilter = RoadTypeFilter.ALL,
+    val selectedBrands: Set<String> = emptySet(),
+    val whitePumpsOnly: Boolean = false,
+    val freshnessFilter: FreshnessFilter = FreshnessFilter.ALL,
+    val maxPrice: Double? = null,
+    val sortMode: SortMode = SortMode.PRICE_ASC,
+    val tankLiters: Int = 35,
+    val consumptionKmPerL: Double = 14.0,
+    val dailyWifiSyncEnabled: Boolean = false,
+    val preferredNavPackage: String? = null
+)
+
+data class SyncInfo(
+    val extractionDate: String?,
+    val syncedAtMillis: Long,
+    val stationCount: Int,
+    val priceCount: Int
+)
+
+data class GeocodingResult(
+    val displayName: String,
+    val subtitle: String,
+    val lat: Double,
+    val lon: Double
+)
+
+data class LiveStationPrice(
+    val descCarburante: String,
+    val price: Double,
+    val isSelf: Boolean,
+    val updatedAtText: String
+)
+
+data class LiveStationInfo(
+    val idImpianto: Long,
+    val name: String,
+    val address: String,
+    val brand: String,
+    val lastUpdatedText: String?,
+    val prices: List<LiveStationPrice>
+)

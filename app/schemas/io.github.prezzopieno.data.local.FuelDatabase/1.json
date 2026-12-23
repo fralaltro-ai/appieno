@@ -1,0 +1,309 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "96e280b1e72b57981e92e801170499bc",
+    "entities": [
+      {
+        "tableName": "stations",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`idImpianto` INTEGER NOT NULL, `gestore` TEXT NOT NULL, `bandiera` TEXT NOT NULL, `tipoImpianto` TEXT NOT NULL, `nomeImpianto` TEXT NOT NULL, `indirizzo` TEXT NOT NULL, `comune` TEXT NOT NULL, `provincia` TEXT NOT NULL, `lat` REAL NOT NULL, `lon` REAL NOT NULL, `isWhitePump` INTEGER NOT NULL, PRIMARY KEY(`idImpianto`))",
+        "fields": [
+          {
+            "fieldPath": "idImpianto",
+            "columnName": "idImpianto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gestore",
+            "columnName": "gestore",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bandiera",
+            "columnName": "bandiera",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipoImpianto",
+            "columnName": "tipoImpianto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nomeImpianto",
+            "columnName": "nomeImpianto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "indirizzo",
+            "columnName": "indirizzo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "comune",
+            "columnName": "comune",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "provincia",
+            "columnName": "provincia",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lat",
+            "columnName": "lat",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lon",
+            "columnName": "lon",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isWhitePump",
+            "columnName": "isWhitePump",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "idImpianto"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_stations_lat_lon",
+            "unique": false,
+            "columnNames": [
+              "lat",
+              "lon"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_stations_lat_lon` ON `${TABLE_NAME}` (`lat`, `lon`)"
+          },
+          {
+            "name": "index_stations_comune",
+            "unique": false,
+            "columnNames": [
+              "comune"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_stations_comune` ON `${TABLE_NAME}` (`comune`)"
+          },
+          {
+            "name": "index_stations_provincia",
+            "unique": false,
+            "columnNames": [
+              "provincia"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_stations_provincia` ON `${TABLE_NAME}` (`provincia`)"
+          },
+          {
+            "name": "index_stations_bandiera",
+            "unique": false,
+            "columnNames": [
+              "bandiera"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_stations_bandiera` ON `${TABLE_NAME}` (`bandiera`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "fuel_prices",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `idImpianto` INTEGER NOT NULL, `descCarburante` TEXT NOT NULL, `fuelCategory` TEXT NOT NULL, `isSpecial` INTEGER NOT NULL, `price` REAL NOT NULL, `isSelf` INTEGER NOT NULL, `updatedAtMillis` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idImpianto",
+            "columnName": "idImpianto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descCarburante",
+            "columnName": "descCarburante",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fuelCategory",
+            "columnName": "fuelCategory",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isSpecial",
+            "columnName": "isSpecial",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "price",
+            "columnName": "price",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isSelf",
+            "columnName": "isSelf",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtMillis",
+            "columnName": "updatedAtMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_fuel_prices_idImpianto",
+            "unique": false,
+            "columnNames": [
+              "idImpianto"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_fuel_prices_idImpianto` ON `${TABLE_NAME}` (`idImpianto`)"
+          },
+          {
+            "name": "index_fuel_prices_fuelCategory_isSpecial_price",
+            "unique": false,
+            "columnNames": [
+              "fuelCategory",
+              "isSpecial",
+              "price"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_fuel_prices_fuelCategory_isSpecial_price` ON `${TABLE_NAME}` (`fuelCategory`, `isSpecial`, `price`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "favorites",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`idImpianto` INTEGER NOT NULL, `addedAtMillis` INTEGER NOT NULL, PRIMARY KEY(`idImpianto`))",
+        "fields": [
+          {
+            "fieldPath": "idImpianto",
+            "columnName": "idImpianto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "addedAtMillis",
+            "columnName": "addedAtMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "idImpianto"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "sync_metadata",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `extractionDate` TEXT, `syncedAtMillis` INTEGER NOT NULL, `anagraficaEtag` TEXT, `anagraficaLastModified` TEXT, `prezziEtag` TEXT, `prezziLastModified` TEXT, `stationCount` INTEGER NOT NULL, `priceCount` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "extractionDate",
+            "columnName": "extractionDate",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "syncedAtMillis",
+            "columnName": "syncedAtMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anagraficaEtag",
+            "columnName": "anagraficaEtag",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "anagraficaLastModified",
+            "columnName": "anagraficaLastModified",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "prezziEtag",
+            "columnName": "prezziEtag",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "prezziLastModified",
+            "columnName": "prezziLastModified",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "stationCount",
+            "columnName": "stationCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "priceCount",
+            "columnName": "priceCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '96e280b1e72b57981e92e801170499bc')"
+    ]
+  }
+}

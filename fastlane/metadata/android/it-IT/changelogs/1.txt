@@ -1,0 +1,1 @@
+Prima versione PrezzoPieno: dataset ufficiali MIMIT in locale, mappa MapLibre + OpenFreeMap, profilo Bi-Fuel, regola GPL solo servito, calcolo convenienza, preferiti offline, verifica live on-demand e piena conformità privacy/FOSS.

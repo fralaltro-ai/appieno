@@ -29,3 +29,9 @@
 - **Contesto:** I framework DI basati su annotation processing aumentano tempi di build e consumo RAM in ambienti leggeri CLI.
 - **Decisione:** Usare un semplice `AppContainer` inizializzato in `PrezzoPienoApp`; l'unico annotation processor del progetto è KSP per Room.
 - **Conseguenze:** Build più rapide, minore uso di memoria, codice esplicito e immediato da leggere.
+
+## ADR-006: Ricerca sul percorso via OSRM pubblico on-demand + fallback linea d'aria
+- **Stato:** Accettato
+- **Contesto:** L'utente vuole cercare i distributori lungo un tragitto verso una destinazione senza API key, backend proprietario né servizi a pagamento.
+- **Decisione:** Usare il server demo pubblico gratuito OSRM (`router.project-osrm.org`, dati OpenStreetMap) solo su azione esplicita dell'utente (`OsrmRouteClient`), filtrando in locale gli impianti in Room entro un corridoio selezionabile (`1`, `2`, `5` km) calcolato con `GeoMath.distanceToPolylineKm`. Se offline o in errore, ripiegare automaticamente su un segmento interpolato in linea d'aria contrassegnato dal badge `Offline`.
+- **Conseguenze:** Zero chiavi API e zero costi; il server demo OSRM non garantisce SLA elevati, quindi il fallback offline mantiene la funzione sempre utilizzabile.

@@ -8,12 +8,14 @@ import io.github.prezzopieno.AppContainer
 import io.github.prezzopieno.data.local.toDomain
 import io.github.prezzopieno.data.location.LocationOutcome
 import io.github.prezzopieno.data.remote.SyncOutcome
+import io.github.prezzopieno.domain.model.ActiveRoute
 import io.github.prezzopieno.domain.model.FilterResult
 import io.github.prezzopieno.domain.model.FreshnessFilter
 import io.github.prezzopieno.domain.model.FuelCategory
 import io.github.prezzopieno.domain.model.GeocodingResult
 import io.github.prezzopieno.domain.model.LiveStationInfo
 import io.github.prezzopieno.domain.model.RoadTypeFilter
+import io.github.prezzopieno.domain.model.RoutePoint
 import io.github.prezzopieno.domain.model.ServiceFilter
 import io.github.prezzopieno.domain.model.SortMode
 import io.github.prezzopieno.domain.model.Station
@@ -23,6 +25,7 @@ import io.github.prezzopieno.domain.model.UserPreferences
 import io.github.prezzopieno.domain.model.ZoneStats
 import io.github.prezzopieno.domain.usecase.StationPriceCandidate
 import io.github.prezzopieno.domain.util.GeoMath
+import io.github.prezzopieno.domain.util.NavigationUriBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,7 +68,17 @@ data class ExploreUiState(
     val selectedStationDetail: StationDetail? = null,
     val liveInfo: LiveStationInfo? = null,
     val isLoadingLive: Boolean = false,
-    val liveError: String? = null
+    val liveError: String? = null,
+    val activeRoute: ActiveRoute? = null,
+    val fitRouteBoundsToken: Int = 0,
+    val isCalculatingRoute: Boolean = false,
+    val routeError: String? = null,
+    val routeDestQuery: String = "",
+    val routeDestLocalResults: List<Station> = emptyList(),
+    val routeDestPhotonResults: List<GeocodingResult> = emptyList(),
+    val isRoutePhotonSearching: Boolean = false,
+    val routePhotonError: String? = null,
+    val routeCorridorKm: Double = 2.0
 )
 
 class ExploreViewModel(
@@ -76,7 +89,9 @@ class ExploreViewModel(
     val uiState: StateFlow<ExploreUiState> = _uiState.asStateFlow()
 
     private val queryCenter = MutableStateFlow(MapCenter(41.9028, 12.4964, 6.0))
+    private val activeRouteFlow = MutableStateFlow<ActiveRoute?>(null)
     private var searchJob: Job? = null
+    private var routeSearchJob: Job? = null
     private var initialSyncAttempted = false
 
     init {
@@ -89,14 +104,16 @@ class ExploreViewModel(
                 container.preferencesRepository.preferences,
                 container.fuelDao.observeFavoriteIds(),
                 container.syncRepository.observeSyncInfo(),
-                queryCenter
-            ) { prefs, favIds, syncInfo, center ->
-                Quad(prefs, favIds.toSet(), syncInfo, center)
-            }.collectLatest { (prefs, favIds, syncInfo, center) ->
+                queryCenter,
+                activeRouteFlow
+            ) { prefs, favIds, syncInfo, center, route ->
+                Quint(prefs, favIds.toSet(), syncInfo, center, route)
+            }.collectLatest { (prefs, favIds, syncInfo, center, route) ->
                 _uiState.update {
                     it.copy(
                         prefs = prefs,
-                        syncInfo = syncInfo
+                        syncInfo = syncInfo,
+                        activeRoute = route
                     )
                 }
 
@@ -105,7 +122,7 @@ class ExploreViewModel(
                     triggerSync(force = false)
                 }
 
-                refreshStations(prefs, favIds, center)
+                refreshStations(prefs, favIds, center, route)
             }
         }
     }
@@ -113,11 +130,16 @@ class ExploreViewModel(
     private suspend fun refreshStations(
         prefs: UserPreferences,
         favoriteIds: Set<Long>,
-        center: MapCenter
+        center: MapCenter,
+        activeRoute: ActiveRoute?
     ) {
         _uiState.update { it.copy(isLoadingList = true) }
         val result = withContext(Dispatchers.IO) {
-            val box = GeoMath.boundingBox(center.lat, center.lon, prefs.radiusKm.toDouble())
+            val box = if (activeRoute != null && activeRoute.points.size >= 2) {
+                GeoMath.polylineBoundingBox(activeRoute.points, activeRoute.corridorKm)
+            } else {
+                GeoMath.boundingBox(center.lat, center.lon, prefs.radiusKm.toDouble())
+            }
             val rows = container.fuelDao.getStationsWithPricesInBounds(
                 minLat = box.minLat,
                 maxLat = box.maxLat,
@@ -156,7 +178,9 @@ class ExploreViewModel(
                 prefs = prefs,
                 centerLat = center.lat,
                 centerLon = center.lon,
-                favoriteIds = favoriteIds
+                favoriteIds = favoriteIds,
+                routePolyline = activeRoute?.points,
+                routeCorridorKm = activeRoute?.corridorKm
             )
         }
         _uiState.update {
@@ -432,20 +456,151 @@ class ExploreViewModel(
         }
     }
 
+    fun onRouteDestQueryChange(query: String) {
+        _uiState.update {
+            it.copy(
+                routeDestQuery = query,
+                routeDestPhotonResults = emptyList(),
+                routePhotonError = null,
+                routeError = null
+            )
+        }
+        routeSearchJob?.cancel()
+        if (query.trim().length < 2) {
+            _uiState.update { it.copy(routeDestLocalResults = emptyList()) }
+            return
+        }
+        routeSearchJob = viewModelScope.launch {
+            val results = withContext(Dispatchers.IO) {
+                container.fuelDao.searchStations(query.trim(), limit = 15).map { it.toDomain() }
+            }
+            _uiState.update { it.copy(routeDestLocalResults = results) }
+        }
+    }
+
+    fun searchRouteDestPhoton() {
+        val q = _uiState.value.routeDestQuery.trim()
+        if (q.length < 2) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isRoutePhotonSearching = true, routePhotonError = null) }
+            container.photonGeocoder.searchAddress(q)
+                .onSuccess { list ->
+                    _uiState.update {
+                        it.copy(
+                            isRoutePhotonSearching = false,
+                            routeDestPhotonResults = list,
+                            routePhotonError = if (list.isEmpty()) "Nessuna destinazione trovata su OpenStreetMap." else null
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isRoutePhotonSearching = false,
+                            routePhotonError = err.message ?: "Errore ricerca Photon"
+                        )
+                    }
+                }
+        }
+    }
+
+    fun setRouteCorridorKm(km: Double) {
+        _uiState.update { it.copy(routeCorridorKm = km) }
+        val current = activeRouteFlow.value
+        if (current != null && current.corridorKm != km) {
+            activeRouteFlow.value = current.copy(corridorKm = km)
+        }
+    }
+
+    fun calculateRouteTo(destLat: Double, destLon: Double, destLabel: String, onComplete: () -> Unit = {}) {
+        val originCenter = queryCenter.value
+        val originLabel = if (_uiState.value.hasUserLocation) "Posizione attuale" else "Centro mappa"
+        val corridorKm = _uiState.value.routeCorridorKm
+        viewModelScope.launch {
+            _uiState.update { it.copy(isCalculatingRoute = true, routeError = null) }
+            val result = container.osrmRouteClient.fetchRoute(
+                originLat = originCenter.lat,
+                originLon = originCenter.lon,
+                destLat = destLat,
+                destLon = destLon
+            )
+            val route = result.fold(
+                onSuccess = { osrm ->
+                    ActiveRoute(
+                        originLabel = originLabel,
+                        destinationLabel = destLabel,
+                        points = osrm.points,
+                        corridorKm = corridorKm,
+                        routeDistanceKm = osrm.distanceKm,
+                        isOfflineFallback = false
+                    )
+                },
+                onFailure = {
+                    val start = RoutePoint(originCenter.lat, originCenter.lon)
+                    val end = RoutePoint(destLat, destLon)
+                    val line = GeoMath.interpolateLine(start, end, steps = 24)
+                    val approxKm = GeoMath.haversineKm(originCenter.lat, originCenter.lon, destLat, destLon)
+                    ActiveRoute(
+                        originLabel = originLabel,
+                        destinationLabel = destLabel,
+                        points = line,
+                        corridorKm = corridorKm,
+                        routeDistanceKm = approxKm,
+                        isOfflineFallback = true
+                    )
+                }
+            )
+            activeRouteFlow.value = route
+            _uiState.update {
+                it.copy(
+                    activeRoute = route,
+                    fitRouteBoundsToken = it.fitRouteBoundsToken + 1,
+                    isCalculatingRoute = false,
+                    routeError = null,
+                    routeDestQuery = "",
+                    routeDestLocalResults = emptyList(),
+                    routeDestPhotonResults = emptyList(),
+                    routePhotonError = null
+                )
+            }
+            onComplete()
+        }
+    }
+
+    fun clearActiveRoute() {
+        activeRouteFlow.value = null
+        _uiState.update {
+            it.copy(
+                activeRoute = null,
+                routeError = null
+            )
+        }
+    }
+
     class Factory(private val container: AppContainer) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
             ExploreViewModel(container) as T
     }
 
-    private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
+    private data class Quint<A, B, C, D, E>(val a: A, val b: B, val c: C, val d: D, val e: E)
 }
 
 fun Context.openNavigation(lat: Double, lon: Double, label: String, preferredPackage: String?) {
-    val encoded = android.net.Uri.encode(label)
-    val uri = android.net.Uri.parse("geo:$lat,$lon?q=$lat,$lon($encoded)")
+    if (preferredPackage == "com.google.android.apps.maps") {
+        val navUri = android.net.Uri.parse(NavigationUriBuilder.buildGoogleNavigationUriString(lat, lon))
+        val navIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, navUri).apply {
+            setPackage(preferredPackage)
+            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (navIntent.resolveActivity(packageManager) != null) {
+            startActivity(navIntent)
+            return
+        }
+    }
+    val geoUri = android.net.Uri.parse(NavigationUriBuilder.buildGeoUriString(lat, lon, label))
     if (!preferredPackage.isNullOrBlank()) {
-        val targeted = android.content.Intent(android.content.Intent.ACTION_VIEW, uri).apply {
+        val targeted = android.content.Intent(android.content.Intent.ACTION_VIEW, geoUri).apply {
             setPackage(preferredPackage)
             addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -454,7 +609,7 @@ fun Context.openNavigation(lat: Double, lon: Double, label: String, preferredPac
             return
         }
     }
-    val fallback = android.content.Intent(android.content.Intent.ACTION_VIEW, uri).apply {
+    val fallback = android.content.Intent(android.content.Intent.ACTION_VIEW, geoUri).apply {
         addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
     }
     runCatching { startActivity(fallback) }

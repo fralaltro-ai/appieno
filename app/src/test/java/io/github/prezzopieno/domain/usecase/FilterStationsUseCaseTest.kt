@@ -5,6 +5,7 @@ import io.github.prezzopieno.domain.model.FuelCategory
 import io.github.prezzopieno.domain.model.FuelPrice
 import io.github.prezzopieno.domain.model.PriceTier
 import io.github.prezzopieno.domain.model.RoadTypeFilter
+import io.github.prezzopieno.domain.model.RoutePoint
 import io.github.prezzopieno.domain.model.ServiceFilter
 import io.github.prezzopieno.domain.model.SortMode
 import io.github.prezzopieno.domain.model.Station
@@ -158,5 +159,34 @@ class FilterStationsUseCaseTest {
         )
         val result = useCase.execute(candidates, prefs, centerLat, centerLon, emptySet(), now)
         assertEquals(1L, result.items.first().station.idImpianto)
+    }
+
+    @Test
+    fun `route corridor filters stations within distance from polyline`() {
+        val route = listOf(
+            RoutePoint(45.0, 9.0),
+            RoutePoint(45.0, 10.0)
+        )
+        val onRoute = station(1, lat = 45.008, lon = 9.5) // ~0.9 km north of route
+        val offRoute = station(2, lat = 45.06, lon = 9.5) // ~6.7 km north of route
+        val candidates = listOf(
+            StationPriceCandidate(onRoute, price(1, FuelCategory.GPL, 0.719, isSelf = false)),
+            StationPriceCandidate(offRoute, price(2, FuelCategory.GPL, 0.689, isSelf = false))
+        )
+        val prefs = UserPreferences(activeFuel = FuelCategory.GPL, radiusKm = 2)
+        val result = useCase.execute(
+            candidates = candidates,
+            prefs = prefs,
+            centerLat = 45.0,
+            centerLon = 9.0,
+            favoriteIds = emptySet(),
+            nowMillis = now,
+            routePolyline = route,
+            routeCorridorKm = 2.0
+        )
+
+        assertEquals(1, result.items.size)
+        assertEquals(1L, result.items.first().station.idImpianto)
+        assertTrue((result.items.first().distanceKm ?: 99.0) <= 2.0)
     }
 }

@@ -48,16 +48,17 @@ fun AboutLegalScreen(
                 "PrezzoPieno è un'app indipendente e non affiliata al Ministero. I prezzi del rilevamento delle 8:00 possono subire scostamenti infragiornalieri presso il singolo impianto."
         )
         LegalCard(
-            title = "Mappe e Geocoding",
+            title = "Mappe, Geocoding e Percorsi",
             body = "• Mappa: © OpenStreetMap contributors (licenza ODbL).\n" +
                 "• Tile vettoriali: OpenFreeMap (utilizzo fair use, nessun download massivo).\n" +
-                "• Geocoding opzionale: Photon / Komoot, invocato solo su richiesta esplicita dell'utente quando la ricerca locale offline non trova risultati."
+                "• Geocoding opzionale: Photon / Komoot, invocato solo su richiesta esplicita dell'utente.\n" +
+                "• Calcolo percorso opzionale: OSRM public server (router.project-osrm.org, dati OpenStreetMap, zero API key), invocato solo su azione esplicita \"Percorso\". In modalità offline usa un corridoio stimato in linea d'aria."
         )
         LegalCard(
             title = "Privacy-by-Design",
             body = "Zero account, zero backend proprietario, zero analytics, zero pubblicità, zero Google Play Services.\n\n" +
                 "La posizione GPS è elaborata solo sul dispositivo tramite LocationManager nativo Android e non viene mai inviata a server di terze parti. " +
-                "L'unico traffico di rete riguarda il download dei CSV MIMIT, le tile OpenFreeMap e (solo su azione esplicita) la verifica live tramite idImpianto o la ricerca Photon."
+                "L'unico traffico di rete riguarda il download dei CSV MIMIT, le tile OpenFreeMap e (solo su azione esplicita) la verifica live tramite idImpianto, la ricerca Photon o il calcolo percorso OSRM."
         )
         LegalCard(
             title = "Proprietà Intellettuale & Marchi",

@@ -50,6 +50,7 @@ import io.github.prezzopieno.ui.theme.PriceMedium
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,6 +111,11 @@ fun StationDetailSheet(
             Text(
                 text = station.fullAddress,
                 style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = String.format(Locale.US, "Coordinate MIMIT: %.5f, %.5f", station.lat, station.lon),
+                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (station.gestore.isNotBlank()) {

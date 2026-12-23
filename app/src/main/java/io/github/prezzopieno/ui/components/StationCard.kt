@@ -45,7 +45,8 @@ fun StationCard(
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
-    showDetourEstimate: Boolean = true
+    showDetourEstimate: Boolean = true,
+    distanceSuffix: String = "in linea d'aria"
 ) {
     val tierColor = when (item.priceTier) {
         PriceTier.CHEAP -> PriceCheap
@@ -139,7 +140,7 @@ fun StationCard(
                 ) {
                     if (item.distanceKm != null) {
                         Text(
-                            text = "${Formatters.formatDistanceKm(item.distanceKm)} in linea d'aria",
+                            text = "${Formatters.formatDistanceKm(item.distanceKm)} $distanceSuffix",
                             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

@@ -5,6 +5,7 @@ import io.github.prezzopieno.domain.model.FuelCategory
 import io.github.prezzopieno.domain.model.FuelPrice
 import io.github.prezzopieno.domain.model.PriceTier
 import io.github.prezzopieno.domain.model.RoadTypeFilter
+import io.github.prezzopieno.domain.model.RoutePoint
 import io.github.prezzopieno.domain.model.ServiceFilter
 import io.github.prezzopieno.domain.model.Station
 import io.github.prezzopieno.domain.model.StationWithPrice
@@ -26,7 +27,9 @@ class FilterStationsUseCase {
         centerLat: Double,
         centerLon: Double,
         favoriteIds: Set<Long>,
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        routePolyline: List<RoutePoint>? = null,
+        routeCorridorKm: Double? = null
     ): FilterResult {
         // Mandatory Italy GPL rule: if user selected "Solo Self" on GPL,
         // automatically fall back to "Servito" instead of showing an empty list.
@@ -40,6 +43,7 @@ class FilterStationsUseCase {
         }
 
         val maxAgeMillis = prefs.freshnessFilter.maxAgeDays?.let { it * 24L * 60L * 60L * 1000L }
+        val useRouteCorridor = routePolyline != null && routePolyline.size >= 2 && routeCorridorKm != null
 
         // Available brands inside radius & fuel category before brand filter is applied
         val baseFiltered = candidates.mapNotNull { candidate ->
@@ -48,8 +52,13 @@ class FilterStationsUseCase {
             if (!prefs.includeSpecialFuels && price.isSpecial) return@mapNotNull null
 
             val station = candidate.station
-            val distanceKm = GeoMath.haversineKm(centerLat, centerLon, station.lat, station.lon)
-            if (distanceKm > prefs.radiusKm.toDouble()) return@mapNotNull null
+            val distanceKm = if (useRouteCorridor) {
+                GeoMath.distanceToPolylineKm(station.lat, station.lon, routePolyline!!)
+            } else {
+                GeoMath.haversineKm(centerLat, centerLon, station.lat, station.lon)
+            }
+            val maxDistanceKm = if (useRouteCorridor) routeCorridorKm!! else prefs.radiusKm.toDouble()
+            if (distanceKm > maxDistanceKm) return@mapNotNull null
 
             when (prefs.roadTypeFilter) {
                 RoadTypeFilter.ALL -> Unit

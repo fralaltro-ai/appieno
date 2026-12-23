@@ -125,3 +125,17 @@ data class LiveStationInfo(
     val lastUpdatedText: String?,
     val prices: List<LiveStationPrice>
 )
+
+data class RoutePoint(
+    val lat: Double,
+    val lon: Double
+)
+
+data class ActiveRoute(
+    val originLabel: String,
+    val destinationLabel: String,
+    val points: List<RoutePoint>,
+    val corridorKm: Double,
+    val routeDistanceKm: Double,
+    val isOfflineFallback: Boolean
+)

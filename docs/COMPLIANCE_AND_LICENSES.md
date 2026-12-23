@@ -9,6 +9,7 @@
 - **OpenStreetMap (ODbL):** attribuzione `© OpenStreetMap contributors` visibile e cliccabile direttamente sulla mappa e nella schermata *Informazioni, Privacy e Licenze*.
 - **OpenFreeMap:** utilizzo soggetto a fair use; nessun download massivo o pre-caching di tile cartografiche.
 - **Photon / Komoot:** servizio pubblico invocato **esclusivamente** su conferma esplicita dell'utente quando la ricerca locale offline non produce risultati (mai autocomplete a ogni tasto).
+- **OSRM (Project OSRM / OpenStreetMap):** server demo pubblico gratuito senza API key invocato **esclusivamente** su azione esplicita dell'utente nella funzione *"Trova sul percorso"*; in assenza di rete usa fallback locale in linea d'aria.
 
 ## 3. Proprietà Intellettuale & Marchi
 - Nessun logo ufficiale di compagnie petrolifere è presente nel codice o nelle risorse dell'app.

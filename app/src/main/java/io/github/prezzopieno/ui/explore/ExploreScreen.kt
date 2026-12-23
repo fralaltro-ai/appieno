@@ -5,12 +5,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,21 +17,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.List
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -41,7 +45,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,14 +57,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.prezzopieno.domain.model.FuelCategory
 import io.github.prezzopieno.domain.model.RoadTypeFilter
 import io.github.prezzopieno.domain.model.ServiceFilter
+import io.github.prezzopieno.domain.model.SortMode
 import io.github.prezzopieno.domain.model.UserPreferences
-import io.github.prezzopieno.ui.components.Formatters
+import io.github.prezzopieno.domain.util.GeoMath
 import io.github.prezzopieno.ui.components.PriceText
 import io.github.prezzopieno.ui.components.SmallBadge
 import io.github.prezzopieno.ui.components.StationCard
@@ -70,7 +76,6 @@ import io.github.prezzopieno.ui.theme.PriceCheap
 import io.github.prezzopieno.ui.theme.PriceExpensive
 import io.github.prezzopieno.ui.theme.PriceMedium
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExploreScreen(
     state: ExploreUiState,
@@ -80,8 +85,8 @@ fun ExploreScreen(
 ) {
     var showList by remember { mutableStateOf(false) }
     var showFilters by remember { mutableStateOf(false) }
+    var showRoutePlanner by remember { mutableStateOf(false) }
     var lastCameraCenter by remember { mutableStateOf(state.mapCenter) }
-    var showSearchAreaButton by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -102,94 +107,172 @@ fun ExploreScreen(
     }
 
     val activeFilterCount = remember(state.prefs) { countActiveFilters(state.prefs) }
+    val showSearchAreaButton = state.activeRoute == null &&
+        GeoMath.haversineKm(
+            state.mapCenter.lat,
+            state.mapCenter.lon,
+            lastCameraCenter.lat,
+            lastCameraCenter.lon
+        ) > 0.4
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // --- Top Control Bar: Search + Fuel Switch + Filters ---
+        // --- Compact Top Control Bar ---
         Surface(
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 1.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    OutlinedTextField(
-                        value = state.searchQuery,
-                        onValueChange = viewModel::onSearchQueryChange,
-                        placeholder = { Text("Comune, via, impianto o bandiera", maxLines = 1) },
-                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (state.searchQuery.isNotEmpty()) {
-                                IconButton(onClick = viewModel::clearSearch) {
-                                    Icon(Icons.Outlined.Close, contentDescription = "Pulisci ricerca")
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                    CompactSearchBar(
+                        query = state.searchQuery,
+                        onQueryChange = viewModel::onSearchQueryChange,
+                        onClear = viewModel::clearSearch,
                         modifier = Modifier.weight(1f)
                     )
 
-                    OutlinedButton(
-                        onClick = { showFilters = true },
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp)
-                    ) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "Filtri", modifier = Modifier.size(18.dp))
+                    Box {
+                        Surface(
+                            onClick = { showFilters = true },
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.size(44.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Settings,
+                                    contentDescription = "Filtri",
+                                    tint = if (activeFilterCount > 0) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
                         if (activeFilterCount > 0) {
-                            Spacer(Modifier.width(4.dp))
-                            Text("$activeFilterCount", fontWeight = FontWeight.Bold)
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 4.dp, y = (-4).dp)
+                                    .size(18.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary)
+                            ) {
+                                Text(
+                                    text = "$activeFilterCount",
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
 
-                // Quick fuel switcher (primary + optional bi-fuel secondary) + Specials toggle
-                FlowRow(
+                // Single-row horizontally scrollable chips: Fuel + Specials + Route
+                LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.padding(top = 8.dp)
+                    contentPadding = PaddingValues(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     val fuelChoices = buildList {
                         add(state.prefs.primaryFuel)
                         state.prefs.secondaryFuel?.let { if (it != state.prefs.primaryFuel) add(it) }
                         if (state.prefs.activeFuel !in this) add(state.prefs.activeFuel)
                     }
-                    fuelChoices.forEach { fuel ->
+                    items(fuelChoices) { fuel ->
                         FilterChip(
                             selected = state.prefs.activeFuel == fuel,
                             onClick = { viewModel.setActiveFuel(fuel) },
-                            label = { Text(fuel.label) }
+                            label = { Text(fuel.label, maxLines = 1) },
+                            modifier = Modifier.height(34.dp)
                         )
                     }
-                    FilterChip(
-                        selected = state.prefs.includeSpecialFuels,
-                        onClick = { viewModel.setIncludeSpecialFuels(!state.prefs.includeSpecialFuels) },
-                        label = { Text(if (state.prefs.includeSpecialFuels) "Con Speciali" else "Solo Standard") }
-                    )
-                    FilterChip(
-                        selected = showList,
-                        onClick = { showList = !showList },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (showList) Icons.Outlined.Place else Icons.Outlined.List,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        },
-                        label = { Text(if (showList) "Mappa" else "Lista (${state.filterResult.items.size})") }
-                    )
+                    item {
+                        FilterChip(
+                            selected = state.prefs.includeSpecialFuels,
+                            onClick = { viewModel.setIncludeSpecialFuels(!state.prefs.includeSpecialFuels) },
+                            label = {
+                                Text(
+                                    if (state.prefs.includeSpecialFuels) "Con Speciali" else "Solo Standard",
+                                    maxLines = 1
+                                )
+                            },
+                            modifier = Modifier.height(34.dp)
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = state.activeRoute != null,
+                            onClick = { showRoutePlanner = true },
+                            label = { Text("Percorso", maxLines = 1) },
+                            modifier = Modifier.height(34.dp)
+                        )
+                    }
                 }
             }
         }
 
         if (state.isSyncing) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+
+        // --- Active Route Banner ---
+        val activeRoute = state.activeRoute
+        if (activeRoute != null) {
+            Surface(
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = "Percorso -> ${activeRoute.destinationLabel} · ${state.filterResult.items.size} impianti entro ${activeRoute.corridorKm.toInt()} km",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (activeRoute.isOfflineFallback) {
+                            SmallBadge(
+                                text = "Offline",
+                                containerColor = PriceMedium.copy(alpha = 0.2f),
+                                contentColor = PriceMedium
+                            )
+                        }
+                    }
+                    TextButton(
+                        onClick = viewModel::clearActiveRoute,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    ) {
+                        Text("Chiudi", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
         }
 
         // --- Offline / Error / GPS banners ---
@@ -218,7 +301,7 @@ fun ExploreScreen(
             )
         }
 
-        // --- Compact Stats & GPL Rule Chip ---
+        // --- Slimmer Stats & GPL Rule Chip ---
         val stats = state.filterResult.stats
         if (stats.count > 0 || state.filterResult.gplSelfFallbackActive || state.syncInfo != null) {
             Surface(
@@ -228,7 +311,7 @@ fun ExploreScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -376,41 +459,78 @@ fun ExploreScreen(
         // --- Main Content: Map or List ---
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (showList) {
-                when {
-                    state.isSyncing && state.filterResult.items.isEmpty() -> {
-                        CenteredMessage("Download prezzi ufficiali MIMIT in corso...", showSpinner = true)
-                    }
-                    state.syncInfo == null && state.filterResult.items.isEmpty() -> {
-                        CenteredMessage(
-                            text = "Nessun dataset locale disponibile.",
-                            actionLabel = "Scarica prezzi MIMIT",
-                            onAction = { viewModel.triggerSync(force = true) }
-                        )
-                    }
-                    state.filterResult.items.isEmpty() -> {
-                        CenteredMessage(
-                            text = "Nessun distributore trovato con i filtri attivi in questa zona.",
-                            actionLabel = "Azzera filtri",
-                            onAction = viewModel::resetFilters
-                        )
-                    }
-                    else -> {
-                        LazyColumn(
-                            contentPadding = PaddingValues(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxSize()
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // Quick 1-tap Sort Bar
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            items(
-                                items = state.filterResult.items,
-                                key = { it.station.idImpianto }
-                            ) { item ->
-                                StationCard(
-                                    item = item,
-                                    onClick = { viewModel.openStationDetail(item.station.idImpianto) },
-                                    onToggleFavorite = {
-                                        viewModel.toggleFavorite(item.station.idImpianto, item.isFavorite)
-                                    }
+                            val quickSorts = listOf(
+                                SortMode.PRICE_ASC to "Prezzo",
+                                SortMode.DISTANCE_ASC to "Distanza",
+                                SortMode.CONVENIENCE_ASC to "Convenienza",
+                                SortMode.UPDATED_DESC to "Recenti"
+                            )
+                            items(quickSorts) { (mode, label) ->
+                                FilterChip(
+                                    selected = state.prefs.sortMode == mode,
+                                    onClick = { viewModel.setSortMode(mode) },
+                                    label = { Text(label, maxLines = 1) },
+                                    modifier = Modifier.height(32.dp)
                                 )
+                            }
+                        }
+                    }
+                    HorizontalDivider()
+
+                    when {
+                        state.isSyncing && state.filterResult.items.isEmpty() -> {
+                            CenteredMessage("Download prezzi ufficiali MIMIT in corso...", showSpinner = true)
+                        }
+                        state.syncInfo == null && state.filterResult.items.isEmpty() -> {
+                            CenteredMessage(
+                                text = "Nessun dataset locale disponibile.",
+                                actionLabel = "Scarica prezzi MIMIT",
+                                onAction = { viewModel.triggerSync(force = true) }
+                            )
+                        }
+                        state.filterResult.items.isEmpty() -> {
+                            CenteredMessage(
+                                text = "Nessun distributore trovato con i filtri attivi in questa zona.",
+                                actionLabel = "Azzera filtri",
+                                onAction = viewModel::resetFilters
+                            )
+                        }
+                        else -> {
+                            val distSuffix = if (state.activeRoute != null) "dal percorso" else "in linea d'aria"
+                            LazyColumn(
+                                contentPadding = PaddingValues(
+                                    start = 12.dp,
+                                    end = 12.dp,
+                                    top = 10.dp,
+                                    bottom = 76.dp
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                items(
+                                    items = state.filterResult.items,
+                                    key = { it.station.idImpianto }
+                                ) { item ->
+                                    StationCard(
+                                        item = item,
+                                        distanceSuffix = distSuffix,
+                                        onClick = { viewModel.openStationDetail(item.station.idImpianto) },
+                                        onToggleFavorite = {
+                                            viewModel.toggleFavorite(item.station.idImpianto, item.isFavorite)
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -423,15 +543,15 @@ fun ExploreScreen(
                     onStationClick = viewModel::openStationDetail,
                     onCameraIdle = { lat, lon, zoom ->
                         lastCameraCenter = MapCenter(lat, lon, zoom)
-                        showSearchAreaButton = true
                     },
+                    routePoints = state.activeRoute?.points.orEmpty(),
+                    fitRouteBoundsToken = state.fitRouteBoundsToken,
                     modifier = Modifier.fillMaxSize()
                 )
 
                 if (showSearchAreaButton) {
                     Button(
                         onClick = {
-                            showSearchAreaButton = false
                             viewModel.searchInArea(
                                 lastCameraCenter.lat,
                                 lastCameraCenter.lon,
@@ -452,7 +572,7 @@ fun ExploreScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 12.dp, bottom = 36.dp)
+                        .padding(end = 12.dp, bottom = 72.dp)
                 ) {
                     SmallFloatingActionButton(
                         onClick = { viewModel.triggerSync(force = true) },
@@ -488,7 +608,7 @@ fun ExploreScreen(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(12.dp)
+                            .padding(start = 12.dp, end = 12.dp, bottom = 68.dp)
                             .fillMaxWidth()
                     ) {
                         Row(
@@ -507,6 +627,28 @@ fun ExploreScreen(
                         }
                     }
                 }
+            }
+
+            // Floating Map / List pill toggle centered at bottom
+            Button(
+                onClick = { showList = !showList },
+                shape = RoundedCornerShape(24.dp),
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 14.dp)
+            ) {
+                Icon(
+                    imageVector = if (showList) Icons.Outlined.Place else Icons.AutoMirrored.Outlined.List,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = if (showList) "Mappa" else "Lista (${state.filterResult.items.size})",
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
@@ -528,6 +670,29 @@ fun ExploreScreen(
         )
     }
 
+    if (showRoutePlanner) {
+        RoutePlannerSheet(
+            originLabel = if (state.hasUserLocation) "Posizione attuale" else "Centro mappa attuale",
+            destQuery = state.routeDestQuery,
+            corridorKm = state.routeCorridorKm,
+            localResults = state.routeDestLocalResults,
+            photonResults = state.routeDestPhotonResults,
+            isPhotonSearching = state.isRoutePhotonSearching,
+            photonError = state.routePhotonError,
+            isCalculatingRoute = state.isCalculatingRoute,
+            routeError = state.routeError,
+            onQueryChange = viewModel::onRouteDestQueryChange,
+            onCorridorChange = viewModel::setRouteCorridorKm,
+            onSearchPhoton = viewModel::searchRouteDestPhoton,
+            onSelectDestination = { lat, lon, label ->
+                viewModel.calculateRouteTo(lat, lon, label) {
+                    showRoutePlanner = false
+                }
+            },
+            onDismiss = { showRoutePlanner = false }
+        )
+    }
+
     val detail = state.selectedStationDetail
     if (detail != null) {
         StationDetailSheet(
@@ -542,6 +707,72 @@ fun ExploreScreen(
             onCheckLive = { viewModel.fetchLiveStation(detail.station.idImpianto) },
             onDismiss = viewModel::dismissStationDetail
         )
+    }
+}
+
+@Composable
+private fun CompactSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = modifier.height(44.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Box(
+                contentAlignment = Alignment.CenterStart,
+                modifier = Modifier.weight(1f)
+            ) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = "Comune, via, impianto o bandiera",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            if (query.isNotEmpty()) {
+                IconButton(
+                    onClick = onClear,
+                    modifier = Modifier.size(28.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = "Pulisci ricerca",
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+        }
     }
 }
 

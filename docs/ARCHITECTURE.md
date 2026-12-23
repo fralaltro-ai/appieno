@@ -16,17 +16,19 @@ flowchart LR
     VM --> UI["Jetpack Compose UI\n+ MapLibre (OpenFreeMap)"]
     UI -.->|on-demand| LIVE["LiveStationClient\n(ospzApi by idImpianto)"]
     UI -.->|on-demand| PHOTON["PhotonGeocoder\n(Komoot OSM)"]
+    UI -.->|on-demand| OSRM["OsrmRouteClient\n(router.project-osrm.org)"]
 ```
 
 ## Layer
 
 ### `domain/`
-- **Modelli:** `FuelCategory`, `ServiceFilter`, `RoadTypeFilter`, `FreshnessFilter`, `SortMode`, `PriceTier`, `Station`, `FuelPrice`, `StationWithPrice`, `ZoneStats`, `FilterResult`, `UserPreferences`, `GeocodingResult`, `LiveStationInfo`.
+- **Modelli:** `FuelCategory`, `ServiceFilter`, `RoadTypeFilter`, `FreshnessFilter`, `SortMode`, `PriceTier`, `Station`, `FuelPrice`, `StationWithPrice`, `ZoneStats`, `FilterResult`, `UserPreferences`, `GeocodingResult`, `LiveStationInfo`, `RoutePoint`, `ActiveRoute`.
 - **Utility pure:**
-  - `GeoMath`: distanza Haversine (km) e calcolo `BoundingBox` per query indicizzate.
+  - `GeoMath`: distanza Haversine (km), `BoundingBox`, `polylineBoundingBox`, `distanceToPolylineKm` (proiezione equirettangolare locale per ricerca lungo corridoio percorso) e `interpolateLine` (fallback offline).
+  - `NavigationUriBuilder`: sanitizzazione etichette per URI `geo:` e `google.navigation:` con coordinate `Locale.US`.
   - `ConvenienceCalculator`: costo stimato del pieno inclusa deviazione A/R (`prezzo * litri + (distanza * 2 * 1.25 / consumo) * prezzo`).
 - **Use case:**
-  - `FilterStationsUseCase`: applica filtri, regola GPL Italia (`SELF_ONLY` -> `SERVED_ONLY` automatico), calcolo media/delta/percentili colore (`<=25%` conveniente, `>=75%` caro) e ordinamento.
+  - `FilterStationsUseCase`: applica filtri radiali o su corridoio percorso (`routePolyline` / `routeCorridorKm`), regola GPL Italia (`SELF_ONLY` -> `SERVED_ONLY` automatico), calcolo media/delta/percentili colore (`<=25%` conveniente, `>=75%` caro) e ordinamento.
 
 ### `data/`
 - **Parser streaming (`data/parser/`):**
@@ -37,12 +39,13 @@ flowchart LR
   - `FuelSyncRepository`: download condizionale con `If-None-Match` / `If-Modified-Since` e gestione `304 Not Modified`. Se download o parsing falliscono, i dati locali precedenti restano intatti.
   - `LiveStationClient`: verifica live opzionale via `idImpianto`.
   - `PhotonGeocoder`: geocoding opzionale con `bbox` Italia, invocato solo dopo conferma esplicita.
+  - `OsrmRouteClient`: calcolo percorso gratuito opzionale su `router.project-osrm.org` (GeoJSON semplificato), invocato solo su azione esplicita *"Percorso"* con fallback offline in linea d'aria.
 - **Posizione (`data/location/`):** `DeviceLocationProvider` basato esclusivamente su `LocationManager` / `LocationManagerCompat`.
 - **Preferenze & Sync (`data/preferences/`, `data/sync/`):** Jetpack DataStore + `DailySyncWorker` (WorkManager opzionale su Wi-Fi dopo le 08:30).
 
 ### `ui/`
 - **Design System (`ui/theme/`, `ui/components/`):** palette editoriale stradale Material 3 light/dark, `PriceText` (`tnum`, terzo decimale ridotto/rialzato), `BrandBadge` vettoriale senza loghi trademark, icone vettoriali.
-- **Schermate:** `OnboardingScreen`, `ExploreScreen` (MapLibre + OpenFreeMap + bottom sheet lista + ricerca offline-first + `FilterBottomSheet`), `StationDetailSheet`, `FavoritesScreen`, `SettingsScreen`, `AboutLegalScreen`.
+- **Schermate:** `OnboardingScreen`, `ExploreScreen` (barra compatta, chip scorrevoli, mappa MapLibre + OpenFreeMap con pillole prezzo disegnate via `Canvas` e font `Noto Sans Regular` + layer polyline percorso, toggle flottante Mappa/Lista, quick sort bar in lista, `RoutePlannerSheet`, `FilterBottomSheet`), `StationDetailSheet` (con coordinate MIMIT visibili), `FavoritesScreen`, `SettingsScreen`, `AboutLegalScreen`.
 
 ## Schema Database Room (SQLite)
 

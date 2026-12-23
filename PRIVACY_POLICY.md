@@ -41,6 +41,10 @@ L'app si connette direttamente dal dispositivo dell'utente **solo** ai seguenti 
    - `https://photon.komoot.io/api/...`
    - Scopo: cercare un indirizzo quando la ricerca locale offline non restituisce risultati e l'utente preme esplicitamente *"Cerca indirizzo su OpenStreetMap (Photon)"*. Non viene mai eseguito autocomplete automatico a ogni carattere.
 
+5. **OSRM / OpenStreetMap (solo su azione esplicita)**
+   - `https://router.project-osrm.org/route/v1/driving/...`
+   - Scopo: calcolare la geometria stradale del percorso quando l'utente usa la funzione *"Trova sul percorso"*. Vengono trasmesse solo le coordinate di partenza e destinazione scelte dall'utente per quella singola richiesta; senza connessione, l'app ripiega su un corridoio stimato in linea d'aria senza traffico di rete.
+
 ## 4. Dati salvati localmente sul dispositivo
 Sul telefono vengono memorizzati esclusivamente:
 - la copia locale del dataset carburanti MIMIT e relativi `ETag` / `Last-Modified` (Room/SQLite);

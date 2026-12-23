@@ -6,6 +6,7 @@ import io.github.prezzopieno.data.location.DeviceLocationProvider
 import io.github.prezzopieno.data.preferences.UserPreferencesRepository
 import io.github.prezzopieno.data.remote.FuelSyncRepository
 import io.github.prezzopieno.data.remote.LiveStationClient
+import io.github.prezzopieno.data.remote.OsrmRouteClient
 import io.github.prezzopieno.data.remote.PhotonGeocoder
 import io.github.prezzopieno.domain.usecase.FilterStationsUseCase
 import okhttp3.OkHttpClient
@@ -27,6 +28,7 @@ class AppContainer(context: Context) {
     val syncRepository = FuelSyncRepository(appContext, database, okHttpClient)
     val liveStationClient = LiveStationClient(okHttpClient)
     val photonGeocoder = PhotonGeocoder(okHttpClient)
+    val osrmRouteClient = OsrmRouteClient(okHttpClient)
     val locationProvider = DeviceLocationProvider(appContext)
     val preferencesRepository = UserPreferencesRepository(appContext)
     val filterStationsUseCase = FilterStationsUseCase()

@@ -27,7 +27,7 @@
 ## ADR-005: Dependency Injection manuale (`AppContainer`) vs Hilt/Dagger
 - **Stato:** Accettato
 - **Contesto:** I framework DI basati su annotation processing aumentano tempi di build e consumo RAM in ambienti leggeri CLI.
-- **Decisione:** Usare un semplice `AppContainer` inizializzato in `PrezzoPienoApp`; l'unico annotation processor del progetto è KSP per Room.
+- **Decisione:** Usare un semplice `AppContainer` inizializzato in `ApPienoApp`; l'unico annotation processor del progetto è KSP per Room.
 - **Conseguenze:** Build più rapide, minore uso di memoria, codice esplicito e immediato da leggere.
 
 ## ADR-006: Ricerca sul percorso via OSRM pubblico on-demand + fallback linea d'aria

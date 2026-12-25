@@ -1,6 +1,6 @@
-# Architettura — PrezzoPieno
+# Architettura — ApPieno
 
-PrezzoPieno adotta una Clean Architecture pragmatica a 3 layer (`data`, `domain`, `ui`) con MVVM + `StateFlow` (Unidirectional Data Flow) e dependency injection manuale tramite `AppContainer`.
+ApPieno adotta una Clean Architecture pragmatica a 3 layer (`data`, `domain`, `ui`) con MVVM + `StateFlow` (Unidirectional Data Flow) e dependency injection manuale tramite `AppContainer`.
 
 ## Flusso Dati Principale
 

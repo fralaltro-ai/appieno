@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Setup isolated, lightweight Android CLI dev environment for PrezzoPieno.
+# Setup isolated, lightweight Android CLI dev environment for ApPieno.
 # Usage:
 #   ./scripts/setup-dev-env.sh            # Reuse ANDROID_HOME/ANDROID_SDK_ROOT if valid, else install isolated
 #   ./scripts/setup-dev-env.sh --isolated # Always install into .local/android-sdk
@@ -102,7 +102,7 @@ echo "JDK rilevato: $DETECTED_JAVA_HOME ($("$DETECTED_JAVA_HOME/bin/java" -versi
 # --- 2. Resolve Android SDK ---
 has_valid_sdk() {
   local sdk="$1"
-  [[ -n "$sdk" && -d "$sdk/platforms/android-35" && -d "$sdk/build-tools/35.0.0" && -d "$sdk/platform-tools" ]]
+  [[ -n "$sdk" && -d "$sdk/platforms/android-36" && -d "$sdk/build-tools/36.0.0" && -d "$sdk/platform-tools" ]]
 }
 
 SDK_DIR=""
@@ -155,11 +155,11 @@ if [[ -z "$SDK_DIR" ]]; then
   yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null
   set -o pipefail
 
-  echo "Installazione platform-tools, platforms;android-35, build-tools;35.0.0..."
+  echo "Installazione platform-tools, platforms;android-36, build-tools;36.0.0..."
   "$SDKMANAGER" --sdk_root="$SDK_DIR" \
     "platform-tools" \
-    "platforms;android-35" \
-    "build-tools;35.0.0"
+    "platforms;android-36" \
+    "build-tools;36.0.0"
 fi
 
 # --- 3. Write local.properties and .local/env.sh ---

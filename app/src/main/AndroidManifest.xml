@@ -18,7 +18,7 @@
     </queries>
 
     <application
-        android:name=".PrezzoPienoApp"
+        android:name=".ApPienoApp"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -26,7 +26,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.PrezzoPieno"
+        android:theme="@style/Theme.ApPieno"
         android:usesCleartextTraffic="false">
 
         <activity

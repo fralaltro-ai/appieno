@@ -26,4 +26,4 @@
 
 # Keep Kotlin metadata for coroutines/Room reflection
 -keep class kotlin.Metadata { *; }
--keepclassmembers class io.github.prezzopieno.domain.model.** { *; }
+-keepclassmembers class io.github.fralaltro_ai.appieno.domain.model.** { *; }

@@ -1,11 +1,11 @@
-# Informativa sulla Privacy — PrezzoPieno
+# Informativa sulla Privacy — ApPieno
 
 **Ultimo aggiornamento:** 23 dicembre 2026
 
-PrezzoPieno è un'applicazione Android open source (licenza GPL-3.0) progettata secondo il principio **privacy-by-design** e **local-first**. Lo sviluppatore non gestisce alcun server proprietario e non raccoglie dati personali.
+ApPieno è un'applicazione Android open source (licenza GPL-3.0) progettata secondo il principio **privacy-by-design** e **local-first**. Lo sviluppatore non gestisce alcun server proprietario e non raccoglie dati personali.
 
 ## 1. Dati raccolti dallo sviluppatore
-**Nessuno.** PrezzoPieno non include:
+**Nessuno.** ApPieno non include:
 - account, login o registrazioni;
 - analytics, telemetria o strumenti di crash reporting;
 - SDK pubblicitari o di tracciamento;

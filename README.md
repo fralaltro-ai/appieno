@@ -1,4 +1,4 @@
-# PrezzoPieno
+# ApPieno
 
 Applicazione Android nativa, open source (**GPL-3.0**), leggera e **privacy-first** per consultare i prezzi ufficiali dei carburanti in Italia (GPL, Benzina, Gasolio e Metano) dai dataset Open Data del MIMIT (Osservaprezzi Carburanti).
 

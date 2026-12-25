@@ -3,7 +3,7 @@
 ## 1. Open Data MIMIT — IODL 2.0
 - Fonte obbligatoria citata in-app e nei documenti: *"Ministero delle Imprese e del Made in Italy – Osservaprezzi Carburanti, licenza IODL 2.0"*.
 - La data ufficiale di estrazione del dataset (`Estrazione del YYYY-MM-DD`) viene mostrata nell'interfaccia.
-- Disclaimer esplicito: PrezzoPieno è un'applicazione indipendente non affiliata né patrocinata dal MIMIT; i prezzi pubblicati alle 8:00 possono subire scostamenti infragiornalieri presso il singolo impianto.
+- Disclaimer esplicito: ApPieno è un'applicazione indipendente non affiliata né patrocinata dal MIMIT; i prezzi pubblicati alle 8:00 possono subire scostamenti infragiornalieri presso il singolo impianto.
 
 ## 2. Mappe & Geocoding
 - **OpenStreetMap (ODbL):** attribuzione `© OpenStreetMap contributors` visibile e cliccabile direttamente sulla mappa e nella schermata *Informazioni, Privacy e Licenze*.

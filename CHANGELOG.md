@@ -1,12 +1,12 @@
 # Changelog
 
-Tutte le modifiche rilevanti al progetto **PrezzoPieno** vengono documentate in questo file.
+Tutte le modifiche rilevanti al progetto **ApPieno** vengono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e il progetto adotta [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
 ### Added
-- Struttura iniziale progetto Android (`io.github.prezzopieno`) con Gradle Kotlin DSL, Version Catalog (`gradle/libs.versions.toml`), profilo a bassa RAM in `gradle.properties` e `dependenciesInfo` disabilitato per build FOSS.
+- Struttura iniziale progetto Android (`io.github.fralaltro_ai.appieno`) con Gradle Kotlin DSL, Version Catalog (`gradle/libs.versions.toml`), profilo a bassa RAM in `gradle.properties` e `dependenciesInfo` disabilitato per build FOSS.
 - Script di ambiente isolato e replicabile: `scripts/setup-dev-env.sh`, `scripts/teardown-dev-env.sh`, `scripts/build-and-install.sh`.
 - Governance e documentazione: `GEMINI.md`, `LICENSE` (GPL-3.0), `PRIVACY_POLICY.md`, `README.md`, `THIRD_PARTY_LICENSES.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/DEVELOPMENT.md`, `docs/RELEASE_GUIDE.md`, `docs/COMPLIANCE_AND_LICENSES.md`.
 - Pipeline CI/CD GitHub Actions: `.github/workflows/ci.yml` e `.github/workflows/release.yml`.

@@ -1,6 +1,7 @@
 # Gradle & Android build artifacts
 .gradle/
 build/
+.kotlin/
 app/build/
 captures/
 *.apk

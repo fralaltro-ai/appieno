@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PrezzoPieno"
+rootProject.name = "ApPieno"
 include(":app")

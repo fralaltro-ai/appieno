@@ -1,17 +1,17 @@
-# GEMINI.md — Guida Operativa PrezzoPieno
+# GEMINI.md — Guida Operativa ApPieno
 
 ## Identità del Progetto
-- **Nome:** PrezzoPieno
-- **Package:** `io.github.prezzopieno`
+- **Nome:** ApPieno
+- **Package:** `io.github.fralaltro_ai.appieno`
 - **Licenza:** GPL-3.0 (`LICENSE`)
 - **Obiettivo:** app Android nativa open source, privacy-first, zero backend e zero API key per consultare i prezzi ufficiali carburanti in Italia (Open Data MIMIT).
 
 ## Struttura Repository
-- `app/src/main/java/io/github/prezzopieno/`
+- `app/src/main/java/io/github/fralaltro_ai/appieno/`
   - `data/` — parser streaming CSV MIMIT (`parser/`), database Room (`local/`), client OkHttp MIMIT/OSpz/Photon (`remote/`), DataStore (`preferences/`), `LocationManager` nativo (`location/`), WorkManager (`sync/`).
   - `domain/` — modelli (`model/`), utilità matematiche/geografiche (`util/`), use case (`usecase/`).
   - `ui/` — design system (`theme/`), componenti vettoriali (`components/`), schermate (`explore/`, `detail/`, `favorites/`, `settings/`, `onboarding/`, `navigation/`).
-- `app/src/test/java/io/github/prezzopieno/` — unit test JVM (parser CSV, normalizzatore, Haversine, convenienza, filtri/regola GPL).
+- `app/src/test/java/io/github/fralaltro_ai/appieno/` — unit test JVM (parser CSV, normalizzatore, Haversine, convenienza, filtri/regola GPL).
 - `scripts/` — `setup-dev-env.sh`, `teardown-dev-env.sh`, `build-and-install.sh`.
 - `docs/` — `ARCHITECTURE.md`, `DECISIONS.md`, `DEVELOPMENT.md`, `RELEASE_GUIDE.md`, `COMPLIANCE_AND_LICENSES.md`.
 - `fastlane/metadata/android/it-IT/` — metadati per F-Droid / IzzyOnDroid / store.

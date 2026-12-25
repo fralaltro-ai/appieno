@@ -1,4 +1,4 @@
-# Guida di Sviluppo — PrezzoPieno
+# Guida di Sviluppo — ApPieno
 
 L'ambiente di sviluppo è pensato per essere **leggero, isolato, replicabile ed eliminabile**: non richiede Android Studio né emulatori (AVD).
 
@@ -16,7 +16,7 @@ L'ambiente di sviluppo è pensato per essere **leggero, isolato, replicabile ed 
 Lo script:
 1. Rileva JDK 17/21 compatibile e scrive `.local/env.sh`.
 2. Scarica gli Android Command-Line Tools minimali in `.local/android-sdk`.
-3. Accetta le licenze e installa solo `platform-tools`, `platforms;android-35` e `build-tools;35.0.0`.
+3. Accetta le licenze e installa solo `platform-tools`, `platforms;android-36` e `build-tools;36.0.0`.
 4. Genera automaticamente `local.properties` (ignorato da git).
 
 Se hai già `ANDROID_HOME` o `ANDROID_SDK_ROOT` valido, omettendo `--isolated` lo script lo riutilizza.

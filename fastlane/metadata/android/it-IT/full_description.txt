@@ -1,4 +1,4 @@
-PrezzoPieno è un'app Android open source (GPL-3.0), leggera e privacy-first per consultare i prezzi ufficiali dei carburanti in Italia (GPL, Benzina, Gasolio e Metano) dai dataset Open Data del Ministero delle Imprese e del Made in Italy (Osservaprezzi Carburanti, IODL 2.0).
+ApPieno è un'app Android open source (GPL-3.0), leggera e privacy-first per consultare i prezzi ufficiali dei carburanti in Italia (GPL, Benzina, Gasolio e Metano) dai dataset Open Data del Ministero delle Imprese e del Made in Italy (Osservaprezzi Carburanti, IODL 2.0).
 
 Caratteristiche principali:
 • Zero backend, zero account, zero API key e zero pubblicità.

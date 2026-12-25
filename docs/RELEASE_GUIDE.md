@@ -1,12 +1,12 @@
-# Guida al Rilascio — PrezzoPieno
+# Guida al Rilascio — ApPieno
 
 ## 1. Generazione keystore di rilascio (una sola volta)
 Non committare mai il file `.jks` né le password nel repository.
 
 ```bash
 keytool -genkeypair -v \
-  -keystore prezzopieno-release.jks \
-  -alias prezzopieno \
+  -keystore appieno-release.jks \
+  -alias appieno \
   -keyalg RSA \
   -keysize 4096 \
   -validity 10000
@@ -16,9 +16,9 @@ keytool -genkeypair -v \
 
 ## 2. Configurazione GitHub Secrets (per `release.yml`)
 In *Repository Settings → Secrets and variables → Actions*:
-- `KEYSTORE_BASE64`: output di `base64 -i prezzopieno-release.jks | tr -d '\n'` (Linux: `base64 -w 0 prezzopieno-release.jks`)
+- `KEYSTORE_BASE64`: output di `base64 -i appieno-release.jks | tr -d '\n'` (Linux: `base64 -w 0 appieno-release.jks`)
 - `KEYSTORE_PASSWORD`: password del keystore
-- `KEY_ALIAS`: alias della chiave (es. `prezzopieno`)
+- `KEY_ALIAS`: alias della chiave (es. `appieno`)
 - `KEY_PASSWORD`: password della chiave
 
 Se i secret non sono presenti, `.github/workflows/release.yml` compila comunque un APK release **unsigned** segnalandolo esplicitamente.
@@ -26,9 +26,9 @@ Se i secret non sono presenti, `.github/workflows/release.yml` compila comunque 
 ## 3. Build locale firmata (opzionale)
 ```bash
 source .local/env.sh
-KEYSTORE_PATH=/percorso/sicuro/prezzopieno-release.jks \
+KEYSTORE_PATH=/percorso/sicuro/appieno-release.jks \
 KEYSTORE_PASSWORD='...' \
-KEY_ALIAS='prezzopieno' \
+KEY_ALIAS='appieno' \
 KEY_PASSWORD='...' \
 ./gradlew assembleRelease bundleRelease --console=plain
 ./gradlew --stop

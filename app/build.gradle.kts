@@ -6,13 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "io.github.prezzopieno"
-    compileSdk = 35
+    namespace = "io.github.fralaltro_ai.appieno"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.prezzopieno"
+        applicationId = "io.github.fralaltro_ai.appieno"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
 
@@ -100,6 +100,7 @@ ksp {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

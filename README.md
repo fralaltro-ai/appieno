@@ -1,8 +1,8 @@
-# ApPieno
+# APPieno
 
 **Prezzi ufficiali dei carburanti in Italia, intorno a te o lungo il percorso.** App Android libera, senza account, pubblicità o tracciamento.
 
-*ApPieno shows official Italian fuel prices, around you or along a route. Free Android app in Italian, English and French, with no account, ads or tracking.*
+*APPieno shows official Italian fuel prices, around you or along a route. Free Android app in Italian, English and French, with no account, ads or tracking.*
 
 <p>
   <img src="fastlane/metadata/android/it-IT/images/phoneScreenshots/1.png" width="24%" alt="Mappa con i prezzi della benzina a Milano">
@@ -21,12 +21,15 @@
 
 Richiede Android 8.0 o successivo. Non usa Google Play Services né chiavi API.
 
+## Scaricare
+L'APK firmato è nella pagina [Releases](https://github.com/fralaltro-ai/appieno/releases/latest). Android chiede di autorizzare l'installazione dal browser. Per gli aggiornamenti basta installare la versione nuova sopra quella vecchia: preferiti e impostazioni restano. `SHA256SUMS.txt` permette di controllare che il file sia integro.
+
 ## Da sapere
 - I prezzi li comunicano i gestori al ministero e il file esce una volta al giorno. **Vale sempre il prezzo esposto alla pompa.**
 - Alcune stazioni hanno una posizione sbagliata già nei dati del ministero. Controlla il comune indicato.
 - La distanza dal percorso è in linea d'aria: in autostrada una stazione può trovarsi sull'altra carreggiata.
 - Mappe, indirizzi e percorsi dipendono da servizi pubblici gratuiti, senza garanzia di continuità.
-- ApPieno è un'app indipendente, non affiliata al ministero né ad altri enti pubblici.
+- APPieno è un'app indipendente, non affiliata al ministero né ad altri enti pubblici.
 
 ## Privacy
 La ricerca intorno a te avviene sul telefono. La posizione esce solo quando chiedi un percorso, verso il server che lo calcola. Dettagli in [PRIVACY_POLICY.md](PRIVACY_POLICY.md).

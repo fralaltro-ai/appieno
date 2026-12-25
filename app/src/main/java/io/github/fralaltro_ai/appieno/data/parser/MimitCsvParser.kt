@@ -187,14 +187,12 @@ object MimitCsvParser {
         val gestore = parts[1].trim()
         val bandiera = parts[2].trim()
         val tipoImpianto = parts[3].trim()
-        val nomeImpianto = parts[4].trim()
 
-        // Handle extra delimiters inside address by rejoining middle fields safely.
-        val indirizzo = if (parts.size == 10) {
-            parts[5].trim()
-        } else {
-            parts.subList(5, parts.size - 4).joinToString(delimiter.toString()).trim()
-        }
+        // Extra delimiters are not escaped. In the pipe format they always belong to the name
+        // ("STOIL SIMPLE | gestori.prezzibenzina.it"), with semicolons to the address ("S.S. 1; km 10").
+        val nameEnd = if (delimiter == '|') parts.size - 5 else 5
+        val nomeImpianto = parts.subList(4, nameEnd).joinToString(delimiter.toString()).trim()
+        val indirizzo = parts.subList(nameEnd, parts.size - 4).joinToString(delimiter.toString()).trim()
 
         val comune = parts[parts.size - 4].trim()
         val provincia = parts[parts.size - 3].trim()

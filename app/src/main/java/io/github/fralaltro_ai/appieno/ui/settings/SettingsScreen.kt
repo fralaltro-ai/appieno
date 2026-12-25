@@ -156,8 +156,8 @@ private fun SearchSettings(prefs: UserPreferences, repository: UserPreferencesRe
     }
 
     GroupTitle(R.string.route)
-    SwitchSetting(R.string.suggestions, R.string.suggestions_note, prefs.addressSuggestions == true) {
-        scope.launch { repository.setAddressSuggestions(it) }
+    SwitchSetting(R.string.suggestions, R.string.suggestions_note, prefs.routeSuggestions) {
+        scope.launch { repository.setRouteSuggestions(it) }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     SettingRow(stringResource(R.string.filters_reset), stringResource(R.string.filters_reset_note)) {

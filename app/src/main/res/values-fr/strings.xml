@@ -14,6 +14,7 @@
     <string name="action_done">OK</string>
     <string name="action_download">Télécharger les données</string>
     <string name="action_save">Enregistrer</string>
+    <string name="action_search">Chercher</string>
     <string name="action_share">Partager</string>
     <string name="option_none">Aucun</string>
     <string name="option_system">Comme le système</string>
@@ -84,6 +85,7 @@
     <string name="live_title">Derniers prix</string>
     <string name="live_updated">Derniers prix, mis à jour le %s</string>
     <string name="directions">Itinéraire</string>
+    <string name="directions_coordinates">Adresse erronée ? Utiliser les coordonnées</string>
     <string name="directions_no_app">Aucune application ne peut ouvrir l\'itinéraire.</string>
 
     <!-- Explore -->
@@ -123,7 +125,10 @@
     <string name="route">Itinéraire</string>
     <string name="route_title">Stations sur l\'itinéraire</string>
     <string name="route_origin_gps">Depuis votre position actuelle</string>
-    <string name="route_destination_hint">Destination : rue, numéro, ville</string>
+    <string name="route_places">Lieux</string>
+    <string name="route_place_hint">Rue, numéro, ville</string>
+    <string name="route_station_hint">Nom, marque ou commune</string>
+    <string name="route_station_not_found">Aucune station trouvée. Essayez avec le nom, la marque ou la commune.</string>
     <string name="route_corridor">Distance de l\'itinéraire</string>
     <string name="route_calculating">Calcul de l\'itinéraire…</string>
     <string name="route_no_origin">Votre position est indisponible : il manque le point de départ.</string>
@@ -137,12 +142,11 @@
     <string name="route_estimate">Ligne droite, pas la route réelle. %s</string>
     <string name="route_close">Fermer l\'itinéraire</string>
     <string name="route_disclaimer">Les distances à l\'itinéraire sont à vol d\'oiseau : sur autoroute, une station peut se trouver sur l\'autre chaussée. Itinéraires OSRM sur les serveurs FOSSGIS, adresses Photon, données © OpenStreetMap contributors.</string>
-    <string name="route_notice_intro">Pour calculer un itinéraire, ApPieno utilise deux services en ligne gratuits.</string>
-    <string name="route_notice_photon">Photon (komoot) reçoit l\'adresse saisie, pas votre position.</string>
+    <string name="route_notice_intro">Pour calculer un itinéraire, APPieno utilise deux services en ligne gratuits.</string>
+    <string name="route_notice_photon">Photon (komoot) reçoit le lieu recherché, pas votre position. La recherche des stations reste sur le téléphone.</string>
     <string name="route_notice_osrm">Le serveur OSRM de FOSSGIS reçoit les coordonnées de départ et d\'arrivée, uniquement quand vous demandez un itinéraire.</string>
-    <string name="route_notice_change">Vous pouvez modifier ce choix dans les Réglages, sous Recherche.</string>
-    <string name="route_notice_suggest">Suggérer des adresses pendant la saisie</string>
-    <string name="route_notice_on_request">Chercher seulement quand je touche Chercher</string>
+    <string name="route_notice_change">Les recherches partent quand vous touchez Chercher. Vous pouvez activer les suggestions pendant la saisie dans les Réglages, sous Recherche.</string>
+    <string name="route_notice_accept">J\'ai compris</string>
 
     <!-- Settings -->
     <string name="settings_search">Recherche</string>
@@ -155,8 +159,8 @@
     <string name="value_liters">%d litres</string>
     <string name="value_km_per_liter">%s km par litre</string>
     <string name="value_range">De %1$d à %2$d</string>
-    <string name="suggestions">Suggérer des adresses pendant la saisie</string>
-    <string name="suggestions_note">Uniquement dans l\'itinéraire. Le texte est envoyé à Photon (komoot). Départ et arrivée sont envoyés au serveur OSRM lors du calcul.</string>
+    <string name="suggestions">Suggestions pendant la saisie</string>
+    <string name="suggestions_note">Dans l\'itinéraire, affiche les résultats sans toucher Chercher. Pour les lieux, le texte est envoyé à Photon (komoot) pendant la saisie.</string>
     <string name="settings_appearance">Apparence</string>
     <string name="theme">Thème</string>
     <string name="theme_light">Clair</string>
@@ -182,7 +186,7 @@
     <string name="about_title">Confidentialité, sources et licences</string>
     <string name="about_note">D\'où viennent les données et ce qui quitte le téléphone</string>
     <string name="about_data_title">Prix des carburants</string>
-    <string name="about_data_body">Les prix et les stations proviennent des données ouvertes du ministère italien des Entreprises et du Made in Italy (MIMIT), publiées sous licence IODL 2.0. Ils sont communiqués par les exploitants. ApPieno est une application indépendante, sans lien avec le ministère ni avec un organisme public.</string>
+    <string name="about_data_body">Les prix et les stations proviennent des données ouvertes du ministère italien des Entreprises et du Made in Italy (MIMIT), publiées sous licence IODL 2.0. Ils sont communiqués par les exploitants. APPieno est une application indépendante, sans lien avec le ministère ni avec un organisme public.</string>
     <string name="about_privacy_title">Confidentialité</string>
     <string name="about_privacy_body">Il n\'y a ni compte, ni publicité, ni suivi. La recherche autour de vous se fait sur le téléphone. Quand vous demandez un itinéraire, les coordonnées de départ et d\'arrivée sont envoyées au serveur OSRM. Quand vous cherchez une adresse, le texte est envoyé à Photon. La carte télécharge les tuiles de la zone affichée. Comme tout site, ces services voient votre adresse IP.</string>
     <string name="about_maps_title">Cartes, adresses et itinéraires</string>
@@ -190,7 +194,7 @@
     <string name="about_brands_title">Marques</string>
     <string name="about_brands_body">Les noms des enseignes servent uniquement à identifier les stations et appartiennent à leurs propriétaires. L\'application n\'utilise pas leurs logos.</string>
     <string name="about_license_title">Logiciel libre</string>
-    <string name="about_license_body">ApPieno est un logiciel libre sous licence GNU GPL 3.0. Vous pouvez l\'utiliser, l\'étudier, le partager et le modifier. Il est fourni sans aucune garantie.</string>
+    <string name="about_license_body">APPieno est un logiciel libre sous licence GNU GPL 3.0. Vous pouvez l\'utiliser, l\'étudier, le partager et le modifier. Il est fourni sans aucune garantie.</string>
 
     <plurals name="age_days">
         <item quantity="one">Il y a %d jour</item>

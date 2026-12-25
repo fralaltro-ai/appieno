@@ -1,9 +1,11 @@
 # Changelog
 
-Tutte le modifiche rilevanti al progetto **ApPieno** vengono documentate in questo file.
+Tutte le modifiche rilevanti al progetto **APPieno** vengono documentate in questo file.
 Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e il progetto adotta [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-25
 
 ### Added
 - Struttura iniziale progetto Android (`io.github.fralaltro_ai.appieno`) con Gradle Kotlin DSL, Version Catalog (`gradle/libs.versions.toml`), profilo a bassa RAM in `gradle.properties` e `dependenciesInfo` disabilitato per build FOSS.
@@ -20,19 +22,21 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 - **Italiano, inglese e francese** in tutta l'app, compresi formati di numeri e date e i nomi dei luoghi sulla mappa. La lingua segue il telefono oppure si sceglie nelle Impostazioni; per le altre lingue si usa l'inglese.
 - **Tema chiaro, scuro o di sistema**, mappa compresa, senza riavviare l'app.
-- **Destinazione libera nel percorso:** suggerimenti di indirizzi con numero civico durante la digitazione, solo dopo il consenso, oppure pressione prolungata sulla mappa.
+- **Destinazione libera nel percorso:** ricerca di luoghi, con numero civico, oppure di distributori, scelti con un selettore. In alternativa, pressione prolungata sulla mappa. I suggerimenti durante la digitazione si attivano nelle Impostazioni.
 - **Posizione lungo il tragitto:** ogni stazione mostra a che chilometro si trova e quanto dista dal percorso. L'ordinamento "Distanza" segue l'ordine di marcia.
 - Condivisione di una stazione dalla sua scheda.
+- **APK firmati nelle GitHub Release**, pubblicati a ogni tag, e `scripts/create-signing-key.sh` per creare la chiave di firma.
 - Livello di prezzo indicato anche a parole, non solo con il colore.
 - Test per Photon, OSRM, verifica live, geometria del percorso e formati.
 
 ### Changed
 - **Impostazioni divise in due schede:** Ricerca e App.
-- **Nuova veste grafica:** palette unica crema, inchiostro e arancio, contrasto dei testi di almeno 4,5:1, prezzo in evidenza, pulsante Percorso sempre visibile, filtri separati dalle impostazioni.
+- **Nuova veste grafica:** palette unica crema, inchiostro e arancio, contrasto dei testi di almeno 4,5:1, prezzo in evidenza, pulsante Percorso accanto a Lista sulla mappa, filtri separati dalle impostazioni.
+- **Indicazioni verso l'indirizzo:** Google Maps riceve l'indirizzo del distributore quando ha via e numero civico, altrimenti le coordinate. Un pulsante permette di usare comunque le coordinate.
 - **Percorso più preciso:** si usa la geometria completa di OSRM. Prima la linea poteva distare oltre 2 km dalla strada e il corridoio sceglieva stazioni sbagliate.
 - La scelta "Google Maps, se installato" è quella predefinita per le indicazioni.
 - Nuova dipendenza Conscrypt per Android 8 e 9: il server dei percorsi accetta solo TLS 1.3.
-- **Nuovo nome:** l'app si chiama **ApPieno** (`io.github.fralaltro_ai.appieno`). Il nome precedente, PrezzoPieno, coincideva con un servizio già attivo sugli stessi dati. Preferiti e impostazioni della vecchia app non vengono trasferiti.
+- **Nuovo nome:** l'app si chiama **APPieno** (`io.github.fralaltro_ai.appieno`). Il nome precedente, PrezzoPieno, coincideva con un servizio già attivo sugli stessi dati. Preferiti e impostazioni della vecchia app non vengono trasferiti.
 - **Nuovo logo:** una A il cui foro interno è un serbatoio pieno quasi fino all'orlo. Icona adattiva con livello monocromatico, sorgenti in `design/`.
 - Android 16 (API 36) come piattaforma di compilazione e di destinazione, con Android Gradle Plugin 8.9.3.
 - UI `ExploreScreen` ottimizzata: barra di ricerca compatta da 44 dp, filtro compatto con badge contatore, riga unica scorrevole di chip (carburanti, standard/speciali, percorso), barra rapida di ordinamento in vista lista (`Prezzo`, `Distanza`, `Convenienza`, `Recenti`), toggle flottante centrale Mappa/Lista e pulsante *"Cerca in questa zona"* visibile solo dopo spostamento reale (> 0.4 km).
@@ -44,6 +48,11 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 - **GPS mai attivato** sui telefoni senza servizio di posizione di rete: ora si interrogano insieme tutti i provider disponibili.
 - **Errori del percorso spiegati:** niente rete, servizio occupato e nessuna strada hanno messaggi diversi. La linea retta è dichiarata come stima, tratteggiata, con "Riprova".
 - **Verifica live:** le date usano i campi realmente restituiti dal servizio.
+- **Scheda del distributore:** nome, condivisione e preferito restano visibili anche dopo la verifica dell'ultimo prezzo.
+- **Telefono in orizzontale:** la tastiera non copre più il campo della destinazione e il pulsante della posizione non è più tagliato.
+- **Testo molto grande:** i pulsanti non coprono più l'attribuzione della mappa, ora in alto, e le voci del menu restano su una riga.
+- **Tema scuro:** Lista e Percorso hanno colori diversi.
+- **Indirizzi sporchi:** in 116 stazioni una parte del nome finiva nell'indirizzo.
 - **Insegne:** non vengono più confuse quelle che contengono per caso "ip", "rep" o "erg".
 - **Privacy:** corretta l'affermazione secondo cui la posizione non lascia mai il telefono. Quando si chiede un percorso, partenza e arrivo vanno al server OSRM.
 - **Lista ferma nel posto sbagliato:** quando cambiano filtri, carburante, ordinamento, zona o percorso, la lista torna alla prima stazione. Preferiti e aggiornamento dei prezzi non spostano la vista.

@@ -1,4 +1,4 @@
-# Licenze di Terze Parti — ApPieno
+# Licenze di Terze Parti — APPieno
 
 Elenco delle librerie dichiarate in `gradle/libs.versions.toml` e relative licenze open source.
 

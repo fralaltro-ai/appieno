@@ -13,80 +13,87 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --console=plain
-
-      - name: Decode signing keystore if configured
-        id: signing
+      # An unsigned APK cannot be installed, and one signed with another key cannot be updated:
+      # without the real key there is no release.
+      - name: Check signing secrets and version
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [[ -n "$KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          else
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Signing secrets missing: building unsigned release APK."
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Secret $name is missing. See docs/RELEASE_GUIDE.md."
+              exit 1
+            fi
+          done
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! grep -qF "versionName = \"$VERSION\"" app/build.gradle.kts; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName in app/build.gradle.kts."
+            exit 1
           fi
+          awk -v heading="## [$VERSION]" '
+            index($0, heading) == 1 { found = 1; next }
+            /^## \[/ && found { exit }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if [[ ! -s "$RUNNER_TEMP/notes.md" ]]; then
+            echo "::error::CHANGELOG.md has no section for $VERSION."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
-      - name: Build release APK (and AAB if signed)
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Run unit tests and Android Lint
+        run: ./gradlew testDebugUnitTest lintDebug --console=plain
+
+      - name: Build signed APK and AAB
         env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
         run: |
-          if [[ "${{ steps.signing.outputs.signed }}" == "true" ]]; then
-            ./gradlew assembleRelease bundleRelease --console=plain
-          else
-            ./gradlew assembleRelease --console=plain
-          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          ./gradlew assembleRelease bundleRelease --console=plain
 
-      - name: Collect artifacts & SHA-256 checksums
-        run: |
-          mkdir -p dist
-          cp app/build/outputs/apk/release/*.apk dist/
-          if [[ -d app/build/outputs/bundle/release ]]; then
-            cp app/build/outputs/bundle/release/*.aab dist/ || true
-          fi
-          (cd dist && sha256sum * > SHA256SUMS.txt)
-
-      - name: Extract release notes from CHANGELOG.md
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          awk -v ver="$VERSION" '
-            $0 ~ "^## \\[" ver "\\]" { flag=1; next }
-            /^## \[/ && flag { exit }
-            flag { print }
-          ' CHANGELOG.md > release_notes.md
-          if [[ ! -s release_notes.md ]]; then
-            echo "Release $GITHUB_REF_NAME" > release_notes.md
-            if [[ "${{ steps.signing.outputs.signed }}" != "true" ]]; then
-              echo "" >> release_notes.md
-              echo "> Nota: APK generato **unsigned** (keystore secrets non configurati)." >> release_notes.md
-            fi
-          fi
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*
-          body_path: release_notes.md
-
-      - name: Cleanup temporary keystore
+      - name: Remove temporary keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Verify signature and collect files
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/appieno-$VERSION.apk"
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
+          "$APKSIGNER" verify --print-certs "dist/appieno-$VERSION.apk"
+          (cd dist && sha256sum -- *.apk > SHA256SUMS.txt)
+
+      # For Google Play only: nobody can install an AAB, so it stays out of the public release.
+      - name: Keep the Play bundle as a workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: play-bundle-${{ env.VERSION }}
+          path: |
+            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag \
+            --title "APPieno $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md"

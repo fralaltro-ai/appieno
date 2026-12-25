@@ -44,7 +44,8 @@ class UserPreferencesRepository(
         val DAILY_WIFI_SYNC = booleanPreferencesKey("daily_wifi_sync_enabled")
         val PREFERRED_NAV_PACKAGE = stringPreferencesKey("preferred_nav_package")
         val THEME_MODE = stringPreferencesKey("theme_mode")
-        val ADDRESS_SUGGESTIONS = booleanPreferencesKey("address_suggestions")
+        val ROUTE_NOTICE_ACCEPTED = booleanPreferencesKey("route_notice_accepted")
+        val ROUTE_SUGGESTIONS = booleanPreferencesKey("route_suggestions")
     }
 
     val preferences: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -76,7 +77,8 @@ class UserPreferencesRepository(
             dailyWifiSyncEnabled = prefs[Keys.DAILY_WIFI_SYNC] ?: false,
             preferredNavPackage = prefs[Keys.PREFERRED_NAV_PACKAGE]?.takeIf { it.isNotBlank() },
             themeMode = parseEnum(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
-            addressSuggestions = prefs[Keys.ADDRESS_SUGGESTIONS]
+            routeNoticeAccepted = prefs[Keys.ROUTE_NOTICE_ACCEPTED] ?: false,
+            routeSuggestions = prefs[Keys.ROUTE_SUGGESTIONS] ?: false
         )
     }
 
@@ -193,9 +195,15 @@ class UserPreferencesRepository(
         }
     }
 
-    suspend fun setAddressSuggestions(enabled: Boolean) {
+    suspend fun acceptRouteNotice() {
         context.dataStore.edit { prefs ->
-            prefs[Keys.ADDRESS_SUGGESTIONS] = enabled
+            prefs[Keys.ROUTE_NOTICE_ACCEPTED] = true
+        }
+    }
+
+    suspend fun setRouteSuggestions(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.ROUTE_SUGGESTIONS] = enabled
         }
     }
 

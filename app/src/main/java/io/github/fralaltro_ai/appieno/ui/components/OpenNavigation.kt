@@ -11,10 +11,17 @@ private const val GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps"
 /**
  * Opens directions in the preferred app, or in Google Maps when none is set; then in any app that
  * handles `geo:`, then in the browser.
+ * Google Maps looks up [address] when there is one; the other apps, often offline, get the coordinates.
  * Returns false when nothing on the device can open them.
  */
-fun Context.openNavigation(lat: Double, lon: Double, label: String, preferredPackage: String?): Boolean {
-    val directions = Uri.parse(NavigationUriBuilder.buildGoogleDirectionsUrl(lat, lon))
+fun Context.openNavigation(
+    lat: Double,
+    lon: Double,
+    label: String,
+    preferredPackage: String?,
+    address: String?
+): Boolean {
+    val directions = Uri.parse(NavigationUriBuilder.buildGoogleDirectionsUrl(lat, lon, address))
     val geo = Uri.parse(NavigationUriBuilder.buildGeoUriString(lat, lon, label))
     val attempts = buildList {
         if (preferredPackage.isNullOrBlank()) {

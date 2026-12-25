@@ -29,6 +29,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -45,6 +47,7 @@ import io.github.fralaltro_ai.appieno.domain.model.FuelPrice
 import io.github.fralaltro_ai.appieno.domain.model.LiveStationInfo
 import io.github.fralaltro_ai.appieno.domain.model.NetworkError
 import io.github.fralaltro_ai.appieno.domain.model.StationDetail
+import io.github.fralaltro_ai.appieno.domain.util.NavigationUriBuilder
 import io.github.fralaltro_ai.appieno.ui.components.BrandBadge
 import io.github.fralaltro_ai.appieno.ui.components.Formatters
 import io.github.fralaltro_ai.appieno.ui.components.PriceText
@@ -80,44 +83,49 @@ fun StationDetailSheet(
         if (liveInfo != null || liveError != null) scrollState.animateScrollTo(scrollState.maxValue)
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // Never half open: the answer to the live check would arrive below the edge of the screen.
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp)
+        ) {
+            BrandBadge(brand = station.bandiera, isWhitePump = station.isWhitePump, size = 48.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.titleMedium)
+                Text(station.bandiera, style = MaterialTheme.typography.bodySmall, color = secondary)
+            }
+            IconButton(
+                onClick = {
+                    val send = Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, shareText(context, detail))
+                    context.startActivity(Intent.createChooser(send, null))
+                }
+            ) {
+                Icon(Icons.Filled.Share, stringResource(R.string.action_share), tint = secondary)
+            }
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    imageVector = if (detail.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    contentDescription = stringResource(
+                        if (detail.isFavorite) R.string.favorite_remove else R.string.favorite_add
+                    ),
+                    tint = if (detail.isFavorite) MaterialTheme.colorScheme.error else secondary
+                )
+            }
+        }
+
+        // Only this part scrolls: the station's name stays in sight.
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .weight(1f, fill = false)
                 .verticalScroll(scrollState)
                 .padding(bottom = 24.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 16.dp, end = 4.dp)
-            ) {
-                BrandBadge(brand = station.bandiera, isWhitePump = station.isWhitePump, size = 48.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(name, style = MaterialTheme.typography.titleMedium)
-                    Text(station.bandiera, style = MaterialTheme.typography.bodySmall, color = secondary)
-                }
-                IconButton(
-                    onClick = {
-                        val send = Intent(Intent.ACTION_SEND)
-                            .setType("text/plain")
-                            .putExtra(Intent.EXTRA_TEXT, shareText(context, detail))
-                        context.startActivity(Intent.createChooser(send, null))
-                    }
-                ) {
-                    Icon(Icons.Filled.Share, stringResource(R.string.action_share), tint = secondary)
-                }
-                IconButton(onClick = onToggleFavorite) {
-                    Icon(
-                        imageVector = if (detail.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = stringResource(
-                            if (detail.isFavorite) R.string.favorite_remove else R.string.favorite_add
-                        ),
-                        tint = if (detail.isFavorite) MaterialTheme.colorScheme.error else secondary
-                    )
-                }
-            }
-
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                 Text(
                     text = station.fullAddress,
@@ -136,20 +144,31 @@ fun StationDetailSheet(
                 }
 
                 val noApp = stringResource(R.string.directions_no_app)
+                val address = NavigationUriBuilder.postalAddress(station)
+                val openDirections = { destination: String? ->
+                    if (!context.openNavigation(station.lat, station.lon, name, preferredNavPackage, destination)) {
+                        Toast.makeText(context, noApp, Toast.LENGTH_LONG).show()
+                    }
+                }
                 Button(
-                    onClick = {
-                        if (!context.openNavigation(station.lat, station.lon, name, preferredNavPackage)) {
-                            Toast.makeText(context, noApp, Toast.LENGTH_LONG).show()
-                        }
-                    },
+                    onClick = { openDirections(address) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
                         .padding(top = 16.dp)
+                        .heightIn(min = 48.dp)
                 ) {
                     Icon(painterResource(R.drawable.ic_route), contentDescription = null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.directions))
+                }
+                // Only Google Maps receives the address, and it does not know every one of them.
+                if (address != null && preferredNavPackage == null) {
+                    TextButton(
+                        onClick = { openDirections(null) },
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text(stringResource(R.string.directions_coordinates))
+                    }
                 }
 
                 Text(

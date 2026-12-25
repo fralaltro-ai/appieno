@@ -1,4 +1,4 @@
-ApPieno affiche les prix des carburants que les stations italiennes communiquent au ministère et vous aide à choisir où faire le plein. L'application couvre uniquement l'Italie.
+APPieno affiche les prix des carburants que les stations italiennes communiquent au ministère et vous aide à choisir où faire le plein. L'application couvre uniquement l'Italie.
 
 CE QUE VOUS POUVEZ FAIRE
 • Comparer essence, gazole, GPL et GNV sur une carte ou dans une liste
@@ -18,7 +18,7 @@ Pas de compte, pas de publicité, pas de suivi. La recherche autour de vous se f
 Les prix sont mis à jour une fois par jour : seul celui affiché à la pompe fait foi. Certaines positions sont déjà erronées dans les données d'origine. Les itinéraires et les adresses dépendent de services publics gratuits qui peuvent ne pas répondre. N'utilisez pas l'application en conduisant.
 
 SOURCES
-ApPieno est une application indépendante. Elle ne représente ni le ministère ni aucun autre organisme public et ne leur est pas affiliée.
+APPieno est une application indépendante. Elle ne représente ni le ministère ni aucun autre organisme public et ne leur est pas affiliée.
 Prix et stations : Ministero delle Imprese e del Made in Italy (MIMIT), licence IODL 2.0
 https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti
 Cartes : OpenFreeMap, © OpenMapTiles, données © OpenStreetMap contributors

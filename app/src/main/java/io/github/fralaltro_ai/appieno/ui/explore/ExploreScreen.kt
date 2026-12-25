@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -201,17 +204,20 @@ fun ExploreScreen(
                         },
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .padding(top = 12.dp)
+                            // Side space for the map attribution, even with very large text.
+                            .padding(top = 12.dp, start = 48.dp, end = 48.dp)
                     ) {
                         Text(stringResource(R.string.search_this_area))
                     }
                 }
 
+                // A phone on its side has no height above the bottom buttons, but plenty of width beside them.
+                val isShort = LocalConfiguration.current.screenHeightDp < 480
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 12.dp, bottom = 80.dp)
+                        .padding(end = 12.dp, bottom = if (isShort) 16.dp else 80.dp)
                 ) {
                     SmallFloatingActionButton(
                         onClick = { viewModel.triggerSync(force = true) },
@@ -252,27 +258,15 @@ fun ExploreScreen(
                 ) {
                     DownloadPrompt(onDownload = { viewModel.triggerSync(force = true) })
                 }
-                else -> Button(
-                    onClick = { showList = !showList },
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
+                else -> MapActions(
+                    showList = showList,
+                    stationCount = state.filterResult.items.size,
+                    onToggleList = { showList = !showList },
+                    onOpenRoute = viewModel::openRoutePlanner,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 16.dp)
-                ) {
-                    if (showList) {
-                        Icon(painterResource(R.drawable.ic_map), null, Modifier.size(20.dp))
-                    } else {
-                        Icon(Icons.AutoMirrored.Outlined.List, null, Modifier.size(20.dp))
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        if (showList) {
-                            stringResource(R.string.show_map)
-                        } else {
-                            stringResource(R.string.show_list, state.filterResult.items.size)
-                        }
-                    )
-                }
+                )
             }
 
             if (viewModel.searchQuery.trim().length >= 2) SearchResults(state, viewModel)
@@ -299,8 +293,9 @@ fun ExploreScreen(
     if (state.planner.isOpen) {
         RoutePlannerSheet(
             planner = state.planner,
-            suggestionsChoice = state.prefs.addressSuggestions,
-            onAcceptServices = viewModel::acceptRouteServices,
+            noticeAccepted = state.prefs.routeNoticeAccepted,
+            onAcceptNotice = viewModel::acceptRouteNotice,
+            onKindChange = viewModel::setDestinationKind,
             query = viewModel.destinationQuery,
             onQueryChange = viewModel::onDestinationQueryChange,
             onSearch = viewModel::searchDestinationNow,
@@ -333,6 +328,53 @@ fun ExploreScreen(
 
 private val LOCATION_PERMISSIONS =
     arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+
+/** On the map: list and route side by side. On the list: only the way back to the map. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MapActions(
+    showList: Boolean,
+    stationCount: Int,
+    onToggleList: () -> Unit,
+    onOpenRoute: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+    // Wraps instead of squeezing the labels when the text is very large.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), modifier = modifier) {
+        Button(
+            onClick = onToggleList,
+            elevation = elevation,
+            // Not the primary colour: in the dark theme it is the same orange as the route button.
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.inverseSurface,
+                contentColor = MaterialTheme.colorScheme.inverseOnSurface
+            )
+        ) {
+            if (showList) {
+                Icon(painterResource(R.drawable.ic_map), null, Modifier.size(20.dp))
+            } else {
+                Icon(Icons.AutoMirrored.Outlined.List, null, Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(if (showList) R.string.show_map else R.string.show_list, stationCount))
+        }
+        if (!showList) {
+            Button(
+                onClick = onOpenRoute,
+                elevation = elevation,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            ) {
+                Icon(painterResource(R.drawable.ic_route), null, Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.route))
+            }
+        }
+    }
+}
 
 @Composable
 private fun SortBar(selected: SortMode, onSelect: (SortMode) -> Unit) {

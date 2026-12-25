@@ -68,12 +68,19 @@ data class RouteDestination(
     val point: RoutePoint
 )
 
+enum class DestinationKind(val minChars: Int) {
+    PLACES(minChars = 3),
+    /** Brands can be as short as "IP" or "Q8". */
+    STATIONS(minChars = 2)
+}
+
 data class RoutePlannerState(
     val isOpen: Boolean = false,
+    val kind: DestinationKind = DestinationKind.PLACES,
     val addresses: List<GeocodingResult> = emptyList(),
     val stations: List<Station> = emptyList(),
     val isSearching: Boolean = false,
-    /** True once the address service has answered for the text as it is now. */
+    /** True once the search has answered for the text and the kind as they are now. */
     val hasSearched: Boolean = false,
     val searchError: NetworkError? = null,
     val corridorKm: Double = 2.0,
@@ -117,9 +124,7 @@ data class ExploreUiState(
 )
 
 private val ITALY = MapCenter(41.9028, 12.4964, 6.0)
-private const val MIN_ADDRESS_CHARS = 3
 private const val SUGGESTION_DELAY_MS = 400L
-private const val MAX_PLANNER_STATIONS = 3
 
 class ExploreViewModel(
     private val container: AppContainer
@@ -134,8 +139,7 @@ class ExploreViewModel(
     private val activeRouteFlow = MutableStateFlow<ActiveRoute?>(null)
     private var searchJob: Job? = null
     private var photonJob: Job? = null
-    private var plannerStationsJob: Job? = null
-    private var plannerAddressJob: Job? = null
+    private var plannerSearchJob: Job? = null
     private var routeJob: Job? = null
     private var lastRouteOrigin: RoutePoint? = null
     private var lastRouteDestination: RouteDestination? = null
@@ -405,7 +409,7 @@ class ExploreViewModel(
 
     fun searchPhotonOnDemand() {
         val query = searchQuery.trim()
-        if (query.length < MIN_ADDRESS_CHARS) return
+        if (query.length < DestinationKind.PLACES.minChars) return
         photonJob?.cancel()
         photonJob = viewModelScope.launch {
             _uiState.update { it.copy(isPhotonSearching = true, photonError = null) }
@@ -473,8 +477,7 @@ class ExploreViewModel(
     fun openRoutePlanner() = updatePlanner { it.copy(isOpen = true) }
 
     fun closeRoutePlanner() {
-        plannerStationsJob?.cancel()
-        plannerAddressJob?.cancel()
+        plannerSearchJob?.cancel()
         routeJob?.cancel()
         destinationQuery = ""
         updatePlanner { RoutePlannerState(corridorKm = it.corridorKm) }
@@ -482,8 +485,10 @@ class ExploreViewModel(
 
     fun onDestinationQueryChange(query: String) {
         destinationQuery = query
-        plannerStationsJob?.cancel()
-        plannerAddressJob?.cancel()
+        plannerSearchJob?.cancel()
+        val planner = _uiState.value.planner
+        // While suggesting, old results stay until the next ones arrive, so the list does not flash.
+        val suggesting = _uiState.value.prefs.routeSuggestions && query.trim().length >= planner.kind.minChars
         updatePlanner {
             it.copy(
                 isSearching = false,
@@ -491,49 +496,70 @@ class ExploreViewModel(
                 searchError = null,
                 routeError = null,
                 originUnavailable = false,
-                // Old results stay while the next ones load, so the list does not flash.
-                addresses = if (query.trim().length < MIN_ADDRESS_CHARS) emptyList() else it.addresses,
-                stations = if (query.trim().length < 2) emptyList() else it.stations
+                addresses = if (suggesting) it.addresses else emptyList(),
+                stations = if (suggesting) it.stations else emptyList()
             )
         }
-        if (query.trim().length < 2) return
-        plannerStationsJob = viewModelScope.launch {
-            val stations = withContext(Dispatchers.IO) {
-                container.fuelDao.searchStations(query.trim(), limit = MAX_PLANNER_STATIONS).map { it.toDomain() }
-            }
-            updatePlanner { it.copy(stations = stations) }
+        if (suggesting) searchDestination(SUGGESTION_DELAY_MS)
+    }
+
+    fun setDestinationKind(kind: DestinationKind) {
+        val planner = _uiState.value.planner
+        if (planner.kind == kind) return
+        plannerSearchJob?.cancel()
+        updatePlanner {
+            it.copy(
+                kind = kind,
+                isSearching = false,
+                hasSearched = false,
+                searchError = null,
+                addresses = emptyList(),
+                stations = emptyList()
+            )
         }
-        if (_uiState.value.prefs.addressSuggestions == true) searchDestination(SUGGESTION_DELAY_MS)
+        // The text was already searched: show the same search in the other kind.
+        if (planner.hasSearched || _uiState.value.prefs.routeSuggestions) searchDestinationNow()
     }
 
     fun searchDestinationNow() = searchDestination(delayMs = 0L)
 
     private fun searchDestination(delayMs: Long) {
-        // Nothing leaves the phone before the notice about the online services is answered.
-        if (_uiState.value.prefs.addressSuggestions == null) return
+        // Nothing leaves the phone before the notice about the online services is accepted.
+        if (!_uiState.value.prefs.routeNoticeAccepted) return
         val query = destinationQuery.trim()
-        if (query.length < MIN_ADDRESS_CHARS) return
-        plannerAddressJob?.cancel()
-        plannerAddressJob = viewModelScope.launch {
+        val kind = _uiState.value.planner.kind
+        if (query.length < kind.minChars) return
+        plannerSearchJob?.cancel()
+        plannerSearchJob = viewModelScope.launch {
             delay(delayMs)
             updatePlanner { it.copy(isSearching = true, searchError = null) }
-            val result = container.photonGeocoder.searchAddress(query, currentLanguage())
-            updatePlanner {
-                it.copy(
-                    isSearching = false,
-                    hasSearched = result.isSuccess,
-                    addresses = result.getOrDefault(emptyList()),
-                    searchError = result.exceptionOrNull()?.toNetworkError()
-                )
+            when (kind) {
+                DestinationKind.PLACES -> {
+                    val result = container.photonGeocoder.searchAddress(query, currentLanguage())
+                    updatePlanner {
+                        it.copy(
+                            isSearching = false,
+                            hasSearched = result.isSuccess,
+                            addresses = result.getOrDefault(emptyList()),
+                            searchError = result.exceptionOrNull()?.toNetworkError()
+                        )
+                    }
+                }
+                DestinationKind.STATIONS -> {
+                    val stations = withContext(Dispatchers.IO) {
+                        container.fuelDao.searchStations(query).map { it.toDomain() }
+                    }
+                    updatePlanner { it.copy(isSearching = false, hasSearched = true, stations = stations) }
+                }
             }
         }
     }
 
     /** Answer to the notice shown before the first route. */
-    fun acceptRouteServices(suggestWhileTyping: Boolean) {
+    fun acceptRouteNotice() {
         viewModelScope.launch {
-            container.preferencesRepository.setAddressSuggestions(suggestWhileTyping)
-            _uiState.update { it.copy(prefs = it.prefs.copy(addressSuggestions = suggestWhileTyping)) }
+            container.preferencesRepository.acceptRouteNotice()
+            _uiState.update { it.copy(prefs = it.prefs.copy(routeNoticeAccepted = true)) }
             if (_uiState.value.planner.destination != null) calculateRoute()
         }
     }
@@ -545,7 +571,7 @@ class ExploreViewModel(
 
     fun planRouteTo(destination: RouteDestination) {
         updatePlanner { it.copy(isOpen = true, destination = destination) }
-        if (_uiState.value.prefs.addressSuggestions != null) calculateRoute()
+        if (_uiState.value.prefs.routeNoticeAccepted) calculateRoute()
     }
 
     /** Starts from the GPS position. The map centre is used only when the user asks for it. */

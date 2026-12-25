@@ -1,4 +1,4 @@
-ApPieno mostra i prezzi dei carburanti comunicati dai gestori italiani al ministero e ti aiuta a scegliere dove fare rifornimento.
+APPieno mostra i prezzi dei carburanti comunicati dai gestori italiani al ministero e ti aiuta a scegliere dove fare rifornimento.
 
 CHE COSA PUOI FARE
 • Confrontare benzina, gasolio, GPL e metano su mappa ed elenco
@@ -18,7 +18,7 @@ DA SAPERE
 I prezzi sono aggiornati una volta al giorno: vale sempre quello esposto alla pompa. Alcune posizioni sono sbagliate già nei dati di origine. Percorsi e indirizzi dipendono da servizi pubblici gratuiti, che possono non rispondere. Non usare l'app mentre guidi.
 
 FONTI
-ApPieno è un'app indipendente. Non rappresenta il ministero né altri enti pubblici e non è affiliata a essi.
+APPieno è un'app indipendente. Non rappresenta il ministero né altri enti pubblici e non è affiliata a essi.
 Prezzi e stazioni: Ministero delle Imprese e del Made in Italy (MIMIT), licenza IODL 2.0
 https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti
 Mappe: OpenFreeMap, © OpenMapTiles, dati © OpenStreetMap contributors

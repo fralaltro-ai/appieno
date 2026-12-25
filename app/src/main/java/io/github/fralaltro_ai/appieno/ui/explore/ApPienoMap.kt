@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.DisplayMetrics
+import android.view.Gravity
 import android.view.ViewGroup
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -28,14 +29,15 @@ import io.github.fralaltro_ai.appieno.domain.model.ActiveRoute
 import io.github.fralaltro_ai.appieno.domain.model.PriceTier
 import io.github.fralaltro_ai.appieno.domain.model.RoutePoint
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
-import io.github.fralaltro_ai.appieno.ui.currentLanguage
 import io.github.fralaltro_ai.appieno.ui.components.Formatters
 import io.github.fralaltro_ai.appieno.ui.components.appLocale
+import io.github.fralaltro_ai.appieno.ui.currentLanguage
 import io.github.fralaltro_ai.appieno.ui.theme.Cream
 import io.github.fralaltro_ai.appieno.ui.theme.Ink
 import io.github.fralaltro_ai.appieno.ui.theme.Orange
 import io.github.fralaltro_ai.appieno.ui.theme.PriceColors
 import io.github.fralaltro_ai.appieno.ui.theme.priceColors
+import java.util.Locale
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -57,7 +59,6 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
-import java.util.Locale
 
 private const val ROUTE_SOURCE_ID = "route-source"
 private const val LAYER_ROUTE_CASING = "route-casing-layer"
@@ -201,7 +202,8 @@ fun ApPienoMap(
                 mapLibreMap = map
                 map.uiSettings.isAttributionEnabled = true
                 map.uiSettings.isLogoEnabled = false
-                // The default margin leaves room for the logo, which is hidden.
+                // Top corner: the buttons at the bottom must never cover the licence notice.
+                map.uiSettings.attributionGravity = Gravity.TOP or Gravity.START
                 (8 * density).toInt().let { map.uiSettings.setAttributionMargins(it, it, it, it) }
                 map.uiSettings.isRotateGesturesEnabled = false
                 map.cameraPosition = (camera.camera ?: targetCenter).toCameraPosition()

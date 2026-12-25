@@ -14,6 +14,7 @@
     <string name="action_done">Fatto</string>
     <string name="action_download">Scarica i dati</string>
     <string name="action_save">Salva</string>
+    <string name="action_search">Cerca</string>
     <string name="action_share">Condividi</string>
     <string name="option_none">Nessuno</string>
     <string name="option_system">Come il sistema</string>
@@ -84,6 +85,7 @@
     <string name="live_title">Ultimi prezzi</string>
     <string name="live_updated">Ultimi prezzi, aggiornati il %s</string>
     <string name="directions">Indicazioni</string>
+    <string name="directions_coordinates">Indirizzo sbagliato? Usa le coordinate</string>
     <string name="directions_no_app">Nessuna app può aprire le indicazioni.</string>
 
     <!-- Explore -->
@@ -123,7 +125,10 @@
     <string name="route">Percorso</string>
     <string name="route_title">Distributori lungo il percorso</string>
     <string name="route_origin_gps">Dalla tua posizione attuale</string>
-    <string name="route_destination_hint">Destinazione: via, numero, città</string>
+    <string name="route_places">Luoghi</string>
+    <string name="route_place_hint">Via, numero, città</string>
+    <string name="route_station_hint">Nome, marchio o comune</string>
+    <string name="route_station_not_found">Nessun distributore trovato. Prova con nome, marchio o comune.</string>
     <string name="route_corridor">Distanza dal percorso</string>
     <string name="route_calculating">Calcolo del percorso…</string>
     <string name="route_no_origin">La tua posizione non è disponibile, quindi manca il punto di partenza.</string>
@@ -137,12 +142,11 @@
     <string name="route_estimate">Linea retta, non la strada reale. %s</string>
     <string name="route_close">Chiudi il percorso</string>
     <string name="route_disclaimer">Le distanze dal percorso sono in linea d\'aria: in autostrada un distributore può trovarsi sull\'altra carreggiata. Percorsi di OSRM su server FOSSGIS, indirizzi di Photon, dati © OpenStreetMap contributors.</string>
-    <string name="route_notice_intro">Per calcolare un percorso ApPieno usa due servizi online gratuiti.</string>
-    <string name="route_notice_photon">Photon (komoot) riceve l\'indirizzo che digiti, non la tua posizione.</string>
+    <string name="route_notice_intro">Per calcolare un percorso APPieno usa due servizi online gratuiti.</string>
+    <string name="route_notice_photon">Photon (komoot) riceve il luogo che cerchi, non la tua posizione. La ricerca dei distributori resta sul telefono.</string>
     <string name="route_notice_osrm">Il server OSRM di FOSSGIS riceve le coordinate di partenza e arrivo, solo quando chiedi un percorso.</string>
-    <string name="route_notice_change">Puoi cambiare scelta nelle Impostazioni, sotto Ricerca.</string>
-    <string name="route_notice_suggest">Suggerisci indirizzi mentre scrivo</string>
-    <string name="route_notice_on_request">Cerca solo quando tocco Cerca</string>
+    <string name="route_notice_change">Le ricerche partono quando tocchi Cerca. Puoi attivare i suggerimenti mentre scrivi nelle Impostazioni, sotto Ricerca.</string>
+    <string name="route_notice_accept">Ho capito</string>
 
     <!-- Settings -->
     <string name="settings_search">Ricerca</string>
@@ -155,8 +159,8 @@
     <string name="value_liters">%d litri</string>
     <string name="value_km_per_liter">%s km al litro</string>
     <string name="value_range">Da %1$d a %2$d</string>
-    <string name="suggestions">Suggerisci indirizzi mentre scrivo</string>
-    <string name="suggestions_note">Solo nel percorso. Il testo va a Photon (komoot). Partenza e arrivo vanno al server OSRM quando calcoli un percorso.</string>
+    <string name="suggestions">Suggerimenti mentre scrivo</string>
+    <string name="suggestions_note">Nel percorso, mostra i risultati senza toccare Cerca. Per i luoghi, il testo va a Photon (komoot) mentre lo digiti.</string>
     <string name="settings_appearance">Aspetto</string>
     <string name="theme">Tema</string>
     <string name="theme_light">Chiaro</string>
@@ -182,7 +186,7 @@
     <string name="about_title">Privacy, fonti e licenze</string>
     <string name="about_note">Da dove vengono i dati e che cosa esce dal telefono</string>
     <string name="about_data_title">Prezzi dei carburanti</string>
-    <string name="about_data_body">Prezzi e impianti vengono dagli open data del Ministero delle Imprese e del Made in Italy (MIMIT), pubblicati con licenza IODL 2.0. Li comunicano i gestori. ApPieno è un\'app indipendente: non è affiliata al ministero né ad altri enti pubblici.</string>
+    <string name="about_data_body">Prezzi e impianti vengono dagli open data del Ministero delle Imprese e del Made in Italy (MIMIT), pubblicati con licenza IODL 2.0. Li comunicano i gestori. APPieno è un\'app indipendente: non è affiliata al ministero né ad altri enti pubblici.</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy_body">Non ci sono account, pubblicità o tracciamento. La ricerca intorno a te avviene sul telefono. Quando chiedi un percorso, le coordinate di partenza e arrivo vanno al server OSRM. Quando cerchi un indirizzo, il testo va a Photon. La mappa scarica le tessere della zona che guardi. Come ogni sito, questi servizi vedono il tuo indirizzo IP.</string>
     <string name="about_maps_title">Mappe, indirizzi e percorsi</string>
@@ -190,7 +194,7 @@
     <string name="about_brands_title">Marchi</string>
     <string name="about_brands_body">I nomi delle insegne servono solo a riconoscere gli impianti e appartengono ai rispettivi proprietari. L\'app non usa i loro loghi.</string>
     <string name="about_license_title">Software libero</string>
-    <string name="about_license_body">ApPieno è software libero con licenza GNU GPL 3.0. Puoi usarlo, studiarlo, condividerlo e modificarlo. È fornito senza alcuna garanzia.</string>
+    <string name="about_license_body">APPieno è software libero con licenza GNU GPL 3.0. Puoi usarlo, studiarlo, condividerlo e modificarlo. È fornito senza alcuna garanzia.</string>
 
     <plurals name="age_days">
         <item quantity="one">%d giorno fa</item>

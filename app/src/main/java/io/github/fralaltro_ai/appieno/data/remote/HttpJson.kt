@@ -16,7 +16,7 @@ import java.net.SocketTimeoutException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resumeWithException
 
-internal const val USER_AGENT = "ApPieno-Android-FOSS/0.1"
+internal const val USER_AGENT = "APPieno-Android-FOSS/0.1"
 
 /** A request that failed for a reason the UI can explain. */
 class ServiceException(val error: NetworkError, message: String? = null) : IOException(message ?: error.name)

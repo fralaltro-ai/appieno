@@ -1,7 +1,7 @@
-# GEMINI.md — Guida Operativa ApPieno
+# GEMINI.md — Guida Operativa APPieno
 
 ## Identità del Progetto
-- **Nome:** ApPieno
+- **Nome:** APPieno
 - **Package:** `io.github.fralaltro_ai.appieno`
 - **Licenza:** GPL-3.0 (`LICENSE`)
 - **Obiettivo:** app Android nativa open source, privacy-first, zero backend e zero API key per consultare i prezzi ufficiali carburanti in Italia (Open Data MIMIT).
@@ -58,7 +58,7 @@ source .local/env.sh
    - CSV ufficiali MIMIT (`anagrafica_impianti_attivi.csv`, `prezzo_alle_8.csv`) via HTTPS.
    - Tile vettoriali OpenFreeMap (`tiles.openfreemap.org`).
    - On-demand su azione esplicita: scheda live singolo impianto via `idImpianto` (`carburanti.mise.gov.it/ospzApi/...`) e geocoding Photon (`photon.komoot.io`).
-   - Percorsi OSRM (`router.project-osrm.org`), massimo una richiesta al secondo, e suggerimenti Photon durante la digitazione: solo nel percorso e solo dopo il consenso mostrato al primo uso.
+   - Percorsi OSRM (`router.project-osrm.org`), massimo una richiesta al secondo, e suggerimenti Photon durante la digitazione: solo nel percorso, solo dopo l'avviso mostrato al primo uso e, per i suggerimenti, solo se attivati nelle Impostazioni (spenti all'inizio).
    - App gratuita e senza pubblicità: il server OSRM pubblico non ammette usi commerciali.
 5. **Sicurezza build FOSS:** `android:allowBackup="false"`, `dependenciesInfo { includeInApk = false; includeInBundle = false }`, nessun segreto/keystore nel repository.
 6. **UI solo vettoriale:** zero immagini raster/AI, zero gradienti neon, zero glassmorphism, zero emoji come icone UI. Palette editoriale stradale Material 3 con `fontFeatureSettings = "tnum"` sui prezzi.

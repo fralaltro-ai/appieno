@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Setup isolated, lightweight Android CLI dev environment for ApPieno.
+# Setup isolated, lightweight Android CLI dev environment for APPieno.
 # Usage:
 #   ./scripts/setup-dev-env.sh            # Reuse ANDROID_HOME/ANDROID_SDK_ROOT if valid, else install isolated
 #   ./scripts/setup-dev-env.sh --isolated # Always install into .local/android-sdk

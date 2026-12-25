@@ -106,6 +106,7 @@ fun OnboardingScreen(
         Button(
             onClick = { onComplete(primary, secondary) },
             modifier = Modifier
+                .padding(top = 16.dp)
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
         ) {

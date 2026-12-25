@@ -1,4 +1,4 @@
-# Guida di Sviluppo — ApPieno
+# Guida di Sviluppo — APPieno
 
 L'ambiente di sviluppo è pensato per essere **leggero, isolato, replicabile ed eliminabile**: non richiede Android Studio né un emulatore.
 

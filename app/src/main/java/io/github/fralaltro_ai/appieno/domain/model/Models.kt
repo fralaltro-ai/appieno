@@ -92,8 +92,10 @@ data class UserPreferences(
     val dailyWifiSyncEnabled: Boolean = false,
     val preferredNavPackage: String? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    /** Null until the user answers the notice about the online services used for routes. */
-    val addressSuggestions: Boolean? = null
+    /** Until the notice about the online services used for routes is accepted, nothing is sent to them. */
+    val routeNoticeAccepted: Boolean = false,
+    /** Results while typing in the route planner. */
+    val routeSuggestions: Boolean = false
 )
 
 data class SyncInfo(

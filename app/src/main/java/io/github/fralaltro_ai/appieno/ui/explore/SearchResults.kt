@@ -1,5 +1,6 @@
 package io.github.fralaltro_ai.appieno.ui.explore
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -80,7 +81,12 @@ fun SearchResults(state: ExploreUiState, viewModel: ExploreViewModel) {
 }
 
 @Composable
-internal fun SearchStatus(isSearching: Boolean, nothingFound: Boolean, error: NetworkError?) {
+internal fun SearchStatus(
+    isSearching: Boolean,
+    nothingFound: Boolean,
+    error: NetworkError?,
+    @StringRes nothingFoundText: Int = R.string.search_nothing_found
+) {
     when {
         isSearching -> Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -95,7 +101,7 @@ internal fun SearchStatus(isSearching: Boolean, nothingFound: Boolean, error: Ne
             color = MaterialTheme.colorScheme.error
         )
         nothingFound -> Text(
-            text = stringResource(R.string.search_nothing_found),
+            text = stringResource(nothingFoundText),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

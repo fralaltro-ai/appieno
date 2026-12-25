@@ -1,11 +1,11 @@
-# Contribuire ad ApPieno
+# Contribuire ad APPieno
 
 *Issues and pull requests are welcome in Italian or English.*
 
 ## Segnalare un problema
 Indica versione dell'app, versione di Android, che cosa hai fatto e che cosa è successo. Togli posizione e altri dati personali da testi e schermate: le segnalazioni sono pubbliche.
 
-Un prezzo o una posizione sbagliati vengono quasi sempre dai dati del ministero e ApPieno non può correggerli. Gli errori della mappa si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
+Un prezzo o una posizione sbagliati vengono quasi sempre dai dati del ministero e APPieno non può correggerli. Gli errori della mappa si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
 
 ## Proporre una modifica
 1. Per i cambiamenti grandi apri prima una segnalazione.

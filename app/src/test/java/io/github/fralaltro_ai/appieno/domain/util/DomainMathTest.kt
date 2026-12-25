@@ -1,11 +1,13 @@
 package io.github.fralaltro_ai.appieno.domain.util
 
+import io.github.fralaltro_ai.appieno.domain.model.Station
 import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
 import io.github.fralaltro_ai.appieno.domain.model.RoutePoint
 import io.github.fralaltro_ai.appieno.domain.model.SortMode
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -122,6 +124,37 @@ class DomainMathTest {
         } finally {
             Locale.setDefault(previous)
         }
+    }
+
+    @Test
+    fun `address is used for directions only when it has a street and a house number`() {
+        fun address(street: String, type: String = "Stradale") = NavigationUriBuilder.postalAddress(
+            Station(1L, "", "Q8", type, "", street, "MONZA", "MB", 45.58, 9.27, false)
+        )
+        assertEquals("VIA PARINI 8, 20900 MONZA MB", address("VIA PARINI 8 20900"))
+        assertEquals("V.le Roma 286/B, 20900 MONZA MB", address("V.le Roma  286/B  20900"))
+        assertEquals("VIA ROMA 11/C, 20900 MONZA MB", address("VIA ROMA 11/C 20900, MONZA (MB) 11/C 20900"))
+        assertEquals("C.SO MILANO, 42, MONZA MB", address("C.SO MILANO, 42"))
+
+        listOf(
+            "S.S.120 KM 80+676 90024",
+            "Via Selice Km 8 40026",
+            "Via Prenestina KM. 47,650 03010",
+            "STRADA PROVINCIALE 240 70018",
+            "Via Adriatica SS16 66023",
+            "VIA TORINO SNC 73049",
+            "VIA 4 NOVEMBRE S.N.C. 73049",
+            "VIA 4 NOVEMBRE 73049",
+            "Via Laurentina",
+            "BERGAMO 439 24045",
+            ""
+        ).forEach { assertNull(it, address(it)) }
+        assertNull(address("VIA PARINI 8 20900", type = "Autostradale"))
+
+        assertEquals(
+            "https://www.google.com/maps/dir/?api=1&destination=VIA+PARINI+8%2C+20900+MONZA+MB&travelmode=driving",
+            NavigationUriBuilder.buildGoogleDirectionsUrl(45.58, 9.27, address("VIA PARINI 8 20900"))
+        )
     }
 
     @Test

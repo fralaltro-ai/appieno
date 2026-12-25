@@ -43,7 +43,8 @@ class MimitCsvParserTest {
     fun `parse stations with pipe delimiter and ISO-8859-1 accented bytes`() {
         val csv = "Estrazione del 2026-12-20\n" +
             "idImpianto|Gestore|Bandiera|Tipo Impianto|Nome Impianto|Indirizzo|Comune|Provincia|Latitudine|Longitudine\n" +
-            "2001|Caffè Rossi|Tamoil|Stradale|Località Forlì|Via Mazzini 5|Forlì|FC|44.2227|12.0407\n"
+            "2001|Caffè Rossi|Tamoil|Stradale|Località Forlì|Via Mazzini 5|Forlì|FC|44.2227|12.0407\n" +
+            "2002|Stoil|Pompe Bianche|Stradale|STOIL SIMPLE | gestori.prezzibenzina.it|VIA MARENGO 3 15122|ALESSANDRIA|AL|44.9164|8.7012\n"
 
         val collected = mutableListOf<Station>()
         val result = MimitCsvParser.parseStationsStreaming(
@@ -51,9 +52,11 @@ class MimitCsvParserTest {
         ) { collected.addAll(it) }
 
         assertEquals("2026-12-20", result.extractionDate)
-        assertEquals(1, result.validCount)
+        assertEquals(2, result.validCount)
         assertEquals("Forlì", collected[0].comune)
         assertEquals("Caffè Rossi", collected[0].gestore)
+        assertEquals("STOIL SIMPLE | gestori.prezzibenzina.it", collected[1].nomeImpianto)
+        assertEquals("VIA MARENGO 3 15122", collected[1].indirizzo)
     }
 
     @Test

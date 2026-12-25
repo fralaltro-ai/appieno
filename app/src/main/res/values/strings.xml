@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">ApPieno</string>
+    <string name="app_name" translatable="false">APPieno</string>
 
     <!-- Formatting -->
     <string name="format_locale">en-GB</string>
@@ -15,6 +15,7 @@
     <string name="action_done">Done</string>
     <string name="action_download">Download data</string>
     <string name="action_save">Save</string>
+    <string name="action_search">Search</string>
     <string name="action_share">Share</string>
     <string name="option_none">None</string>
     <string name="option_system">System default</string>
@@ -85,6 +86,7 @@
     <string name="live_title">Latest prices</string>
     <string name="live_updated">Latest prices, updated %s</string>
     <string name="directions">Directions</string>
+    <string name="directions_coordinates">Wrong address? Use the coordinates</string>
     <string name="directions_no_app">No app can open the directions.</string>
 
     <!-- Explore -->
@@ -124,7 +126,10 @@
     <string name="route">Route</string>
     <string name="route_title">Stations along the route</string>
     <string name="route_origin_gps">From your current location</string>
-    <string name="route_destination_hint">Destination: street, number, town</string>
+    <string name="route_places">Places</string>
+    <string name="route_place_hint">Street, number, town</string>
+    <string name="route_station_hint">Name, brand or town</string>
+    <string name="route_station_not_found">No station found. Try with name, brand or town.</string>
     <string name="route_corridor">Distance from the route</string>
     <string name="route_calculating">Calculating the route…</string>
     <string name="route_no_origin">Your location is not available, so the route has no starting point.</string>
@@ -138,12 +143,11 @@
     <string name="route_estimate">Straight line, not the real road. %s</string>
     <string name="route_close">Close the route</string>
     <string name="route_disclaimer">Distances from the route are as the crow flies: on motorways a station may be on the other carriageway. Routes by OSRM on FOSSGIS servers, addresses by Photon, data © OpenStreetMap contributors.</string>
-    <string name="route_notice_intro">To calculate a route, ApPieno uses two free online services.</string>
-    <string name="route_notice_photon">Photon (komoot) receives the address you type, not your location.</string>
+    <string name="route_notice_intro">To calculate a route, APPieno uses two free online services.</string>
+    <string name="route_notice_photon">Photon (komoot) receives the place you search for, not your location. The search for stations stays on the phone.</string>
     <string name="route_notice_osrm">The OSRM server run by FOSSGIS receives the coordinates of departure and destination, only when you ask for a route.</string>
-    <string name="route_notice_change">You can change this choice in Settings, under Search.</string>
-    <string name="route_notice_suggest">Suggest addresses while I type</string>
-    <string name="route_notice_on_request">Search only when I tap Search</string>
+    <string name="route_notice_change">Searches start when you tap Search. You can turn on suggestions while typing in Settings, under Search.</string>
+    <string name="route_notice_accept">Got it</string>
 
     <!-- Settings -->
     <string name="settings_search">Search</string>
@@ -156,8 +160,8 @@
     <string name="value_liters">%d litres</string>
     <string name="value_km_per_liter">%s km per litre</string>
     <string name="value_range">From %1$d to %2$d</string>
-    <string name="suggestions">Suggest addresses while typing</string>
-    <string name="suggestions_note">Only in the route planner. The text goes to Photon (komoot). Departure and destination go to the OSRM server when you calculate a route.</string>
+    <string name="suggestions">Suggestions while typing</string>
+    <string name="suggestions_note">In the route planner, shows results without tapping Search. For places, the text goes to Photon (komoot) as you type.</string>
     <string name="settings_appearance">Appearance</string>
     <string name="theme">Theme</string>
     <string name="theme_light">Light</string>
@@ -183,7 +187,7 @@
     <string name="about_title">Privacy, sources and licences</string>
     <string name="about_note">Where the data comes from and what leaves the phone</string>
     <string name="about_data_title">Fuel prices</string>
-    <string name="about_data_body">Prices and stations come from the open data of the Italian Ministry of Enterprises and Made in Italy (MIMIT), published under the IODL 2.0 licence. Station operators report them. ApPieno is an independent app: it is not affiliated with the ministry or with any public body.</string>
+    <string name="about_data_body">Prices and stations come from the open data of the Italian Ministry of Enterprises and Made in Italy (MIMIT), published under the IODL 2.0 licence. Station operators report them. APPieno is an independent app: it is not affiliated with the ministry or with any public body.</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy_body">There is no account, advertising or tracking. Searches near you are worked out on the phone. When you ask for a route, the coordinates of departure and destination go to the OSRM server. When you search an address, its text goes to Photon. Map tiles are requested for the area you are viewing. Like any website, these services see your IP address.</string>
     <string name="about_maps_title">Maps, addresses and routes</string>
@@ -191,7 +195,7 @@
     <string name="about_brands_title">Brands</string>
     <string name="about_brands_body">Brand names only identify the stations and belong to their owners. The app does not use their logos.</string>
     <string name="about_license_title">Free software</string>
-    <string name="about_license_body">ApPieno is free software under the GNU GPL 3.0. You may use, study, share and change it. It comes without any warranty.</string>
+    <string name="about_license_body">APPieno is free software under the GNU GPL 3.0. You may use, study, share and change it. It comes without any warranty.</string>
 
     <plurals name="age_days">
         <item quantity="one">%d day ago</item>

@@ -36,11 +36,11 @@
 - **Decisione:** Usare il server demo pubblico gratuito OSRM (`router.project-osrm.org`, dati OpenStreetMap) solo su azione esplicita dell'utente (`OsrmRouteClient`), filtrando in locale gli impianti in Room entro un corridoio selezionabile (`1`, `2`, `5` km) calcolato con `GeoMath.distanceToPolylineKm`. Se offline o in errore, ripiegare automaticamente su un segmento interpolato in linea d'aria contrassegnato dal badge `Offline`.
 - **Conseguenze:** Zero chiavi API e zero costi; il server demo OSRM non garantisce SLA elevati, quindi il fallback offline mantiene la funzione sempre utilizzabile.
 
-## ADR-007: Nome ApPieno, identificativo definitivo e API 36
+## ADR-007: Nome APPieno, identificativo definitivo e API 36
 - **Stato:** Accettato
 - **Contesto:** "PrezzoPieno" è già il nome di un servizio attivo sugli stessi dati MIMIT. Google Play chiede API 36 dal 31 agosto 2026.
-- **Decisione:** Rinominare l'app in ApPieno con `applicationId` `io.github.fralaltro_ai.appieno`; compilare e puntare ad API 36 con AGP 8.9.3 e Gradle 8.11.1.
-- **Conseguenze:** Dopo la pubblicazione l'identificativo non si può più cambiare. ApPieno si installa come app separata dalla precedente.
+- **Decisione:** Rinominare l'app in APPieno con `applicationId` `io.github.fralaltro_ai.appieno`; compilare e puntare ad API 36 con AGP 8.9.3 e Gradle 8.11.1.
+- **Conseguenze:** Dopo la pubblicazione l'identificativo non si può più cambiare. APPieno si installa come app separata dalla precedente.
 
 ## ADR-008: Google Maps tramite Maps URLs
 - **Stato:** Accettato
@@ -67,7 +67,7 @@
 - **Conseguenze:** Circa 100 KB per un viaggio lungo. La distanza dal percorso resta in linea d'aria: una stazione vicina può trovarsi sull'altra carreggiata, e l'app lo dichiara.
 
 ## ADR-012: Suggerimenti di indirizzi solo dopo il consenso
-- **Stato:** Accettato
+- **Stato:** Sostituito in parte da ADR-016: i suggerimenti si attivano solo nelle Impostazioni
 - **Contesto:** I suggerimenti inviano a Photon il testo mentre viene digitato. Prima la ricerca partiva solo su richiesta.
 - **Decisione:** Al primo uso del percorso un avviso spiega chi riceve cosa e offre due scelte: suggerimenti durante la digitazione oppure solo premendo Cerca. Fino ad allora non parte alcuna richiesta. Minimo 3 caratteri, pausa di 400 ms, annullamento della richiesta precedente. La posizione non viene inviata.
 - **Conseguenze:** La scelta si cambia nelle Impostazioni. La ricerca nella schermata Esplora resta locale, con Photon solo su richiesta.
@@ -84,3 +84,28 @@
 - **Decisione:** Aggiungere `org.conscrypt:conscrypt-android` (Apache-2.0) e registrarlo come provider solo sotto API 29.
 - **Alternative scartate:** `minSdk` 29 esclude telefoni ancora in uso; un altro server richiede una chiave API.
 - **Conseguenze:** Circa 2,8 MB in più per architettura. Conscrypt va tenuto aggiornato perché contiene una copia di BoringSSL.
+
+## ADR-015: Indicazioni verso l'indirizzo quando è affidabile
+- **Stato:** Accettato
+- **Contesto:** Alcune coordinate del ministero sono sbagliate. Gli indirizzi però non sono tutti cercabili: molti hanno solo la chilometrica, "SNC" o il nome senza "Via".
+- **Misura:** Su campioni del file del 24/12/2026 cercati in Google Maps, 57 indirizzi su 60 con via e numero civico sono stati trovati, 49 entro 300 m dalle coordinate. Fra le chilometriche ne sono stati trovati 3 su 15 e in autostrada 4 su 15. Aggiungere il marchio peggiora il risultato.
+- **Decisione:** Google Maps riceve l'indirizzo se contiene via e numero civico (circa il 38% delle stazioni), altrimenti le coordinate. Quando si usa l'indirizzo, la scheda offre anche "Usa le coordinate". Le altre app ricevono sempre le coordinate, perché spesso cercano senza rete.
+- **Conseguenze:** Il punto sulla mappa e il calcolo del percorso usano ancora le coordinate del ministero.
+
+## ADR-016: Destinazione divisa in luoghi e distributori
+- **Stato:** Accettato
+- **Contesto:** Nel percorso comparivano insieme indirizzi e distributori mentre si scriveva, e i distributori distraevano dalla ricerca di un luogo.
+- **Decisione:** Un selettore a due voci, con "Luoghi" già scelto. La ricerca parte con il pulsante Cerca. I risultati durante la digitazione valgono per entrambe le voci, ma sono spenti finché non si attivano nelle Impostazioni. L'avviso sui servizi online ha una preferenza separata.
+- **Conseguenze:** Un tocco in più per cercare, ma nulla parte senza una richiesta esplicita.
+
+## ADR-017: Grafia "APPieno"
+- **Stato:** Accettato
+- **Contesto:** Il nome scelto in ADR-007 era scritto "ApPieno". Con le due P maiuscole si legge meglio e richiama la parola "app".
+- **Decisione:** Usare "APPieno" ovunque l'utente veda il nome: app, testi, store, documenti e banner.
+- **Conseguenze:** Identificativo, nome del repository e nomi interni del codice (`ApPienoApp`, `ApPienoMap`, `Theme.ApPieno`) non cambiano.
+
+## ADR-018: APK firmati su GitHub, compatibili con Google Play
+- **Stato:** Accettato
+- **Contesto:** Gli APK devono essere scaricabili da GitHub senza ostacolare una futura pubblicazione su Google Play. Android aggiorna un'app solo se la firma non cambia.
+- **Decisione:** Pubblicare su GitHub soltanto APK di release firmati con una chiave stabile, da usare poi anche in Play App Signing. Il workflow fallisce se la chiave manca. L'AAB resta un artifact. Nessun aggiornamento dall'interno dell'app, vietato dalle norme di Play.
+- **Conseguenze:** La chiave va creata e custodita dal proprietario (`scripts/create-signing-key.sh`). Perderla impedisce ogni aggiornamento. Gli APK di debug della CI servono solo ai test, perché la loro firma cambia a ogni esecuzione.

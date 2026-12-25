@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -25,8 +23,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,7 +50,7 @@ import io.github.fralaltro_ai.appieno.ui.components.Formatters
 import io.github.fralaltro_ai.appieno.ui.components.appLocale
 import io.github.fralaltro_ai.appieno.ui.components.labelRes
 
-/** Search, filters, fuel and route: everything that decides which stations are shown. */
+/** Search, filters and fuel: what decides which stations are shown. */
 @Composable
 fun ExploreTopBar(
     state: ExploreUiState,
@@ -90,42 +86,25 @@ fun ExploreTopBar(
                 }
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 16.dp)) {
-                val fuels = (listOfNotNull(state.prefs.primaryFuel, state.prefs.secondaryFuel) + FuelCategory.selectable)
-                    .distinct()
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(start = 16.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 8.dp)
-                ) {
-                    items(fuels) { fuel ->
-                        FilterChip(
-                            selected = state.prefs.activeFuel == fuel,
-                            onClick = { viewModel.setActiveFuel(fuel) },
-                            label = { Text(stringResource(fuel.labelRes)) }
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = state.prefs.includeSpecialFuels,
-                            onClick = { viewModel.setIncludeSpecialFuels(!state.prefs.includeSpecialFuels) },
-                            label = { Text(stringResource(R.string.fuel_include_special)) }
-                        )
-                    }
-                }
-                Button(
-                    onClick = viewModel::openRoutePlanner,
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            val fuels = (listOfNotNull(state.prefs.primaryFuel, state.prefs.secondaryFuel) + FuelCategory.selectable)
+                .distinct()
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp)
+            ) {
+                items(fuels) { fuel ->
+                    FilterChip(
+                        selected = state.prefs.activeFuel == fuel,
+                        onClick = { viewModel.setActiveFuel(fuel) },
+                        label = { Text(stringResource(fuel.labelRes)) }
                     )
-                ) {
-                    Icon(painterResource(R.drawable.ic_route), contentDescription = null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.route))
+                }
+                item {
+                    FilterChip(
+                        selected = state.prefs.includeSpecialFuels,
+                        onClick = { viewModel.setIncludeSpecialFuels(!state.prefs.includeSpecialFuels) },
+                        label = { Text(stringResource(R.string.fuel_include_special)) }
+                    )
                 }
             }
 

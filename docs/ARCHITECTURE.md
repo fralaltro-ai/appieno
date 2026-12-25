@@ -1,6 +1,6 @@
-# Architettura — ApPieno
+# Architettura — APPieno
 
-ApPieno adotta una Clean Architecture pragmatica a 3 layer (`data`, `domain`, `ui`) con MVVM + `StateFlow` (Unidirectional Data Flow) e dependency injection manuale tramite `AppContainer`.
+APPieno adotta una Clean Architecture pragmatica a 3 layer (`data`, `domain`, `ui`) con MVVM + `StateFlow` (Unidirectional Data Flow) e dependency injection manuale tramite `AppContainer`.
 
 ## Flusso Dati Principale
 
@@ -25,7 +25,7 @@ flowchart LR
 - **Modelli:** `FuelCategory`, `ServiceFilter`, `RoadTypeFilter`, `FreshnessFilter`, `SortMode`, `PriceTier`, `Station`, `FuelPrice`, `StationWithPrice`, `ZoneStats`, `FilterResult`, `UserPreferences`, `GeocodingResult`, `LiveStationInfo`, `RoutePoint`, `ActiveRoute`, `ThemeMode`, `NetworkError`. Nessuna etichetta: i testi stanno in `ui/components/Labels.kt`.
 - **Utility pure:**
   - `GeoMath`: distanza Haversine (km), `BoundingBox`, semplificazione della linea a 50 m, distanza dal percorso e chilometro progressivo, linea retta di ripiego.
-  - `NavigationUriBuilder`: etichette per URI `geo:` e indirizzo Google Maps Directions, con coordinate `Locale.US`.
+  - `NavigationUriBuilder`: etichette per URI `geo:`, collegamento Google Maps Directions con coordinate `Locale.US` e `postalAddress`, che ricava dall'indirizzo MIMIT una forma cercabile oppure `null` se mancano via o numero civico.
   - `resultsKey`: chiave di ricerca che riporta la lista in cima quando cambiano i risultati.
   - `ConvenienceCalculator`: costo stimato del pieno inclusa deviazione A/R (`prezzo * litri + (distanza * 2 * 1.25 / consumo) * prezzo`).
 - **Use case:**
@@ -39,7 +39,7 @@ flowchart LR
 - **Rete (`data/remote/`):**
   - `FuelSyncRepository`: download condizionale con `If-None-Match` / `If-Modified-Since` e gestione `304 Not Modified`. Se download o parsing falliscono, i dati locali precedenti restano intatti.
   - `LiveStationClient`: verifica live opzionale via `idImpianto`.
-  - `PhotonGeocoder`: indirizzi con `bbox` Italia, solo dopo il consenso (percorso) o su richiesta (Esplora). `lang` solo per inglese e francese, perché Photon rifiuta `it`.
+  - `PhotonGeocoder`: indirizzi con `bbox` Italia, su richiesta; durante la digitazione solo nel percorso e solo se l'utente attiva i suggerimenti. `lang` solo per inglese e francese, perché Photon rifiuta `it`.
   - `OsrmRouteClient`: calcolo percorso gratuito opzionale su `router.project-osrm.org` (geometria completa), al massimo una richiesta al secondo, solo quando l'utente chiede un percorso. Se fallisce si mostra una linea retta dichiarata come stima.
   - `HttpJson.kt`: richieste annullabili ed errori tipizzati (`NetworkError`), tradotti dalla UI.
   - Sotto Android 10 `ApPienoApp` registra Conscrypt, perché OSRM accetta solo TLS 1.3.

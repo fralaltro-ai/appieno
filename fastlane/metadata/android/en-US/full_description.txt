@@ -1,4 +1,4 @@
-ApPieno shows the fuel prices that Italian stations report to the ministry and helps you choose where to fill up. It covers stations in Italy only.
+APPieno shows the fuel prices that Italian stations report to the ministry and helps you choose where to fill up. It covers stations in Italy only.
 
 WHAT YOU CAN DO
 • Compare petrol, diesel, LPG and CNG on a map or in a list
@@ -18,7 +18,7 @@ GOOD TO KNOW
 Prices are updated once a day: the one shown at the pump always applies. Some locations are already wrong in the source data. Routes and addresses rely on free public services that may not always answer. Do not use the app while driving.
 
 SOURCES
-ApPieno is an independent app. It does not represent the ministry or any other public body and is not affiliated with them.
+APPieno is an independent app. It does not represent the ministry or any other public body and is not affiliated with them.
 Prices and stations: Ministero delle Imprese e del Made in Italy (MIMIT), IODL 2.0 licence
 https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti
 Maps: OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors

@@ -35,3 +35,21 @@
 - **Contesto:** L'utente vuole cercare i distributori lungo un tragitto verso una destinazione senza API key, backend proprietario né servizi a pagamento.
 - **Decisione:** Usare il server demo pubblico gratuito OSRM (`router.project-osrm.org`, dati OpenStreetMap) solo su azione esplicita dell'utente (`OsrmRouteClient`), filtrando in locale gli impianti in Room entro un corridoio selezionabile (`1`, `2`, `5` km) calcolato con `GeoMath.distanceToPolylineKm`. Se offline o in errore, ripiegare automaticamente su un segmento interpolato in linea d'aria contrassegnato dal badge `Offline`.
 - **Conseguenze:** Zero chiavi API e zero costi; il server demo OSRM non garantisce SLA elevati, quindi il fallback offline mantiene la funzione sempre utilizzabile.
+
+## ADR-007: Nome ApPieno, identificativo definitivo e API 36
+- **Stato:** Accettato
+- **Contesto:** "PrezzoPieno" è già il nome di un servizio attivo sugli stessi dati MIMIT. Google Play chiede API 36 dal 31 agosto 2026.
+- **Decisione:** Rinominare l'app in ApPieno con `applicationId` `io.github.fralaltro_ai.appieno`; compilare e puntare ad API 36 con AGP 8.9.3 e Gradle 8.11.1.
+- **Conseguenze:** Dopo la pubblicazione l'identificativo non si può più cambiare. ApPieno si installa come app separata dalla precedente.
+
+## ADR-008: Google Maps tramite Maps URLs
+- **Stato:** Accettato
+- **Contesto:** `google.navigation:` avvia subito la navigazione, mentre l'utente vuole prima vedere il percorso.
+- **Decisione:** Usare `https://www.google.com/maps/dir/?api=1`, senza chiave API e senza `dir_action=navigate`. Le app si aprono gestendo `ActivityNotFoundException`, senza elencarle tutte in `<queries>`.
+- **Conseguenze:** Senza Google Maps installato, lo stesso indirizzo si apre nel browser.
+
+## ADR-009: Posizione della lista legata a una chiave dei risultati
+- **Stato:** Accettato
+- **Contesto:** Con chiavi stabili, `LazyColumn` segue la prima stazione visibile nella sua nuova posizione: dopo un cambio di filtro la vista restava a metà elenco.
+- **Decisione:** `ExploreViewModel` pubblica insieme ai risultati una chiave (`resultsKey`) che descrive la ricerca. Quando cambia, `ScrollToTopOnChange` chiama `requestScrollToItem(0)` prima della misura successiva.
+- **Conseguenze:** Nessuno sfarfallio. Le stazioni conservano chiavi stabili, quindi preferiti e nuovi prezzi non spostano la vista.

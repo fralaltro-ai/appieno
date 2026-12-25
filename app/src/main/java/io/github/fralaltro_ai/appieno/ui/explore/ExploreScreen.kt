@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -54,6 +55,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +71,7 @@ import io.github.fralaltro_ai.appieno.domain.model.SortMode
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
 import io.github.fralaltro_ai.appieno.domain.util.GeoMath
 import io.github.fralaltro_ai.appieno.ui.components.PriceText
+import io.github.fralaltro_ai.appieno.ui.components.ScrollToTopOnChange
 import io.github.fralaltro_ai.appieno.ui.components.SmallBadge
 import io.github.fralaltro_ai.appieno.ui.components.StationCard
 import io.github.fralaltro_ai.appieno.ui.detail.StationDetailSheet
@@ -83,9 +86,12 @@ fun ExploreScreen(
     hasLocationPermission: () -> Boolean,
     modifier: Modifier = Modifier
 ) {
-    var showList by remember { mutableStateOf(false) }
-    var showFilters by remember { mutableStateOf(false) }
-    var showRoutePlanner by remember { mutableStateOf(false) }
+    // Saved across activity recreation (theme and language changes) and tab switches.
+    var showList by rememberSaveable { mutableStateOf(false) }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    var showRoutePlanner by rememberSaveable { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    ScrollToTopOnChange(state.resultsKey, listState)
     var lastCameraCenter by remember { mutableStateOf(state.mapCenter) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -509,6 +515,7 @@ fun ExploreScreen(
                         else -> {
                             val distSuffix = if (state.activeRoute != null) "dal percorso" else "in linea d'aria"
                             LazyColumn(
+                                state = listState,
                                 contentPadding = PaddingValues(
                                     start = 12.dp,
                                     end = 12.dp,

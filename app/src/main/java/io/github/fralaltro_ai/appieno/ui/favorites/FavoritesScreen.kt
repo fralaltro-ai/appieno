@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import io.github.fralaltro_ai.appieno.domain.model.PriceTier
 import io.github.fralaltro_ai.appieno.domain.model.StationDetail
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
+import io.github.fralaltro_ai.appieno.ui.components.ScrollToTopOnChange
 import io.github.fralaltro_ai.appieno.ui.components.StationCard
 import io.github.fralaltro_ai.appieno.ui.detail.StationDetailSheet
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +51,8 @@ fun FavoritesScreen(
             container.preferencesRepository.preferences
         ) { stations, prices, userPrefs ->
             val pricesByStation = prices.groupBy { it.idImpianto }
-            stations.mapNotNull { entity ->
+            val fuelKey = "${userPrefs.activeFuel}|${userPrefs.includeSpecialFuels}"
+            fuelKey to stations.mapNotNull { entity ->
                 val station = entity.toDomain()
                 val stationPrices = pricesByStation[station.idImpianto].orEmpty().map { it.toDomain() }
                 val matching = stationPrices
@@ -72,7 +75,10 @@ fun FavoritesScreen(
         }
     }
 
-    val favorites by favoritesFlow.collectAsState(initial = emptyList())
+    val loaded by favoritesFlow.collectAsState(initial = null)
+    val favorites = loaded?.second.orEmpty()
+    val listState = rememberLazyListState()
+    loaded?.let { (fuelKey, _) -> ScrollToTopOnChange(fuelKey, listState) }
 
     var detail by remember { mutableStateOf<StationDetail?>(null) }
     var liveInfo by remember { mutableStateOf<LiveStationInfo?>(null) }
@@ -86,7 +92,7 @@ fun FavoritesScreen(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
         )
 
-        if (favorites.isEmpty()) {
+        if (loaded != null && favorites.isEmpty()) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -101,6 +107,7 @@ fun FavoritesScreen(
             }
         } else {
             LazyColumn(
+                state = listState,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -110,13 +117,13 @@ fun FavoritesScreen(
                         showDetourEstimate = false,
                         onClick = {
                             scope.launch {
-                                val loaded = withContext(Dispatchers.IO) {
+                                val refreshed = withContext(Dispatchers.IO) {
                                     val st = container.fuelDao.getStationById(item.station.idImpianto)?.toDomain()
                                         ?: return@withContext null
                                     val pr = container.fuelDao.getPricesForStation(item.station.idImpianto).map { it.toDomain() }
                                     StationDetail(st, pr, true)
                                 }
-                                detail = loaded
+                                detail = refreshed
                                 liveInfo = null
                                 liveError = null
                             }

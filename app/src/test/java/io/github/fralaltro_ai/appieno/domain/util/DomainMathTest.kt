@@ -1,10 +1,15 @@
 package io.github.fralaltro_ai.appieno.domain.util
 
+import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
 import io.github.fralaltro_ai.appieno.domain.model.RoutePoint
+import io.github.fralaltro_ai.appieno.domain.model.SortMode
+import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class DomainMathTest {
 
@@ -99,7 +104,38 @@ class DomainMathTest {
             geoUri
         )
 
-        val googleUri = NavigationUriBuilder.buildGoogleNavigationUriString(45.4642123, 9.1900456)
-        assertEquals("google.navigation:q=45.464212,9.190046", googleUri)
+    }
+
+    @Test
+    fun `Google Maps link previews the route without starting navigation in every locale`() {
+        val previous = Locale.getDefault()
+        try {
+            listOf(Locale.ITALY, Locale.FRANCE, Locale.US).forEach { locale ->
+                Locale.setDefault(locale)
+                val url = NavigationUriBuilder.buildGoogleDirectionsUrl(45.4642123, 9.1900456)
+                assertEquals(
+                    "https://www.google.com/maps/dir/?api=1&destination=45.464212%2C9.190046&travelmode=driving",
+                    url
+                )
+                assertFalse(url.contains("dir_action"))
+            }
+        } finally {
+            Locale.setDefault(previous)
+        }
+    }
+
+    @Test
+    fun `results key changes with filters, center and route but not with unrelated preferences`() {
+        val prefs = UserPreferences()
+        val base = resultsKey(prefs, 45.0, 9.0, null)
+
+        assertEquals(base, resultsKey(prefs.copy(preferredNavPackage = "x", dailyWifiSyncEnabled = true), 45.0, 9.0, null))
+        listOf(
+            resultsKey(prefs.copy(activeFuel = FuelCategory.GASOLIO), 45.0, 9.0, null),
+            resultsKey(prefs.copy(sortMode = SortMode.DISTANCE_ASC), 45.0, 9.0, null),
+            resultsKey(prefs.copy(radiusKm = 20), 45.0, 9.0, null),
+            resultsKey(prefs.copy(selectedBrands = setOf("Q8")), 45.0, 9.0, null),
+            resultsKey(prefs, 45.1, 9.0, null)
+        ).forEach { assertNotEquals(base, it) }
     }
 }

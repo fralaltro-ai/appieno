@@ -1,6 +1,7 @@
 package io.github.fralaltro_ai.appieno.ui.detail
 
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,7 +45,7 @@ import io.github.fralaltro_ai.appieno.ui.components.BrandBadge
 import io.github.fralaltro_ai.appieno.ui.components.Formatters
 import io.github.fralaltro_ai.appieno.ui.components.PriceText
 import io.github.fralaltro_ai.appieno.ui.components.SmallBadge
-import io.github.fralaltro_ai.appieno.ui.explore.openNavigation
+import io.github.fralaltro_ai.appieno.ui.components.openNavigation
 import io.github.fralaltro_ai.appieno.ui.theme.PriceExpensive
 import io.github.fralaltro_ai.appieno.ui.theme.PriceMedium
 import java.time.Instant
@@ -138,18 +139,21 @@ fun StationDetailSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = {
-                        context.openNavigation(
+                        val opened = context.openNavigation(
                             lat = station.lat,
                             lon = station.lon,
                             label = station.displayName,
                             preferredPackage = preferredNavPackage
                         )
+                        if (!opened) {
+                            Toast.makeText(context, "Nessuna app per le indicazioni", Toast.LENGTH_LONG).show()
+                        }
                     },
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Outlined.LocationOn, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Naviga qui")
+                    Text("Indicazioni")
                 }
 
                 OutlinedButton(

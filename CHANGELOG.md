@@ -16,14 +16,19 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 - UI Jetpack Compose Material 3: design system chiaro/scuro editoriale, adaptive icon e `BrandBadge` 100% vettoriali, `PriceText` (`tnum`, terzo decimale ridotto/rialzato), `OnboardingScreen`, `ExploreScreen` (mappa MapLibre + OpenFreeMap + clustering + lista + ricerca offline-first + `FilterBottomSheet`), `StationDetailSheet`, `FavoritesScreen`, `SettingsScreen` e `AboutLegalScreen`.
 - Metadati Fastlane `fastlane/metadata/android/it-IT/` pronti per F-Droid / IzzyOnDroid.
 - Funzione **"Trova sul percorso"** (`RoutePlannerSheet` + `OsrmRouteClient` gratuito senza API key su OpenStreetMap/OSRM) con layer polyline su mappa, filtro corridoio (`1`/`2`/`5` km) calcolato in locale con `GeoMath.distanceToPolylineKm` e fallback offline in linea d'aria.
-- Helper `NavigationUriBuilder` puro e testato per URI `geo:` / `google.navigation:` e test JVM aggiuntivi (`OsrmRouteClientTest`, corridoio percorso in `FilterStationsUseCaseTest`, `GeoMath` polyline e `NavigationUriBuilder`).
+- Helper `NavigationUriBuilder` puro e testato per URI `geo:` e test JVM aggiuntivi (`OsrmRouteClientTest`, corridoio percorso in `FilterStationsUseCaseTest`, `GeoMath` polyline e `NavigationUriBuilder`).
 
 ### Changed
+- **Nuovo nome:** l'app si chiama **ApPieno** (`io.github.fralaltro_ai.appieno`). Il nome precedente, PrezzoPieno, coincideva con un servizio già attivo sugli stessi dati. Preferiti e impostazioni della vecchia app non vengono trasferiti.
+- **Nuovo logo:** una A il cui foro interno è un serbatoio pieno quasi fino all'orlo. Icona adattiva con livello monocromatico, sorgenti in `design/`.
+- Android 16 (API 36) come piattaforma di compilazione e di destinazione, con Android Gradle Plugin 8.9.3.
 - UI `ExploreScreen` ottimizzata: barra di ricerca compatta da 44 dp, filtro compatto con badge contatore, riga unica scorrevole di chip (carburanti, standard/speciali, percorso), barra rapida di ordinamento in vista lista (`Prezzo`, `Distanza`, `Convenienza`, `Recenti`), toggle flottante centrale Mappa/Lista e pulsante *"Cerca in questa zona"* visibile solo dopo spostamento reale (> 0.4 km).
 - `StationDetailSheet`: visualizzazione delle coordinate MIMIT esatte per verifica immediata.
 - Aggiornati `AboutLegalScreen`, `PRIVACY_POLICY.md`, `docs/COMPLIANCE_AND_LICENSES.md`, `docs/ARCHITECTURE.md` e `docs/DECISIONS.md` (ADR-006) per documentare l'uso opzionale di OSRM.
 
 ### Fixed
+- **Lista ferma nel posto sbagliato:** quando cambiano filtri, carburante, ordinamento, zona o percorso, la lista torna alla prima stazione. Preferiti e aggiornamento dei prezzi non spostano la vista.
+- **Google Maps:** il pulsante "Indicazioni" (prima "Naviga qui") mostra il percorso e non avvia più la navigazione. Se l'app scelta manca, si apre un'altra app di mappe oppure il browser.
 - **Pin sulla mappa:** risolti il mancato rendering del font (impostato `Noto Sans Regular` fornito da OpenFreeMap `liberty`/`fiord` su `SymbolLayer`) e la visualizzazione delle pillole prezzo (sostituiti `CircleLayer` + `SymbolLayer` separati con pillole vettoriali disegnate via `Canvas` registrate nello `Style` MapLibre).
-- **Navigazione esterna errata:** sanitizzata l'etichetta URI `geo:` rimuovendo caratteri che interferivano con il parsing di Google Maps (parentesi, virgole, slash, `+`, `&`, `.`), formattazione coordinate `Locale.US` e uso di `google.navigation:q=lat,lon` quando Google Maps è il navigatore preferito.
+- **Navigazione esterna errata:** sanitizzata l'etichetta URI `geo:` rimuovendo caratteri che interferivano con il parsing di Google Maps (parentesi, virgole, slash, `+`, `&`, `.`), formattazione coordinate `Locale.US`.
 - Sostituita l'icona deprecata `Icons.Outlined.List` con `Icons.AutoMirrored.Outlined.List` in `ExploreScreen`.

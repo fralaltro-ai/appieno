@@ -29,11 +29,13 @@ object NavigationUriBuilder {
         }
     }
 
-    fun buildGoogleNavigationUriString(lat: Double, lon: Double): String {
-        val latStr = formatCoord(lat)
-        val lonStr = formatCoord(lon)
-        return "google.navigation:q=$latStr,$lonStr"
-    }
+    /**
+     * Cross-platform Maps URL (no API key). Omitting `dir_action=navigate` is what makes
+     * Google Maps show the route preview instead of starting turn-by-turn navigation.
+     */
+    fun buildGoogleDirectionsUrl(lat: Double, lon: Double): String =
+        "https://www.google.com/maps/dir/?api=1" +
+            "&destination=${formatCoord(lat)}%2C${formatCoord(lon)}&travelmode=driving"
 
     private fun formatCoord(value: Double): String =
         String.format(Locale.US, "%.6f", value)

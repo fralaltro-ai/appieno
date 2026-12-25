@@ -25,7 +25,8 @@ flowchart LR
 - **Modelli:** `FuelCategory`, `ServiceFilter`, `RoadTypeFilter`, `FreshnessFilter`, `SortMode`, `PriceTier`, `Station`, `FuelPrice`, `StationWithPrice`, `ZoneStats`, `FilterResult`, `UserPreferences`, `GeocodingResult`, `LiveStationInfo`, `RoutePoint`, `ActiveRoute`.
 - **Utility pure:**
   - `GeoMath`: distanza Haversine (km), `BoundingBox`, `polylineBoundingBox`, `distanceToPolylineKm` (proiezione equirettangolare locale per ricerca lungo corridoio percorso) e `interpolateLine` (fallback offline).
-  - `NavigationUriBuilder`: sanitizzazione etichette per URI `geo:` e `google.navigation:` con coordinate `Locale.US`.
+  - `NavigationUriBuilder`: etichette per URI `geo:` e indirizzo Google Maps Directions, con coordinate `Locale.US`.
+  - `resultsKey`: chiave di ricerca che riporta la lista in cima quando cambiano i risultati.
   - `ConvenienceCalculator`: costo stimato del pieno inclusa deviazione A/R (`prezzo * litri + (distanza * 2 * 1.25 / consumo) * prezzo`).
 - **Use case:**
   - `FilterStationsUseCase`: applica filtri radiali o su corridoio percorso (`routePolyline` / `routeCorridorKm`), regola GPL Italia (`SELF_ONLY` -> `SERVED_ONLY` automatico), calcolo media/delta/percentili colore (`<=25%` conveniente, `>=75%` caro) e ordinamento.

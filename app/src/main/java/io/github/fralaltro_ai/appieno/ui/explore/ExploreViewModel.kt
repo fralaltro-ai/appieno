@@ -1,6 +1,5 @@
 package io.github.fralaltro_ai.appieno.ui.explore
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -25,7 +24,7 @@ import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
 import io.github.fralaltro_ai.appieno.domain.model.ZoneStats
 import io.github.fralaltro_ai.appieno.domain.usecase.StationPriceCandidate
 import io.github.fralaltro_ai.appieno.domain.util.GeoMath
-import io.github.fralaltro_ai.appieno.domain.util.NavigationUriBuilder
+import io.github.fralaltro_ai.appieno.domain.util.resultsKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +52,8 @@ data class ExploreUiState(
         gplSelfFallbackActive = false,
         availableBrands = emptyList()
     ),
+    /** Identifies the query behind [filterResult]; always published in the same update. */
+    val resultsKey: String = "",
     val syncInfo: SyncInfo? = null,
     val isSyncing: Boolean = false,
     val isLoadingList: Boolean = false,
@@ -186,6 +187,7 @@ class ExploreViewModel(
         _uiState.update {
             it.copy(
                 filterResult = result,
+                resultsKey = resultsKey(prefs, center.lat, center.lon, activeRoute),
                 isLoadingList = false
             )
         }
@@ -584,33 +586,4 @@ class ExploreViewModel(
     }
 
     private data class Quint<A, B, C, D, E>(val a: A, val b: B, val c: C, val d: D, val e: E)
-}
-
-fun Context.openNavigation(lat: Double, lon: Double, label: String, preferredPackage: String?) {
-    if (preferredPackage == "com.google.android.apps.maps") {
-        val navUri = android.net.Uri.parse(NavigationUriBuilder.buildGoogleNavigationUriString(lat, lon))
-        val navIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, navUri).apply {
-            setPackage(preferredPackage)
-            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        if (navIntent.resolveActivity(packageManager) != null) {
-            startActivity(navIntent)
-            return
-        }
-    }
-    val geoUri = android.net.Uri.parse(NavigationUriBuilder.buildGeoUriString(lat, lon, label))
-    if (!preferredPackage.isNullOrBlank()) {
-        val targeted = android.content.Intent(android.content.Intent.ACTION_VIEW, geoUri).apply {
-            setPackage(preferredPackage)
-            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        if (targeted.resolveActivity(packageManager) != null) {
-            startActivity(targeted)
-            return
-        }
-    }
-    val fallback = android.content.Intent(android.content.Intent.ACTION_VIEW, geoUri).apply {
-        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    runCatching { startActivity(fallback) }
 }

@@ -1,0 +1,1 @@
+Première version : prix officiels sur une carte et dans une liste, stations sur l'itinéraire, favoris, thème clair et sombre. Français, italien et anglais.

@@ -1,0 +1,1 @@
+First version: official prices on a map and in a list, stations along the route, favourites, light and dark theme. English, Italian and French.

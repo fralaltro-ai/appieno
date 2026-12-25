@@ -1,0 +1,21 @@
+# Contribuire ad ApPieno
+
+*Issues and pull requests are welcome in Italian or English.*
+
+## Segnalare un problema
+Indica versione dell'app, versione di Android, che cosa hai fatto e che cosa è successo. Togli posizione e altri dati personali da testi e schermate: le segnalazioni sono pubbliche.
+
+Un prezzo o una posizione sbagliati vengono quasi sempre dai dati del ministero e ApPieno non può correggerli. Gli errori della mappa si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
+
+## Proporre una modifica
+1. Per i cambiamenti grandi apri prima una segnalazione.
+2. Prepara l'ambiente seguendo [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+3. Prima della pull request esegui `./gradlew testDebugUnitTest lintDebug assembleDebug`.
+4. Aggiorna `CHANGELOG.md` e, se serve, `docs/ARCHITECTURE.md` e `docs/DECISIONS.md`.
+
+## Regole
+- Codice, commenti e commit in inglese. I testi dell'app stanno nelle risorse e vanno aggiunti in inglese, italiano e francese.
+- Nessun servizio che richieda chiavi, account o tracciamento, nessuna libreria proprietaria.
+- Nessuna nuova richiesta di rete senza un'azione dell'utente e senza aggiornare `PRIVACY_POLICY.md`.
+- Durante lo sviluppo rispetta i server pubblici: niente richieste automatiche o ripetute a Photon e OSRM.
+- I contributi sono rilasciati con licenza GPL-3.0, come il resto del progetto.

@@ -1,60 +1,79 @@
-# Informativa sulla Privacy — ApPieno
+# Informativa sulla privacy di ApPieno
 
-**Ultimo aggiornamento:** 23 dicembre 2026
+**Ultimo aggiornamento:** 25 dicembre 2026. [English version below](#privacy-policy-english).
 
-ApPieno è un'applicazione Android open source (licenza GPL-3.0) progettata secondo il principio **privacy-by-design** e **local-first**. Lo sviluppatore non gestisce alcun server proprietario e non raccoglie dati personali.
+ApPieno è un'app Android open source con licenza GPL-3.0. Lo sviluppatore non gestisce server e non riceve alcun dato da chi usa l'app.
 
-## 1. Dati raccolti dallo sviluppatore
-**Nessuno.** ApPieno non include:
-- account, login o registrazioni;
-- analytics, telemetria o strumenti di crash reporting;
-- SDK pubblicitari o di tracciamento;
-- Google Play Services o Firebase;
-- cookie o identificativi pubblicitari.
+## In breve
+- Nessun account, nessuna pubblicità, nessuna statistica d'uso.
+- La ricerca delle stazioni intorno a te avviene sul telefono.
+- **La posizione resta sul telefono, tranne quando chiedi un percorso:** in quel caso le coordinate di partenza e arrivo vanno al server che lo calcola.
 
-Il backup automatico Android (`android:allowBackup`) e l'estrazione cloud sono disabilitati.
+## Posizione
+Il permesso è facoltativo e vale solo mentre usi l'app. La posizione viene letta con il servizio nativo di Android (`LocationManager`), senza Google Play Services, e non viene salvata né scritta nei log. Senza permesso puoi cercare un comune, spostare la mappa e usare i preferiti.
 
-## 2. Posizione geografica (GPS)
-- L'accesso alla posizione (`ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION`) è facoltativo e richiesto solo in **foreground** mentre l'app è aperta.
-- La posizione viene letta tramite il `LocationManager` nativo del sistema operativo Android.
-- **Le coordinate GPS non lasciano mai il dispositivo**: vengono usate esclusivamente in locale per calcolare distanze e filtrare i distributori sul database SQLite sul telefono.
-- Nelle build di rilascio non vengono prodotti log contenenti coordinate GPS.
-- Se neghi il permesso di posizione, l'app continua a funzionare tramite ricerca manuale (Comune/via/mappa) e Preferiti.
+## Servizi contattati
+Ogni servizio vede il tuo indirizzo IP, come accade con qualsiasi sito.
 
-## 3. Connessioni di rete effettuate dal dispositivo
-L'app si connette direttamente dal dispositivo dell'utente **solo** ai seguenti servizi esterni pubblici:
+| Servizio | Quando | Che cosa riceve |
+|---|---|---|
+| Ministero (MIMIT), `www.mimit.gov.it` | Primo avvio, aggiornamento manuale o aggiornamento giornaliero se lo attivi | Solo la richiesta dei file pubblici dei prezzi |
+| Ministero (MIMIT), `carburanti.mise.gov.it` | Quando tocchi la verifica nella scheda di una stazione | Il codice pubblico della stazione |
+| OpenFreeMap, `tiles.openfreemap.org` | Quando guardi la mappa | Le tessere richieste, quindi la zona visualizzata |
+| Photon (komoot), `photon.komoot.io` | Quando cerchi un indirizzo. Se hai accettato i suggerimenti, anche mentre scrivi la destinazione di un percorso | Il testo digitato, non la posizione |
+| OSRM (FOSSGIS), `router.project-osrm.org` | Quando chiedi un percorso | Le coordinate di partenza e di arrivo. La partenza può essere la tua posizione precisa |
 
-1. **Open Data MIMIT (Osservaprezzi Carburanti)**
-   - `https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv`
-   - `https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv`
-   - Scopo: scaricare i prezzi pubblici ufficiali e l'anagrafica dei distributori in Italia. Nessun dato personale o posizione viene inviato.
+Prima che tu risponda all'avviso mostrato al primo percorso, il calcolo dei percorsi e i suggerimenti non inviano nulla a Photon e OSRM. Puoi disattivare i suggerimenti in Impostazioni, scheda Ricerca.
 
-2. **OpenFreeMap (tile vettoriali mappa)**
-   - `https://tiles.openfreemap.org/...`
-   - Scopo: visualizzare le mappe OpenStreetMap nella vista Esplora. Non richiede API key né tracking applicativo. Come per ogni richiesta HTTPS, il server può ricevere l'indirizzo IP e le coordinate dell'area di mappa visualizzata.
+Quando tocchi **Indicazioni**, ApPieno passa le coordinate della stazione all'app di mappe o al browser. Da quel momento vale la loro informativa. Lo stesso accade con **Condividi** e con l'app che scegli.
 
-3. **Verifica live singolo impianto MIMIT (solo su azione esplicita)**
-   - `https://carburanti.mise.gov.it/ospzApi/registry/servicearea/{idImpianto}`
-   - Scopo: ricaricare i dati aggiornati del singolo impianto quando l'utente tocca *"Verifica scheda live MIMIT"*. Viene inviato solo l'identificativo pubblico dell'impianto, mai la posizione GPS.
+Informative dei servizi: [komoot](https://www.komoot.com/privacy), [FOSSGIS](https://www.fossgis.de/datenschutzerklärung), [OpenFreeMap](https://openfreemap.org/privacy/).
 
-4. **Photon / Komoot (solo su azione esplicita)**
-   - `https://photon.komoot.io/api/...`
-   - Scopo: cercare un indirizzo quando la ricerca locale offline non restituisce risultati e l'utente preme esplicitamente *"Cerca indirizzo su OpenStreetMap (Photon)"*. Non viene mai eseguito autocomplete automatico a ogni carattere.
+## Dati salvati sul telefono
+Prezzi e stazioni del ministero, preferiti, impostazioni e dati del veicolo inseriti da te. Il backup di Android è disattivato. Per cancellare tutto, svuota i dati dell'app o disinstallala.
 
-5. **OSRM / OpenStreetMap (solo su azione esplicita)**
-   - `https://router.project-osrm.org/route/v1/driving/...`
-   - Scopo: calcolare la geometria stradale del percorso quando l'utente usa la funzione *"Trova sul percorso"*. Vengono trasmesse solo le coordinate di partenza e destinazione scelte dall'utente per quella singola richiesta; senza connessione, l'app ripiega su un corridoio stimato in linea d'aria senza traffico di rete.
+## Minori
+L'app non è rivolta ai bambini e non raccoglie dati di nessuno.
 
-## 4. Dati salvati localmente sul dispositivo
-Sul telefono vengono memorizzati esclusivamente:
-- la copia locale del dataset carburanti MIMIT e relativi `ETag` / `Last-Modified` (Room/SQLite);
-- i distributori contrassegnati come Preferiti;
-- le preferenze dell'app (carburante selezionato, filtri, parametri veicolo per calcolo convenienza, app di navigazione preferita).
+## Contatti
+Apri una segnalazione nel repository del progetto. Non scrivere dati personali: le segnalazioni sono pubbliche.
 
-Puoi cancellare tutti i dati in qualsiasi momento disinstallando l'app o svuotando i dati dalle impostazioni Android.
+---
 
-## 5. Sicurezza e minori
-L'app non raccoglie intenzionalmente dati di minori né effettua profilazione.
+# Privacy policy (English)
 
-## 6. Contatti e trasparenza
-Il codice sorgente è completamente ispezionabile pubblicamente su GitHub secondo i termini della licenza GPL-3.0. Per segnalazioni relative alla privacy, apri una issue nel repository pubblico del progetto.
+**Last updated:** 25 December 2026.
+
+ApPieno is an open source Android app under the GPL-3.0 licence. The developer runs no servers and receives no data from the people who use the app.
+
+## In short
+- No account, no ads, no usage statistics.
+- The search for stations around you happens on the phone.
+- **Your location stays on the phone, except when you ask for a route:** the coordinates of departure and destination then go to the server that calculates it.
+
+## Location
+The permission is optional and applies only while you use the app. The location is read with Android's own service (`LocationManager`), without Google Play Services, and is neither stored nor logged. Without it you can search for a town, move the map and use your favourites.
+
+## Services contacted
+Every service sees your IP address, as any website does.
+
+| Service | When | What it receives |
+|---|---|---|
+| Italian ministry (MIMIT), `www.mimit.gov.it` | First start, manual update, or daily update if you turn it on | Only the request for the public price files |
+| Italian ministry (MIMIT), `carburanti.mise.gov.it` | When you tap the live check on a station | The public code of the station |
+| OpenFreeMap, `tiles.openfreemap.org` | When you look at the map | The tiles requested, so the area shown |
+| Photon (komoot), `photon.komoot.io` | When you search for an address. If you accepted suggestions, also while you type the destination of a route | The text you type, not your location |
+| OSRM (FOSSGIS), `router.project-osrm.org` | When you ask for a route | The coordinates of departure and destination. The departure can be your precise location |
+
+Until you answer the notice shown with your first route, the route planner sends nothing to Photon or OSRM. You can turn suggestions off in Settings, under Search.
+
+When you tap **Directions**, ApPieno hands the coordinates of the station to your maps app or browser, whose own policy then applies. The same goes for **Share** and the app you pick.
+
+## Data stored on the phone
+Prices and stations from the ministry, favourites, settings and the vehicle details you enter. Android backup is turned off. To delete everything, clear the app's data or uninstall it.
+
+## Children
+The app is not aimed at children and collects nobody's data.
+
+## Contact
+Open an issue in the project repository. Please leave out personal data: issues are public.

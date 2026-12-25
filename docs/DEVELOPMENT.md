@@ -1,6 +1,6 @@
 # Guida di Sviluppo — ApPieno
 
-L'ambiente di sviluppo è pensato per essere **leggero, isolato, replicabile ed eliminabile**: non richiede Android Studio né emulatori (AVD).
+L'ambiente di sviluppo è pensato per essere **leggero, isolato, replicabile ed eliminabile**: non richiede Android Studio né un emulatore.
 
 ## Prerequisiti
 - macOS o Linux

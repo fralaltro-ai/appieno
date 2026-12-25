@@ -1,1 +1,1 @@
-Prima versione ApPieno: dataset ufficiali MIMIT in locale, mappa MapLibre + OpenFreeMap, profilo Bi-Fuel, regola GPL solo servito, calcolo convenienza, preferiti offline, verifica live on-demand e piena conformità privacy/FOSS.
+Prima versione: prezzi ufficiali su mappa ed elenco, stazioni lungo il percorso, preferiti, tema chiaro e scuro. Italiano, inglese e francese.

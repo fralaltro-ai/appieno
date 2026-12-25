@@ -14,7 +14,7 @@
 - `app/src/test/java/io/github/fralaltro_ai/appieno/` — unit test JVM (parser CSV, normalizzatore, Haversine, convenienza, filtri/regola GPL).
 - `scripts/` — `setup-dev-env.sh`, `teardown-dev-env.sh`, `build-and-install.sh`.
 - `docs/` — `ARCHITECTURE.md`, `DECISIONS.md`, `DEVELOPMENT.md`, `RELEASE_GUIDE.md`, `COMPLIANCE_AND_LICENSES.md`.
-- `fastlane/metadata/android/it-IT/` — metadati per F-Droid / IzzyOnDroid / store.
+- `fastlane/metadata/android/` (`it-IT`, `en-US`, `fr-FR`) — metadati per F-Droid / IzzyOnDroid / store.
 - `.github/workflows/` — `ci.yml` (test/lint/debug APK) e `release.yml` (tag `v*.*.*`, APK/AAB, SHA256SUMS, GitHub Release).
 
 ## Comandi Principali
@@ -53,18 +53,20 @@ source .local/env.sh
 ## Vincoli Architetturali & Privacy (Non Negoziabili)
 1. **Zero Backend & Zero API Key:** nessun server proprietario, nessun login, nessun token.
 2. **Zero Google Play Services / Analytics / Crashlytics / Pubblicità:** usa esclusivamente `LocationManager` / `LocationManagerCompat` nativo Android.
-3. **GPS locale:** le coordinate GPS non devono mai lasciare il dispositivo né essere scritte in log nelle build release.
+3. **Posizione:** le coordinate GPS restano sul dispositivo, tranne partenza e arrivo inviati a OSRM quando l'utente chiede un percorso. Mai scriverle nei log.
 4. **Unico traffico di rete ammesso:**
    - CSV ufficiali MIMIT (`anagrafica_impianti_attivi.csv`, `prezzo_alle_8.csv`) via HTTPS.
    - Tile vettoriali OpenFreeMap (`tiles.openfreemap.org`).
-   - On-demand su azione esplicita: scheda live singolo impianto via `idImpianto` (`carburanti.mise.gov.it/ospzApi/...`) e geocoding Photon Komoot (`photon.komoot.io`) solo se la ricerca locale non trova risultati e l'utente conferma.
+   - On-demand su azione esplicita: scheda live singolo impianto via `idImpianto` (`carburanti.mise.gov.it/ospzApi/...`) e geocoding Photon (`photon.komoot.io`).
+   - Percorsi OSRM (`router.project-osrm.org`), massimo una richiesta al secondo, e suggerimenti Photon durante la digitazione: solo nel percorso e solo dopo il consenso mostrato al primo uso.
+   - App gratuita e senza pubblicità: il server OSRM pubblico non ammette usi commerciali.
 5. **Sicurezza build FOSS:** `android:allowBackup="false"`, `dependenciesInfo { includeInApk = false; includeInBundle = false }`, nessun segreto/keystore nel repository.
 6. **UI solo vettoriale:** zero immagini raster/AI, zero gradienti neon, zero glassmorphism, zero emoji come icone UI. Palette editoriale stradale Material 3 con `fontFeatureSettings = "tnum"` sui prezzi.
 
 ## Convenzioni di Codice
 - Kotlin idiomatico, Clean Architecture 3-layer pragmatica (`data`, `domain`, `ui`), MVVM + `StateFlow` (UDF).
 - DI manuale tramite `AppContainer` (unico annotation processor: KSP per Room).
-- Naming italiano nella UI e nei testi utente; codice, commenti tecnici e commit in inglese.
+- Testi utente solo nelle risorse, sempre in inglese (`values`), italiano e francese; codice, commenti tecnici e commit in inglese.
 - Regola GPL Italia obbligatoria: se il filtro servizio è `SELF_ONLY` e il carburante attivo è `GPL`, applicare automaticamente `SERVED_ONLY` con avviso informativo `GPL: solo servito`.
 
 ## Regola di Documentazione Autoprogressiva (Obbligatoria)

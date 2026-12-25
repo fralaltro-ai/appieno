@@ -1,46 +1,53 @@
 # ApPieno
 
-Applicazione Android nativa, open source (**GPL-3.0**), leggera e **privacy-first** per consultare i prezzi ufficiali dei carburanti in Italia (GPL, Benzina, Gasolio e Metano) dai dataset Open Data del MIMIT (Osservaprezzi Carburanti).
+**Prezzi ufficiali dei carburanti in Italia, intorno a te o lungo il percorso.** App Android libera, senza account, pubblicità o tracciamento.
 
-## Caratteristiche principali
-- **Zero backend, zero account, zero API key:** funziona direttamente con i CSV pubblici ufficiali MIMIT e tile vettoriali gratuite OpenFreeMap.
-- **Privacy-by-design:** la posizione GPS resta sul dispositivo; filtri, distanze, ricerca e preferiti girano 100% in locale su Room (SQLite).
-- **Zero Google Play Services:** usa solo `LocationManager` nativo Android, compatibile con dispositivi de-Googled e F-Droid.
-- **Profilo carburante e Bi-Fuel:** switch rapido 1-tap tra carburante principale e secondario (es. GPL / Benzina), toggle Standard / Speciali.
-- **Regola GPL Italia:** quando attivi `Solo Self` su `GPL`, l'app mostra automaticamente gli impianti `Servito` con avviso non invasivo (`GPL: solo servito`).
-- **Mappa vettoriale + Lista:** MapLibre + OpenFreeMap (temi chiaro/scuro), pillole prezzo colorate per percentile di zona, clustering, ordinamento per prezzo, distanza, convenienza reale ("Conviene deviare?") o freschezza.
-- **Ricerca offline-first + Photon opzionale:** ricerca istantanea su Room; geocoding OpenStreetMap (Photon) solo su conferma esplicita.
-- **Navigazione esterna universale:** apre qualsiasi app mappe compatibile tramite intent standard `geo:`.
+*ApPieno shows official Italian fuel prices, around you or along a route. Free Android app in Italian, English and French, with no account, ads or tracking.*
 
-## Sviluppo rapido (senza Android Studio)
-Richiede solo **JDK 17 o 21**, `curl`, `unzip` e `git`:
+<p>
+  <img src="fastlane/metadata/android/it-IT/images/phoneScreenshots/1.png" width="24%" alt="Mappa con i prezzi della benzina a Milano">
+  <img src="fastlane/metadata/android/it-IT/images/phoneScreenshots/2.png" width="24%" alt="Elenco delle stazioni in ordine di prezzo">
+  <img src="fastlane/metadata/android/it-IT/images/phoneScreenshots/4.png" width="24%" alt="Stazioni lungo il percorso da Milano a Bologna">
+  <img src="fastlane/metadata/android/it-IT/images/phoneScreenshots/5.png" width="24%" alt="Lo stesso percorso con il tema scuro">
+</p>
+
+## Che cosa fa
+- Benzina, gasolio, GPL e metano su mappa ed elenco, con ordinamento per prezzo, distanza, costo totale o data.
+- **Stazioni lungo il percorso** dalla tua posizione a qualsiasi destinazione, entro 1, 2 o 5 km.
+- Costo totale del pieno, deviazione compresa, in base al consumo del tuo veicolo.
+- Preferiti e ricerca disponibili anche senza rete, dopo il primo scaricamento.
+- Indicazioni in Google Maps, Organic Maps, OsmAnd, Waze o altre app di mappe.
+- Tema chiaro e scuro; italiano, inglese e francese.
+
+Richiede Android 8.0 o successivo. Non usa Google Play Services né chiavi API.
+
+## Da sapere
+- I prezzi li comunicano i gestori al ministero e il file esce una volta al giorno. **Vale sempre il prezzo esposto alla pompa.**
+- Alcune stazioni hanno una posizione sbagliata già nei dati del ministero. Controlla il comune indicato.
+- La distanza dal percorso è in linea d'aria: in autostrada una stazione può trovarsi sull'altra carreggiata.
+- Mappe, indirizzi e percorsi dipendono da servizi pubblici gratuiti, senza garanzia di continuità.
+- ApPieno è un'app indipendente, non affiliata al ministero né ad altri enti pubblici.
+
+## Privacy
+La ricerca intorno a te avviene sul telefono. La posizione esce solo quando chiedi un percorso, verso il server che lo calcola. Dettagli in [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+
+## Compilare
+Servono JDK 17 o 21, `curl`, `unzip` e `git`; Android Studio non è necessario.
 
 ```bash
-# Configura Android Command-Line Tools isolati in .local/android-sdk
-./scripts/setup-dev-env.sh --isolated
-
-# Carica ambiente nella shell
+./scripts/setup-dev-env.sh --isolated   # SDK Android in .local/
 source .local/env.sh
-
-# Test, lint e build APK
 ./gradlew testDebugUnitTest lintDebug assembleDebug
-
-# Oppure build + installazione automatica via adb + arresto daemon
-./scripts/build-and-install.sh
-
-# Per liberare tutto lo spazio su disco e RAM al termine
-./scripts/teardown-dev-env.sh
+./gradlew --stop
 ```
 
-Per dettagli vedi [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) e [docs/RELEASE_GUIDE.md](docs/RELEASE_GUIDE.md).
+Altri dettagli: [sviluppo](docs/DEVELOPMENT.md), [architettura](docs/ARCHITECTURE.md), [decisioni](docs/DECISIONS.md), [rilascio](docs/RELEASE_GUIDE.md), [come contribuire](CONTRIBUTING.md), [sicurezza](SECURITY.md).
 
-## Fonti dati e attribuzioni
-- **Prezzi e anagrafica carburanti:** *Ministero delle Imprese e del Made in Italy – Osservaprezzi Carburanti* (licenza **IODL 2.0**). App indipendente non affiliata al Ministero; i prezzi possono subire variazioni infragiornaliere rispetto al rilevamento ufficiale delle 8:00.
-- **Mappe:** `© OpenStreetMap contributors` (licenza **ODbL**), distribuite tramite **OpenFreeMap**.
-- **Geocoding opzionale:** **Photon / Komoot** (solo su richiesta esplicita dell'utente).
+## Fonti
+- **Prezzi e stazioni:** Ministero delle Imprese e del Made in Italy, Osservaprezzi Carburanti, licenza [IODL 2.0](https://www.dati.gov.it/iodl/2.0/).
+- **Mappe:** [OpenFreeMap](https://openfreemap.org), [© OpenMapTiles](https://www.openmaptiles.org), dati [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) con licenza ODbL.
+- **Indirizzi:** [Photon](https://photon.komoot.io) di komoot.
+- **Percorsi:** [OSRM](https://project-osrm.org) su server [FOSSGIS](https://routing.openstreetmap.de/about.html).
 
-## Privacy e Licenza
-- Informativa privacy completa: [PRIVACY_POLICY.md](PRIVACY_POLICY.md)
-- Conformità, marchi e requisiti store/F-Droid: [docs/COMPLIANCE_AND_LICENSES.md](docs/COMPLIANCE_AND_LICENSES.md)
-- Licenze librerie di terze parti: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
-- Codice sorgente distribuito sotto licenza [GNU General Public License v3.0](LICENSE).
+## Licenza
+Codice con licenza [GNU GPL 3.0](LICENSE). Librerie di terze parti in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

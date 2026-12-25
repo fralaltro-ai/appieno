@@ -5,8 +5,9 @@ import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
 import io.github.fralaltro_ai.appieno.domain.model.FuelPrice
 import io.github.fralaltro_ai.appieno.domain.model.PriceTier
 import io.github.fralaltro_ai.appieno.domain.model.RoadTypeFilter
-import io.github.fralaltro_ai.appieno.domain.model.RoutePoint
+import io.github.fralaltro_ai.appieno.domain.model.RouteLine
 import io.github.fralaltro_ai.appieno.domain.model.ServiceFilter
+import io.github.fralaltro_ai.appieno.domain.model.SortMode
 import io.github.fralaltro_ai.appieno.domain.model.Station
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
@@ -21,6 +22,13 @@ data class StationPriceCandidate(
 
 class FilterStationsUseCase {
 
+    private data class Match(
+        val station: Station,
+        val price: FuelPrice,
+        val distanceKm: Double,
+        val routeKm: Double?
+    )
+
     fun execute(
         candidates: List<StationPriceCandidate>,
         prefs: UserPreferences,
@@ -28,8 +36,8 @@ class FilterStationsUseCase {
         centerLon: Double,
         favoriteIds: Set<Long>,
         nowMillis: Long = System.currentTimeMillis(),
-        routePolyline: List<RoutePoint>? = null,
-        routeCorridorKm: Double? = null
+        routeLine: RouteLine? = null,
+        routeCorridorKm: Double = 0.0
     ): FilterResult {
         // Mandatory Italy GPL rule: if user selected "Solo Self" on GPL,
         // automatically fall back to "Servito" instead of showing an empty list.
@@ -43,7 +51,6 @@ class FilterStationsUseCase {
         }
 
         val maxAgeMillis = prefs.freshnessFilter.maxAgeDays?.let { it * 24L * 60L * 60L * 1000L }
-        val useRouteCorridor = routePolyline != null && routePolyline.size >= 2 && routeCorridorKm != null
 
         // Available brands inside radius & fuel category before brand filter is applied
         val baseFiltered = candidates.mapNotNull { candidate ->
@@ -52,12 +59,10 @@ class FilterStationsUseCase {
             if (!prefs.includeSpecialFuels && price.isSpecial) return@mapNotNull null
 
             val station = candidate.station
-            val distanceKm = if (useRouteCorridor) {
-                GeoMath.distanceToPolylineKm(station.lat, station.lon, routePolyline!!)
-            } else {
-                GeoMath.haversineKm(centerLat, centerLon, station.lat, station.lon)
-            }
-            val maxDistanceKm = if (useRouteCorridor) routeCorridorKm!! else prefs.radiusKm.toDouble()
+            val projection = routeLine?.let { GeoMath.projectOnRoute(station.lat, station.lon, it) }
+            val distanceKm = projection?.distanceKm
+                ?: GeoMath.haversineKm(centerLat, centerLon, station.lat, station.lon)
+            val maxDistanceKm = if (routeLine != null) routeCorridorKm else prefs.radiusKm.toDouble()
             if (distanceKm > maxDistanceKm) return@mapNotNull null
 
             when (prefs.roadTypeFilter) {
@@ -74,16 +79,16 @@ class FilterStationsUseCase {
 
             if (prefs.maxPrice != null && price.price > prefs.maxPrice) return@mapNotNull null
 
-            Triple(station, price, distanceKm)
+            Match(station, price, distanceKm, projection?.alongKm)
         }
 
         val availableBrands = baseFiltered
-            .map { it.first.bandiera }
+            .map { it.station.bandiera }
             .filter { it.isNotBlank() }
             .distinct()
             .sorted()
 
-        val brandAndServiceFiltered = baseFiltered.filter { (station, price, _) ->
+        val brandAndServiceFiltered = baseFiltered.filter { (station, price) ->
             val matchesBrand = if (prefs.selectedBrands.isEmpty() || prefs.whitePumpsOnly) {
                 true
             } else {
@@ -99,14 +104,14 @@ class FilterStationsUseCase {
 
         // Keep best (lowest) matching price per station
         val bestPerStation = brandAndServiceFiltered
-            .groupBy { it.first.idImpianto }
+            .groupBy { it.station.idImpianto }
             .values
             .map { group ->
                 group.minWith(
-                    compareBy<Triple<Station, FuelPrice, Double>>(
-                        { it.second.price },
-                        { if (it.second.isSelf) 0 else 1 },
-                        { -it.second.updatedAtMillis }
+                    compareBy<Match>(
+                        { it.price.price },
+                        { if (it.price.isSelf) 0 else 1 },
+                        { -it.price.updatedAtMillis }
                     )
                 )
             }
@@ -120,14 +125,14 @@ class FilterStationsUseCase {
             )
         }
 
-        val sortedPrices = bestPerStation.map { it.second.price }.sorted()
+        val sortedPrices = bestPerStation.map { it.price.price }.sorted()
         val avg = sortedPrices.average()
         val min = sortedPrices.first()
         val max = sortedPrices.last()
         val p25 = percentile(sortedPrices, 0.25)
         val p75 = percentile(sortedPrices, 0.75)
 
-        val items = bestPerStation.map { (station, price, distanceKm) ->
+        val items = bestPerStation.map { (station, price, distanceKm, routeKm) ->
             val tier = when {
                 sortedPrices.size <= 2 -> if (price.price <= avg) PriceTier.CHEAP else PriceTier.EXPENSIVE
                 price.price <= p25 -> PriceTier.CHEAP
@@ -144,6 +149,7 @@ class FilterStationsUseCase {
                 station = station,
                 selectedPrice = price,
                 distanceKm = distanceKm,
+                routeKm = routeKm,
                 deltaFromAverage = price.price - avg,
                 priceTier = tier,
                 estimatedTotalCost = estimatedTotal,
@@ -152,13 +158,13 @@ class FilterStationsUseCase {
         }
 
         val sortedItems = when (prefs.sortMode) {
-            io.github.fralaltro_ai.appieno.domain.model.SortMode.PRICE_ASC ->
+            SortMode.PRICE_ASC ->
                 items.sortedWith(compareBy({ it.selectedPrice.price }, { it.distanceKm ?: Double.MAX_VALUE }))
-            io.github.fralaltro_ai.appieno.domain.model.SortMode.DISTANCE_ASC ->
-                items.sortedWith(compareBy({ it.distanceKm ?: Double.MAX_VALUE }, { it.selectedPrice.price }))
-            io.github.fralaltro_ai.appieno.domain.model.SortMode.CONVENIENCE_ASC ->
+            SortMode.DISTANCE_ASC ->
+                items.sortedWith(compareBy({ it.routeKm ?: it.distanceKm ?: Double.MAX_VALUE }, { it.selectedPrice.price }))
+            SortMode.CONVENIENCE_ASC ->
                 items.sortedWith(compareBy({ it.estimatedTotalCost ?: Double.MAX_VALUE }, { it.selectedPrice.price }))
-            io.github.fralaltro_ai.appieno.domain.model.SortMode.UPDATED_DESC ->
+            SortMode.UPDATED_DESC ->
                 items.sortedWith(compareByDescending<StationWithPrice> { it.selectedPrice.updatedAtMillis }.thenBy { it.selectedPrice.price })
         }
 

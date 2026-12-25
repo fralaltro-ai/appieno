@@ -22,9 +22,9 @@ flowchart LR
 ## Layer
 
 ### `domain/`
-- **Modelli:** `FuelCategory`, `ServiceFilter`, `RoadTypeFilter`, `FreshnessFilter`, `SortMode`, `PriceTier`, `Station`, `FuelPrice`, `StationWithPrice`, `ZoneStats`, `FilterResult`, `UserPreferences`, `GeocodingResult`, `LiveStationInfo`, `RoutePoint`, `ActiveRoute`.
+- **Modelli:** `FuelCategory`, `ServiceFilter`, `RoadTypeFilter`, `FreshnessFilter`, `SortMode`, `PriceTier`, `Station`, `FuelPrice`, `StationWithPrice`, `ZoneStats`, `FilterResult`, `UserPreferences`, `GeocodingResult`, `LiveStationInfo`, `RoutePoint`, `ActiveRoute`, `ThemeMode`, `NetworkError`. Nessuna etichetta: i testi stanno in `ui/components/Labels.kt`.
 - **Utility pure:**
-  - `GeoMath`: distanza Haversine (km), `BoundingBox`, `polylineBoundingBox`, `distanceToPolylineKm` (proiezione equirettangolare locale per ricerca lungo corridoio percorso) e `interpolateLine` (fallback offline).
+  - `GeoMath`: distanza Haversine (km), `BoundingBox`, semplificazione della linea a 50 m, distanza dal percorso e chilometro progressivo, linea retta di ripiego.
   - `NavigationUriBuilder`: etichette per URI `geo:` e indirizzo Google Maps Directions, con coordinate `Locale.US`.
   - `resultsKey`: chiave di ricerca che riporta la lista in cima quando cambiano i risultati.
   - `ConvenienceCalculator`: costo stimato del pieno inclusa deviazione A/R (`prezzo * litri + (distanza * 2 * 1.25 / consumo) * prezzo`).
@@ -39,14 +39,18 @@ flowchart LR
 - **Rete (`data/remote/`):**
   - `FuelSyncRepository`: download condizionale con `If-None-Match` / `If-Modified-Since` e gestione `304 Not Modified`. Se download o parsing falliscono, i dati locali precedenti restano intatti.
   - `LiveStationClient`: verifica live opzionale via `idImpianto`.
-  - `PhotonGeocoder`: geocoding opzionale con `bbox` Italia, invocato solo dopo conferma esplicita.
-  - `OsrmRouteClient`: calcolo percorso gratuito opzionale su `router.project-osrm.org` (GeoJSON semplificato), invocato solo su azione esplicita *"Percorso"* con fallback offline in linea d'aria.
-- **Posizione (`data/location/`):** `DeviceLocationProvider` basato esclusivamente su `LocationManager` / `LocationManagerCompat`.
+  - `PhotonGeocoder`: indirizzi con `bbox` Italia, solo dopo il consenso (percorso) o su richiesta (Esplora). `lang` solo per inglese e francese, perché Photon rifiuta `it`.
+  - `OsrmRouteClient`: calcolo percorso gratuito opzionale su `router.project-osrm.org` (geometria completa), al massimo una richiesta al secondo, solo quando l'utente chiede un percorso. Se fallisce si mostra una linea retta dichiarata come stima.
+  - `HttpJson.kt`: richieste annullabili ed errori tipizzati (`NetworkError`), tradotti dalla UI.
+  - Sotto Android 10 `ApPienoApp` registra Conscrypt, perché OSRM accetta solo TLS 1.3.
+- **Posizione (`data/location/`):** `DeviceLocationProvider` basato esclusivamente su `LocationManager` / `LocationManagerCompat`; interroga insieme tutti i provider attivi.
 - **Preferenze & Sync (`data/preferences/`, `data/sync/`):** Jetpack DataStore + `DailySyncWorker` (WorkManager opzionale su Wi-Fi dopo le 08:30).
 
 ### `ui/`
-- **Design System (`ui/theme/`, `ui/components/`):** palette editoriale stradale Material 3 light/dark, `PriceText` (`tnum`, terzo decimale ridotto/rialzato), `BrandBadge` vettoriale senza loghi trademark, icone vettoriali.
-- **Schermate:** `OnboardingScreen`, `ExploreScreen` (barra compatta, chip scorrevoli, mappa MapLibre + OpenFreeMap con pillole prezzo disegnate via `Canvas` e font `Noto Sans Regular` + layer polyline percorso, toggle flottante Mappa/Lista, quick sort bar in lista, `RoutePlannerSheet`, `FilterBottomSheet`), `StationDetailSheet` (con coordinate MIMIT visibili), `FavoritesScreen`, `SettingsScreen`, `AboutLegalScreen`.
+- **Lingua e tema:** `AppAppearance.kt` applica le scelte tramite AppCompat. Testi in `res/values` (inglese, riserva), `values-it`, `values-fr`.
+- **Design System (`ui/theme/`, `ui/components/`):** palette crema, inchiostro e arancio, colori dei prezzi con varianti chiare e scure, `PriceText` (`tnum`, terzo decimale ridotto), `BrandBadge` vettoriale senza loghi registrati, `StationRow` comune a lista e preferiti.
+- **Schermate:** `OnboardingScreen`; `ExploreScreen` con `ExploreTopBar`, `ApPienoMap` (MapLibre, stili `positron` e `dark` di OpenFreeMap, pillole prezzo disegnate con `Canvas`), `SearchResults`, `FilterBottomSheet` e `RoutePlannerSheet`; `StationDetailSheet`; `FavoritesScreen`; `SettingsScreen` (schede Ricerca e App); `AboutLegalScreen`.
+- **Qualità dei dati:** alcune stazioni hanno coordinate errate già nel file del ministero (circa lo 0,5% dista oltre 25 km dal proprio comune). L'app mostra sempre il comune dichiarato, ma non corregge la posizione.
 
 ## Schema Database Room (SQLite)
 

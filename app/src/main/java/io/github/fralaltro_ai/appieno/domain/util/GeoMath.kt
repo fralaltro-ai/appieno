@@ -1,6 +1,8 @@
 package io.github.fralaltro_ai.appieno.domain.util
 
+import io.github.fralaltro_ai.appieno.domain.model.RouteLine
 import io.github.fralaltro_ai.appieno.domain.model.RoutePoint
+import io.github.fralaltro_ai.appieno.domain.model.RouteProjection
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -65,43 +67,99 @@ object GeoMath {
         )
     }
 
-    fun distanceToPolylineKm(lat: Double, lon: Double, polyline: List<RoutePoint>): Double {
-        if (polyline.isEmpty()) return Double.POSITIVE_INFINITY
-        if (polyline.size == 1) return haversineKm(lat, lon, polyline[0].lat, polyline[0].lon)
+    fun distanceToPolylineKm(lat: Double, lon: Double, polyline: List<RoutePoint>): Double =
+        when (polyline.size) {
+            0 -> Double.POSITIVE_INFINITY
+            1 -> haversineKm(lat, lon, polyline[0].lat, polyline[0].lon)
+            else -> projectOnRoute(lat, lon, RouteLine(polyline, cumulativeKm(polyline))).distanceKm
+        }
 
-        val cosRefLat = cos(Math.toRadians(lat)).coerceAtLeast(0.01)
-        val kmPerDegLon = KM_PER_DEG_LAT * cosRefLat
+    /** Nearest point of the route: how far it is, and at which kilometre of the trip. */
+    fun projectOnRoute(lat: Double, lon: Double, line: RouteLine): RouteProjection {
+        val kmPerDegLon = kmPerDegLon(lat)
         val px = lon * kmPerDegLon
         val py = lat * KM_PER_DEG_LAT
 
-        var minDistSq = Double.POSITIVE_INFINITY
-        for (i in 0 until polyline.lastIndex) {
-            val p1 = polyline[i]
-            val p2 = polyline[i + 1]
-            val ax = p1.lon * kmPerDegLon
-            val ay = p1.lat * KM_PER_DEG_LAT
-            val bx = p2.lon * kmPerDegLon
-            val by = p2.lat * KM_PER_DEG_LAT
-
-            val abx = bx - ax
-            val aby = by - ay
-            val abLenSq = abx * abx + aby * aby
-            val t = if (abLenSq <= 1e-12) {
-                0.0
-            } else {
-                (((px - ax) * abx + (py - ay) * aby) / abLenSq).coerceIn(0.0, 1.0)
-            }
-            val cx = ax + t * abx
-            val cy = ay + t * aby
-            val dx = px - cx
-            val dy = py - cy
+        var bestDistSq = Double.POSITIVE_INFINITY
+        var bestAlongKm = 0.0
+        for (i in 0 until line.points.lastIndex) {
+            val a = line.points[i]
+            val b = line.points[i + 1]
+            val t = segmentFraction(px, py, a, b, kmPerDegLon)
+            val dx = px - (a.lon + t * (b.lon - a.lon)) * kmPerDegLon
+            val dy = py - (a.lat + t * (b.lat - a.lat)) * KM_PER_DEG_LAT
             val distSq = dx * dx + dy * dy
-            if (distSq < minDistSq) {
-                minDistSq = distSq
+            if (distSq < bestDistSq) {
+                bestDistSq = distSq
+                bestAlongKm = line.cumulativeKm[i] + t * (line.cumulativeKm[i + 1] - line.cumulativeKm[i])
             }
         }
-        return sqrt(minDistSq)
+        return RouteProjection(distanceKm = sqrt(bestDistSq), alongKm = bestAlongKm)
     }
+
+    /** Drops the points that move the line by less than [toleranceKm] (Douglas-Peucker). */
+    fun routeLine(points: List<RoutePoint>, toleranceKm: Double = 0.05): RouteLine {
+        val cumulative = cumulativeKm(points)
+        if (points.size <= 2) return RouteLine(points, cumulative)
+
+        val keep = BooleanArray(points.size)
+        keep[0] = true
+        keep[points.lastIndex] = true
+        val pending = ArrayDeque(listOf(0 to points.lastIndex))
+        while (pending.isNotEmpty()) {
+            val (from, to) = pending.removeLast()
+            var farthest = -1
+            var farthestKm = toleranceKm
+            for (i in from + 1 until to) {
+                val km = distanceToSegmentKm(points[i], points[from], points[to])
+                if (km > farthestKm) {
+                    farthest = i
+                    farthestKm = km
+                }
+            }
+            if (farthest >= 0) {
+                keep[farthest] = true
+                pending.addLast(from to farthest)
+                pending.addLast(farthest to to)
+            }
+        }
+        val kept = points.indices.filter { keep[it] }
+        return RouteLine(kept.map { points[it] }, DoubleArray(kept.size) { cumulative[kept[it]] })
+    }
+
+    private fun cumulativeKm(points: List<RoutePoint>): DoubleArray {
+        val total = DoubleArray(points.size)
+        for (i in 1..points.lastIndex) {
+            val a = points[i - 1]
+            val b = points[i]
+            total[i] = total[i - 1] + haversineKm(a.lat, a.lon, b.lat, b.lon)
+        }
+        return total
+    }
+
+    private fun distanceToSegmentKm(p: RoutePoint, a: RoutePoint, b: RoutePoint): Double {
+        val kmPerDegLon = kmPerDegLon(p.lat)
+        val px = p.lon * kmPerDegLon
+        val py = p.lat * KM_PER_DEG_LAT
+        val t = segmentFraction(px, py, a, b, kmPerDegLon)
+        val dx = px - (a.lon + t * (b.lon - a.lon)) * kmPerDegLon
+        val dy = py - (a.lat + t * (b.lat - a.lat)) * KM_PER_DEG_LAT
+        return sqrt(dx * dx + dy * dy)
+    }
+
+    /** Position (0..1) along a-b of the point nearest to (px, py), on a local flat projection. */
+    private fun segmentFraction(px: Double, py: Double, a: RoutePoint, b: RoutePoint, kmPerDegLon: Double): Double {
+        val ax = a.lon * kmPerDegLon
+        val ay = a.lat * KM_PER_DEG_LAT
+        val abx = b.lon * kmPerDegLon - ax
+        val aby = b.lat * KM_PER_DEG_LAT - ay
+        val lengthSq = abx * abx + aby * aby
+        if (lengthSq <= 1e-12) return 0.0
+        return (((px - ax) * abx + (py - ay) * aby) / lengthSq).coerceIn(0.0, 1.0)
+    }
+
+    private fun kmPerDegLon(lat: Double): Double =
+        KM_PER_DEG_LAT * cos(Math.toRadians(lat)).coerceAtLeast(0.01)
 
     fun interpolateLine(start: RoutePoint, end: RoutePoint, steps: Int = 24): List<RoutePoint> {
         val safeSteps = steps.coerceAtLeast(1)

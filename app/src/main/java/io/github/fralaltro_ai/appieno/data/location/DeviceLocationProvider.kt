@@ -10,11 +10,14 @@ import android.os.Build
 import android.os.CancellationSignal
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
+import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.coroutines.resume
 
 data class UserLocation(
     val lat: Double,
@@ -53,7 +56,7 @@ class DeviceLocationProvider(
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun getCurrentLocation(timeoutMs: Long = 10_000L): LocationOutcome =
+    suspend fun getCurrentLocation(timeoutMs: Long = 20_000L): LocationOutcome =
         withContext(Dispatchers.Main.immediate) {
             if (!hasLocationPermission()) return@withContext LocationOutcome.PermissionDenied
 
@@ -63,15 +66,17 @@ class DeviceLocationProvider(
                 return@withContext LocationOutcome.Success(bestLastKnown.toUserLocation())
             }
 
-            val provider = pickActiveProvider()
-                ?: return@withContext if (bestLastKnown != null) {
-                    LocationOutcome.Success(bestLastKnown.toUserLocation())
-                } else {
-                    LocationOutcome.ProviderDisabled
-                }
+            val providers = activeProviders()
+            if (providers.isEmpty() && bestLastKnown == null) return@withContext LocationOutcome.ProviderDisabled
 
+            // Asked together, the first answer wins: without a network location service the fused
+            // provider never turns the GPS on by itself.
             val fresh = withTimeoutOrNull(timeoutMs) {
-                requestSingleLocation(provider)
+                channelFlow {
+                    providers.forEach { provider ->
+                        launch { requestSingleLocation(provider)?.let { send(it) } }
+                    }
+                }.firstOrNull()
             }
 
             when {
@@ -102,7 +107,7 @@ class DeviceLocationProvider(
         )
     }
 
-    private fun pickActiveProvider(): String? {
+    private fun activeProviders(): List<String> {
         val candidates = buildList {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 add(LocationManager.FUSED_PROVIDER)
@@ -110,7 +115,7 @@ class DeviceLocationProvider(
             add(LocationManager.NETWORK_PROVIDER)
             add(LocationManager.GPS_PROVIDER)
         }
-        return candidates.firstOrNull { provider ->
+        return candidates.filter { provider ->
             runCatching { locationManager.isProviderEnabled(provider) }.getOrDefault(false)
         }
     }

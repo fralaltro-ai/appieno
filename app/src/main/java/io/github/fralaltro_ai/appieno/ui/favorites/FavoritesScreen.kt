@@ -1,14 +1,14 @@
 package io.github.fralaltro_ai.appieno.ui.favorites
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,16 +20,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.fralaltro_ai.appieno.AppContainer
+import io.github.fralaltro_ai.appieno.R
 import io.github.fralaltro_ai.appieno.data.local.toDomain
+import io.github.fralaltro_ai.appieno.data.remote.toNetworkError
 import io.github.fralaltro_ai.appieno.domain.model.LiveStationInfo
+import io.github.fralaltro_ai.appieno.domain.model.NetworkError
 import io.github.fralaltro_ai.appieno.domain.model.PriceTier
 import io.github.fralaltro_ai.appieno.domain.model.StationDetail
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
 import io.github.fralaltro_ai.appieno.ui.components.ScrollToTopOnChange
-import io.github.fralaltro_ai.appieno.ui.components.StationCard
+import io.github.fralaltro_ai.appieno.ui.components.StationRow
 import io.github.fralaltro_ai.appieno.ui.detail.StationDetailSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -83,13 +88,13 @@ fun FavoritesScreen(
     var detail by remember { mutableStateOf<StationDetail?>(null) }
     var liveInfo by remember { mutableStateOf<LiveStationInfo?>(null) }
     var isLoadingLive by remember { mutableStateOf(false) }
-    var liveError by remember { mutableStateOf<String?>(null) }
+    var liveError by remember { mutableStateOf<NetworkError?>(null) }
 
     Column(modifier = modifier.fillMaxSize()) {
         Text(
-            text = "I miei distributori",
+            text = stringResource(R.string.favorites_title),
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+            modifier = Modifier.padding(16.dp)
         )
 
         if (loaded != null && favorites.isEmpty()) {
@@ -100,7 +105,8 @@ fun FavoritesScreen(
                     .padding(24.dp)
             ) {
                 Text(
-                    text = "Nessun distributore salvato. Tocca il cuore su una stazione per confrontare i prezzi del giorno anche senza GPS.",
+                    text = stringResource(R.string.favorites_empty),
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -108,13 +114,12 @@ fun FavoritesScreen(
         } else {
             LazyColumn(
                 state = listState,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.background(MaterialTheme.colorScheme.surface)
             ) {
                 items(favorites, key = { it.station.idImpianto }) { item ->
-                    StationCard(
+                    StationRow(
                         item = item,
-                        showDetourEstimate = false,
+                        compared = false,
                         onClick = {
                             scope.launch {
                                 val refreshed = withContext(Dispatchers.IO) {
@@ -134,6 +139,7 @@ fun FavoritesScreen(
                             }
                         }
                     )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
@@ -159,7 +165,7 @@ fun FavoritesScreen(
                     liveError = null
                     container.liveStationClient.fetchLiveStation(currentDetail.station.idImpianto)
                         .onSuccess { liveInfo = it }
-                        .onFailure { liveError = it.message ?: "Errore verifica live" }
+                        .onFailure { liveError = it.toNetworkError() }
                     isLoadingLive = false
                 }
             },

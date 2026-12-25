@@ -4,8 +4,10 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.util.DisplayMetrics
 import android.view.ViewGroup
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -15,21 +17,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.fralaltro_ai.appieno.domain.model.ActiveRoute
 import io.github.fralaltro_ai.appieno.domain.model.PriceTier
 import io.github.fralaltro_ai.appieno.domain.model.RoutePoint
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
+import io.github.fralaltro_ai.appieno.ui.currentLanguage
 import io.github.fralaltro_ai.appieno.ui.components.Formatters
+import io.github.fralaltro_ai.appieno.ui.components.appLocale
+import io.github.fralaltro_ai.appieno.ui.theme.Cream
+import io.github.fralaltro_ai.appieno.ui.theme.Ink
+import io.github.fralaltro_ai.appieno.ui.theme.Orange
+import io.github.fralaltro_ai.appieno.ui.theme.PriceColors
+import io.github.fralaltro_ai.appieno.ui.theme.priceColors
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
@@ -44,22 +57,27 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
+import java.util.Locale
 
 private const val ROUTE_SOURCE_ID = "route-source"
+private const val LAYER_ROUTE_CASING = "route-casing-layer"
 private const val LAYER_ROUTE = "route-layer"
+private const val LAYER_ROUTE_ESTIMATE = "route-estimate-layer"
+private const val PROP_ESTIMATE = "estimate"
 
 private const val SOURCE_ID = "stations-source"
 private const val LAYER_CLUSTERS = "clusters-layer"
 private const val LAYER_CLUSTER_COUNT = "cluster-count-layer"
 private const val LAYER_STATION_PIN = "station-pin-layer"
 
-private const val IMG_PILL_CHEAP = "pill-cheap"
-private const val IMG_PILL_MEDIUM = "pill-medium"
-private const val IMG_PILL_EXPENSIVE = "pill-expensive"
+private const val PLACES_SOURCE_ID = "places-source"
+private const val LAYER_PLACES = "places-layer"
+private const val COLOR_USER = "#2A6FDB"
+private const val COLOR_DESTINATION = "#1C1917"
 
-private const val OPENFREEMAP_FONT = "Noto Sans Regular"
-private const val STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty"
-private const val STYLE_DARK = "https://tiles.openfreemap.org/styles/fiord"
+private const val MAP_FONT = "Noto Sans Bold"
+private const val STYLE_LIGHT = "https://tiles.openfreemap.org/styles/positron"
+private const val STYLE_DARK = "https://tiles.openfreemap.org/styles/dark"
 
 @Composable
 fun ApPienoMap(
@@ -67,10 +85,14 @@ fun ApPienoMap(
     targetCenter: MapCenter,
     moveCameraToken: Int,
     onStationClick: (Long) -> Unit,
-    onCameraIdle: (lat: Double, lon: Double, zoom: Double) -> Unit,
-    modifier: Modifier = Modifier,
-    routePoints: List<RoutePoint> = emptyList(),
-    fitRouteBoundsToken: Int = 0
+    camera: MapCameraMemory,
+    onCameraIdle: (MapCenter) -> Unit,
+    onLongPress: (RoutePoint) -> Unit,
+    userLocation: RoutePoint?,
+    destination: RoutePoint?,
+    route: ActiveRoute?,
+    fitRouteBoundsToken: Int,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -78,16 +100,23 @@ fun ApPienoMap(
     val styleUrl = if (isDark) STYLE_DARK else STYLE_LIGHT
     val density = context.resources.displayMetrics.density
 
-    val latestStations by rememberUpdatedState(stations)
-    val latestRoutePoints by rememberUpdatedState(routePoints)
+    val priceColors = MaterialTheme.priceColors
+    val locale = appLocale()
+    // The map listeners are registered once and must always call the latest version of these.
+    val latestOnStationClick by rememberUpdatedState(onStationClick)
+    val latestOnCameraIdle by rememberUpdatedState(onCameraIdle)
+    val latestOnLongPress by rememberUpdatedState(onLongPress)
 
     remember {
         MapLibre.getInstance(context.applicationContext)
         true
     }
 
+    val loadColor = MaterialTheme.colorScheme.background.toArgb()
     val mapView = remember {
-        MapView(context).apply {
+        // Shown until the style is loaded: the default is a bright grey, even in the dark theme.
+        val options = MapLibreMapOptions.createFromAttributes(context).foregroundLoadColor(loadColor)
+        MapView(context, options).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -123,46 +152,46 @@ fun ApPienoMap(
         val map = mapLibreMap ?: return@LaunchedEffect
         styleReady = false
         map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-            setupMapLayers(style, isDark, density)
+            setupMapLayers(style, isDark, priceColors, density)
             styleReady = true
-            updateRouteGeoJson(style, latestRoutePoints)
-            updateStationsGeoJson(style, latestStations)
         }
     }
 
-    LaunchedEffect(mapLibreMap, styleReady, stations) {
+    LaunchedEffect(mapLibreMap, styleReady, stations, locale) {
         if (!styleReady) return@LaunchedEffect
         val style = mapLibreMap?.style ?: return@LaunchedEffect
-        updateStationsGeoJson(style, stations)
+        updateStationsGeoJson(style, stations, locale)
     }
 
-    LaunchedEffect(mapLibreMap, styleReady, routePoints) {
+    LaunchedEffect(mapLibreMap, styleReady, route) {
         if (!styleReady) return@LaunchedEffect
         val style = mapLibreMap?.style ?: return@LaunchedEffect
-        updateRouteGeoJson(style, routePoints)
+        updateRouteGeoJson(style, route)
+    }
+
+    LaunchedEffect(mapLibreMap, styleReady, userLocation, destination) {
+        if (!styleReady) return@LaunchedEffect
+        val style = mapLibreMap?.style ?: return@LaunchedEffect
+        updatePlacesGeoJson(style, userLocation, destination)
     }
 
     LaunchedEffect(mapLibreMap, moveCameraToken) {
         val map = mapLibreMap ?: return@LaunchedEffect
-        if (moveCameraToken > 0) {
-            val pos = CameraPosition.Builder()
-                .target(LatLng(targetCenter.lat, targetCenter.lon))
-                .zoom(targetCenter.zoom)
-                .build()
-            map.animateCamera(CameraUpdateFactory.newCameraPosition(pos), 450)
-        }
+        if (moveCameraToken == camera.handledMoveToken) return@LaunchedEffect
+        camera.handledMoveToken = moveCameraToken
+        map.animateCamera(CameraUpdateFactory.newCameraPosition(targetCenter.toCameraPosition()), 450)
     }
 
     LaunchedEffect(mapLibreMap, fitRouteBoundsToken) {
         val map = mapLibreMap ?: return@LaunchedEffect
-        if (fitRouteBoundsToken > 0 && latestRoutePoints.size >= 2) {
-            val boundsBuilder = LatLngBounds.Builder()
-            latestRoutePoints.forEach { pt ->
-                boundsBuilder.include(LatLng(pt.lat, pt.lon))
-            }
-            runCatching {
-                map.animateCamera(CameraUpdateFactory.newLatLngBounds(boundsBuilder.build(), 80), 500)
-            }
+        if (fitRouteBoundsToken == camera.handledFitToken) return@LaunchedEffect
+        camera.handledFitToken = fitRouteBoundsToken
+        val points = route?.points ?: return@LaunchedEffect
+        val bounds = LatLngBounds.Builder()
+        points.forEach { bounds.include(LatLng(it.lat, it.lon)) }
+        // Building the bounds throws when start and destination are the same point.
+        runCatching {
+            map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), (48 * density).toInt()), 500)
         }
     }
 
@@ -172,15 +201,21 @@ fun ApPienoMap(
                 mapLibreMap = map
                 map.uiSettings.isAttributionEnabled = true
                 map.uiSettings.isLogoEnabled = false
+                // The default margin leaves room for the logo, which is hidden.
+                (8 * density).toInt().let { map.uiSettings.setAttributionMargins(it, it, it, it) }
                 map.uiSettings.isRotateGesturesEnabled = false
-                map.cameraPosition = CameraPosition.Builder()
-                    .target(LatLng(targetCenter.lat, targetCenter.lon))
-                    .zoom(targetCenter.zoom)
-                    .build()
+                map.cameraPosition = (camera.camera ?: targetCenter).toCameraPosition()
 
                 map.addOnCameraIdleListener {
                     val target = map.cameraPosition.target ?: return@addOnCameraIdleListener
-                    onCameraIdle(target.latitude, target.longitude, map.cameraPosition.zoom)
+                    val center = MapCenter(target.latitude, target.longitude, map.cameraPosition.zoom)
+                    camera.camera = center
+                    latestOnCameraIdle(center)
+                }
+
+                map.addOnMapLongClickListener { point ->
+                    latestOnLongPress(RoutePoint(point.latitude, point.longitude))
+                    true
                 }
 
                 map.addOnMapClickListener { point ->
@@ -189,7 +224,7 @@ fun ApPienoMap(
                     if (stationFeatures.isNotEmpty()) {
                         val id = stationFeatures.first().getNumberProperty("id")?.toLong()
                         if (id != null) {
-                            onStationClick(id)
+                            latestOnStationClick(id)
                             return@addOnMapClickListener true
                         }
                     }
@@ -209,162 +244,172 @@ fun ApPienoMap(
     )
 }
 
-private fun setupMapLayers(style: Style, isDark: Boolean, density: Float) {
-    if (style.getImage(IMG_PILL_CHEAP) == null) {
-        style.addImage(IMG_PILL_CHEAP, createPricePillBitmap(0xFF1E8E5A.toInt(), density))
-    }
-    if (style.getImage(IMG_PILL_MEDIUM) == null) {
-        style.addImage(IMG_PILL_MEDIUM, createPricePillBitmap(0xFFC9820B.toInt(), density))
-    }
-    if (style.getImage(IMG_PILL_EXPENSIVE) == null) {
-        style.addImage(IMG_PILL_EXPENSIVE, createPricePillBitmap(0xFFC84336.toInt(), density))
+private fun MapCenter.toCameraPosition(): CameraPosition =
+    CameraPosition.Builder().target(LatLng(lat, lon)).zoom(zoom).build()
+
+// Runs once on every freshly loaded style, so no source, layer or image exists yet.
+private fun setupMapLayers(style: Style, isDark: Boolean, priceColors: PriceColors, density: Float) {
+    val border = (if (isDark) Ink else Color.White).toArgb()
+    val onFill = (if (isDark) Ink else Color.White).toArgb()
+    val clusterFill = (if (isDark) Cream else Ink).toArgb()
+    val clusterText = (if (isDark) Ink else Cream).toArgb()
+
+    // The published styles always prefer the English names ("Milan", "Florence").
+    val placeName = Expression.coalesce(Expression.get("name:${currentLanguage()}"), Expression.get("name"))
+    style.layers.filterIsInstance<SymbolLayer>().filter { it.sourceLayer == "place" }.forEach { layer ->
+        layer.setProperties(PropertyFactory.textField(placeName))
     }
 
-    // Route polyline source & layer added first so clusters and pins render on top
-    if (style.getSource(ROUTE_SOURCE_ID) == null) {
-        style.addSource(GeoJsonSource(ROUTE_SOURCE_ID, FeatureCollection.fromFeatures(emptyArray())))
+    PriceTier.entries.forEach { tier ->
+        style.addImage(pillImage(tier.name), createPricePillBitmap(priceColors[tier].toArgb(), border, density))
     }
-    if (style.getLayer(LAYER_ROUTE) == null) {
-        style.addLayer(
-            LineLayer(LAYER_ROUTE, ROUTE_SOURCE_ID).apply {
-                setProperties(
-                    PropertyFactory.lineColor(if (isDark) "#4DA8C9" else "#0F5C78"),
-                    PropertyFactory.lineWidth(4.5f),
-                    PropertyFactory.lineOpacity(0.85f),
-                    PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
-                    PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND)
-                )
-            }
+
+    // The route goes first: clusters, pins and places are drawn above it.
+    style.addSource(GeoJsonSource(ROUTE_SOURCE_ID, FeatureCollection.fromFeatures(emptyArray())))
+    style.addLayer(
+        LineLayer(LAYER_ROUTE_CASING, ROUTE_SOURCE_ID).withProperties(
+            PropertyFactory.lineColor(border),
+            PropertyFactory.lineWidth(8f),
+            PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND)
         )
-    }
+    )
+    style.addLayer(
+        LineLayer(LAYER_ROUTE, ROUTE_SOURCE_ID)
+            .withFilter(Expression.not(Expression.get(PROP_ESTIMATE)))
+            .withProperties(
+                PropertyFactory.lineColor(Orange.toArgb()),
+                PropertyFactory.lineWidth(5f),
+                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND)
+            )
+    )
+    // Dashed when it is only a straight-line estimate and not a road.
+    style.addLayer(
+        LineLayer(LAYER_ROUTE_ESTIMATE, ROUTE_SOURCE_ID)
+            .withFilter(Expression.get(PROP_ESTIMATE))
+            .withProperties(
+                PropertyFactory.lineColor(Orange.toArgb()),
+                PropertyFactory.lineWidth(4f),
+                PropertyFactory.lineDasharray(arrayOf(2f, 1.5f))
+            )
+    )
 
-    if (style.getSource(SOURCE_ID) == null) {
-        val options = GeoJsonOptions()
-            .withCluster(true)
-            .withClusterMaxZoom(12)
-            .withClusterRadius(42)
-        style.addSource(GeoJsonSource(SOURCE_ID, FeatureCollection.fromFeatures(emptyArray()), options))
-    }
+    val clustering = GeoJsonOptions()
+        .withCluster(true)
+        .withClusterMaxZoom(12)
+        .withClusterRadius(42)
+    style.addSource(GeoJsonSource(SOURCE_ID, FeatureCollection.fromFeatures(emptyArray()), clustering))
+    style.addLayer(
+        CircleLayer(LAYER_CLUSTERS, SOURCE_ID)
+            .withFilter(Expression.has("point_count"))
+            .withProperties(
+                PropertyFactory.circleColor(clusterFill),
+                PropertyFactory.circleRadius(
+                    Expression.step(
+                        Expression.get("point_count"),
+                        Expression.literal(16f),
+                        Expression.stop(10, 20f),
+                        Expression.stop(30, 25f)
+                    )
+                ),
+                PropertyFactory.circleStrokeColor(border),
+                PropertyFactory.circleStrokeWidth(2f)
+            )
+    )
+    style.addLayer(
+        SymbolLayer(LAYER_CLUSTER_COUNT, SOURCE_ID)
+            .withFilter(Expression.has("point_count"))
+            .withProperties(
+                PropertyFactory.textField(Expression.get("point_count_abbreviated")),
+                PropertyFactory.textFont(arrayOf(MAP_FONT)),
+                PropertyFactory.textSize(12f),
+                PropertyFactory.textColor(clusterText),
+                PropertyFactory.textIgnorePlacement(true),
+                PropertyFactory.textAllowOverlap(true)
+            )
+    )
+    style.addLayer(
+        SymbolLayer(LAYER_STATION_PIN, SOURCE_ID)
+            .withFilter(Expression.not(Expression.has("point_count")))
+            .withProperties(
+                PropertyFactory.iconImage(Expression.get("pill")),
+                PropertyFactory.iconAllowOverlap(true),
+                PropertyFactory.iconIgnorePlacement(true),
+                PropertyFactory.textField(Expression.get("priceLabel")),
+                PropertyFactory.textFont(arrayOf(MAP_FONT)),
+                PropertyFactory.textSize(12f),
+                PropertyFactory.textColor(onFill),
+                PropertyFactory.textAllowOverlap(true),
+                PropertyFactory.textIgnorePlacement(true)
+            )
+    )
 
-    if (style.getLayer(LAYER_CLUSTERS) == null) {
-        style.addLayer(
-            CircleLayer(LAYER_CLUSTERS, SOURCE_ID).apply {
-                setFilter(Expression.has("point_count"))
-                setProperties(
-                    PropertyFactory.circleColor(if (isDark) "#4DA8C9" else "#0F5C78"),
-                    PropertyFactory.circleRadius(
-                        Expression.step(
-                            Expression.get("point_count"),
-                            Expression.literal(16f),
-                            Expression.stop(10, 20f),
-                            Expression.stop(30, 25f)
-                        )
-                    ),
-                    PropertyFactory.circleStrokeColor("#FFFFFF"),
-                    PropertyFactory.circleStrokeWidth(2f)
-                )
-            }
+    style.addSource(GeoJsonSource(PLACES_SOURCE_ID, FeatureCollection.fromFeatures(emptyArray())))
+    style.addLayer(
+        CircleLayer(LAYER_PLACES, PLACES_SOURCE_ID).withProperties(
+            PropertyFactory.circleColor(Expression.toColor(Expression.get("color"))),
+            PropertyFactory.circleRadius(8f),
+            PropertyFactory.circleStrokeColor("#FFFFFF"),
+            PropertyFactory.circleStrokeWidth(3f)
         )
-    }
-
-    if (style.getLayer(LAYER_CLUSTER_COUNT) == null) {
-        style.addLayer(
-            SymbolLayer(LAYER_CLUSTER_COUNT, SOURCE_ID).apply {
-                setFilter(Expression.has("point_count"))
-                setProperties(
-                    PropertyFactory.textField(Expression.get("point_count_abbreviated")),
-                    PropertyFactory.textFont(arrayOf(OPENFREEMAP_FONT)),
-                    PropertyFactory.textSize(12f),
-                    PropertyFactory.textColor(if (isDark) "#082029" else "#FFFFFF"),
-                    PropertyFactory.textIgnorePlacement(true),
-                    PropertyFactory.textAllowOverlap(true)
-                )
-            }
-        )
-    }
-
-    if (style.getLayer(LAYER_STATION_PIN) == null) {
-        style.addLayer(
-            SymbolLayer(LAYER_STATION_PIN, SOURCE_ID).apply {
-                setFilter(Expression.not(Expression.has("point_count")))
-                setProperties(
-                    PropertyFactory.iconImage(
-                        Expression.match(
-                            Expression.get("tier"),
-                            Expression.literal(IMG_PILL_MEDIUM),
-                            Expression.stop("CHEAP", Expression.literal(IMG_PILL_CHEAP)),
-                            Expression.stop("EXPENSIVE", Expression.literal(IMG_PILL_EXPENSIVE))
-                        )
-                    ),
-                    PropertyFactory.iconSize(1f),
-                    PropertyFactory.iconAllowOverlap(true),
-                    PropertyFactory.iconIgnorePlacement(true),
-                    PropertyFactory.textField(Expression.get("priceLabel")),
-                    PropertyFactory.textFont(arrayOf(OPENFREEMAP_FONT)),
-                    PropertyFactory.textSize(11f),
-                    PropertyFactory.textColor("#FFFFFF"),
-                    PropertyFactory.textAllowOverlap(true),
-                    PropertyFactory.textIgnorePlacement(true)
-                )
-            }
-        )
-    }
+    )
 }
 
-private fun createPricePillBitmap(fillColor: Int, density: Float): Bitmap {
-    val scale = density.coerceIn(1.5f, 3.0f)
-    val width = (46f * scale).toInt()
-    val height = (22f * scale).toInt()
-    val stroke = 1.6f * scale
+private fun createPricePillBitmap(fillColor: Int, borderColor: Int, density: Float): Bitmap {
+    val width = (50f * density).toInt()
+    val height = (24f * density).toInt()
+    val stroke = 1.5f * density
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    bitmap.density = (density * DisplayMetrics.DENSITY_DEFAULT).toInt()
     val canvas = Canvas(bitmap)
     val rect = RectF(stroke / 2f, stroke / 2f, width - stroke / 2f, height - stroke / 2f)
     val radius = (height - stroke) / 2f
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = fillColor
-    }
-    canvas.drawRoundRect(rect, radius, radius, fillPaint)
+    paint.color = fillColor
+    canvas.drawRoundRect(rect, radius, radius, paint)
 
-    val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = stroke
-        color = 0xFFFFFFFF.toInt()
-    }
-    canvas.drawRoundRect(rect, radius, radius, strokePaint)
-
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = stroke
+    paint.color = borderColor
+    canvas.drawRoundRect(rect, radius, radius, paint)
     return bitmap
 }
 
-private fun updateStationsGeoJson(style: Style, stations: List<StationWithPrice>) {
+private fun updateStationsGeoJson(style: Style, stations: List<StationWithPrice>, locale: Locale) {
     val source = style.getSourceAs<GeoJsonSource>(SOURCE_ID) ?: return
     val features = stations.map { item ->
-        val feature = Feature.fromGeometry(
-            Point.fromLngLat(item.station.lon, item.station.lat)
-        )
-        feature.addNumberProperty("id", item.station.idImpianto)
-        feature.addStringProperty("priceLabel", Formatters.formatPricePlain(item.selectedPrice.price))
-        feature.addStringProperty(
-            "tier",
-            when (item.priceTier) {
-                PriceTier.CHEAP -> "CHEAP"
-                PriceTier.MEDIUM -> "MEDIUM"
-                PriceTier.EXPENSIVE -> "EXPENSIVE"
-            }
-        )
-        feature
+        Feature.fromGeometry(Point.fromLngLat(item.station.lon, item.station.lat)).apply {
+            addNumberProperty("id", item.station.idImpianto)
+            addStringProperty("priceLabel", Formatters.price(item.selectedPrice.price, locale))
+            addStringProperty("pill", pillImage(item.priceTier.name))
+        }
     }
     source.setGeoJson(FeatureCollection.fromFeatures(features))
 }
 
-private fun updateRouteGeoJson(style: Style, routePoints: List<RoutePoint>) {
+private fun updateRouteGeoJson(style: Style, route: ActiveRoute?) {
     val source = style.getSourceAs<GeoJsonSource>(ROUTE_SOURCE_ID) ?: return
-    if (routePoints.size < 2) {
+    if (route == null) {
         source.setGeoJson(FeatureCollection.fromFeatures(emptyArray()))
         return
     }
-    val linePoints = routePoints.map { Point.fromLngLat(it.lon, it.lat) }
-    val feature = Feature.fromGeometry(LineString.fromLngLats(linePoints))
+    val line = LineString.fromLngLats(route.points.map { Point.fromLngLat(it.lon, it.lat) })
+    val feature = Feature.fromGeometry(line)
+    feature.addBooleanProperty(PROP_ESTIMATE, route.fallbackReason != null)
     source.setGeoJson(FeatureCollection.fromFeature(feature))
 }
+
+private fun updatePlacesGeoJson(style: Style, userLocation: RoutePoint?, destination: RoutePoint?) {
+    val source = style.getSourceAs<GeoJsonSource>(PLACES_SOURCE_ID) ?: return
+    val features = listOfNotNull(destination?.to(COLOR_DESTINATION), userLocation?.to(COLOR_USER))
+        .map { (point, color) ->
+            Feature.fromGeometry(Point.fromLngLat(point.lon, point.lat)).apply {
+                addStringProperty("color", color)
+            }
+        }
+    source.setGeoJson(FeatureCollection.fromFeatures(features))
+}
+
+private fun pillImage(tier: String) = "pill-$tier"

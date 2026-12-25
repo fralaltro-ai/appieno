@@ -10,6 +10,7 @@ import io.github.fralaltro_ai.appieno.domain.model.ServiceFilter
 import io.github.fralaltro_ai.appieno.domain.model.SortMode
 import io.github.fralaltro_ai.appieno.domain.model.Station
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
+import io.github.fralaltro_ai.appieno.domain.util.GeoMath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -51,7 +52,7 @@ class FilterStationsUseCaseTest {
         ageDays: Long = 0
     ) = FuelPrice(
         idImpianto = id,
-        descCarburante = cat.label,
+        descCarburante = cat.name,
         fuelCategory = cat,
         isSpecial = isSpecial,
         price = value,
@@ -181,12 +182,35 @@ class FilterStationsUseCaseTest {
             centerLon = 9.0,
             favoriteIds = emptySet(),
             nowMillis = now,
-            routePolyline = route,
+            routeLine = GeoMath.routeLine(route),
             routeCorridorKm = 2.0
         )
 
         assertEquals(1, result.items.size)
         assertEquals(1L, result.items.first().station.idImpianto)
         assertTrue((result.items.first().distanceKm ?: 99.0) <= 2.0)
+    }
+
+    @Test
+    fun `distance sort follows the travel order along a route`() {
+        val route = listOf(RoutePoint(45.0, 9.0), RoutePoint(45.0, 10.0))
+        val late = station(1, lat = 45.0, lon = 9.8) // on the road, but near the end
+        val early = station(2, lat = 45.008, lon = 9.2) // 0.9 km off the road, met first
+        val result = useCase.execute(
+            candidates = listOf(late, early).map {
+                StationPriceCandidate(it, price(it.idImpianto, FuelCategory.GASOLIO, 1.7, isSelf = true))
+            },
+            prefs = UserPreferences(activeFuel = FuelCategory.GASOLIO, sortMode = SortMode.DISTANCE_ASC),
+            centerLat = 45.0,
+            centerLon = 9.0,
+            favoriteIds = emptySet(),
+            nowMillis = now,
+            routeLine = GeoMath.routeLine(route),
+            routeCorridorKm = 2.0
+        )
+
+        assertEquals(listOf(2L, 1L), result.items.map { it.station.idImpianto })
+        assertEquals(15.7, result.items[0].routeKm ?: 0.0, 0.2)
+        assertEquals(0.89, result.items[0].distanceKm ?: 0.0, 0.02)
     }
 }

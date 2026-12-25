@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.fralaltro_ai.appieno.ui.theme.Ink
 import java.util.Locale
 
 /**
@@ -33,11 +35,11 @@ fun BrandBadge(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(bg)
             .then(
                 if (needsBorder) {
-                    Modifier.border(1.dp, Color(0xFFBDC2C7), RoundedCornerShape(8.dp))
+                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
                 } else {
                     Modifier
                 }
@@ -63,44 +65,33 @@ private data class BrandBadgeStyle(
 private fun brandStyle(brand: String, isWhitePump: Boolean): BrandBadgeStyle {
     if (isWhitePump) {
         return BrandBadgeStyle(
-            background = Color(0xFFF3F4F6),
-            foreground = Color(0xFF374151),
+            background = Color(0xFFFFFFFF),
+            foreground = Ink,
             monogram = "PB",
             hasBorder = true
         )
     }
-    val key = brand.trim().lowercase(Locale.ROOT)
+    // Whole words only: "ip" or "erg" also hide inside unrelated names.
+    val words = brand.lowercase(Locale.ROOT).split(NON_WORD).filter { it.isNotEmpty() }
+    fun named(vararg names: String) = names.any { it in words }
     return when {
-        key.contains("eni") || key.contains("agip") ->
-            BrandBadgeStyle(Color(0xFF1F2937), Color(0xFFFACC15), "EN")
-        key.contains("q8") ->
-            BrandBadgeStyle(Color(0xFF0B4F6C), Color(0xFFFFFFFF), "Q8")
-        key.contains("ip") || key.contains("api") ->
-            BrandBadgeStyle(Color(0xFFE07A00), Color(0xFFFFFFFF), "IP")
-        key.contains("esso") ->
-            BrandBadgeStyle(Color(0xFF1D4ED8), Color(0xFFFFFFFF), "ES")
-        key.contains("tamoil") ->
-            BrandBadgeStyle(Color(0xFF991B1B), Color(0xFFFFFFFF), "TM")
-        key.contains("total") || key.contains("erg") ->
-            BrandBadgeStyle(Color(0xFFB91C1C), Color(0xFFFFFFFF), "TE")
-        key.contains("shell") ->
-            BrandBadgeStyle(Color(0xFFCA8A04), Color(0xFF111827), "SH")
-        key.contains("rep") ->
-            BrandBadgeStyle(Color(0xFFEA580C), Color(0xFFFFFFFF), "RP")
-        key.contains("beyfin") ->
-            BrandBadgeStyle(Color(0xFF1E3A8A), Color(0xFFFFFFFF), "BF")
-        key.contains("enercoop") || key.contains("conad") || key.contains("coop") ->
-            BrandBadgeStyle(Color(0xFF15803D), Color(0xFFFFFFFF), "CO")
-        key.contains("retitalia") ->
-            BrandBadgeStyle(Color(0xFF0F766E), Color(0xFFFFFFFF), "RI")
-        else -> {
-            val letters = brand.trim()
-                .split(Regex("\\s+"))
-                .filter { it.isNotEmpty() }
-                .take(2)
-                .joinToString("") { it.first().uppercaseChar().toString() }
-                .ifBlank { "PB" }
-            BrandBadgeStyle(Color(0xFF475569), Color(0xFFFFFFFF), letters)
-        }
+        named("eni", "agip") -> BrandBadgeStyle(Color(0xFF1F2937), Color(0xFFFACC15), "EN")
+        named("q8", "q8easy") -> BrandBadgeStyle(Color(0xFF0B4F6C), Color.White, "Q8")
+        named("totalerg", "total", "erg") -> BrandBadgeStyle(Color(0xFFB91C1C), Color.White, "TE")
+        named("ip", "api") -> BrandBadgeStyle(Color(0xFFF59E0B), Ink, "IP")
+        named("esso") -> BrandBadgeStyle(Color(0xFF1D4ED8), Color.White, "ES")
+        named("tamoil") -> BrandBadgeStyle(Color(0xFF991B1B), Color.White, "TM")
+        named("shell") -> BrandBadgeStyle(Color(0xFFFACC15), Ink, "SH")
+        named("repsol") -> BrandBadgeStyle(Color(0xFFC2410C), Color.White, "RP")
+        named("beyfin") -> BrandBadgeStyle(Color(0xFF1E3A8A), Color.White, "BF")
+        named("enercoop", "conad", "coop") -> BrandBadgeStyle(Color(0xFF15803D), Color.White, "CO")
+        named("retitalia") -> BrandBadgeStyle(Color(0xFF0F766E), Color.White, "RI")
+        else -> BrandBadgeStyle(
+            Color(0xFF57534E),
+            Color.White,
+            words.take(2).joinToString("") { it.first().uppercase() }.ifEmpty { "?" }
+        )
     }
 }
+
+private val NON_WORD = Regex("[^\\p{L}\\p{N}]+")

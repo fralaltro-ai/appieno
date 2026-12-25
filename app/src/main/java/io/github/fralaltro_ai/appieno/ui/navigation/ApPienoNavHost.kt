@@ -1,5 +1,6 @@
 package io.github.fralaltro_ai.appieno.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -16,12 +17,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.fralaltro_ai.appieno.AppContainer
+import io.github.fralaltro_ai.appieno.R
 import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
 import io.github.fralaltro_ai.appieno.ui.explore.ExploreScreen
@@ -32,10 +35,10 @@ import io.github.fralaltro_ai.appieno.ui.settings.AboutLegalScreen
 import io.github.fralaltro_ai.appieno.ui.settings.SettingsScreen
 import kotlinx.coroutines.launch
 
-private enum class TopRoute(val route: String, val label: String, val icon: ImageVector) {
-    EXPLORE("explore", "Esplora", Icons.Outlined.Place),
-    FAVORITES("favorites", "Preferiti", Icons.Outlined.FavoriteBorder),
-    SETTINGS("settings", "Impostazioni", Icons.Outlined.Settings)
+private enum class TopRoute(val route: String, @StringRes val label: Int, val icon: ImageVector) {
+    EXPLORE("explore", R.string.tab_explore, Icons.Outlined.Place),
+    FAVORITES("favorites", R.string.favorites, Icons.Outlined.FavoriteBorder),
+    SETTINGS("settings", R.string.settings, Icons.Outlined.Settings)
 }
 
 private const val ROUTE_ABOUT_LEGAL = "about_legal"
@@ -88,8 +91,8 @@ fun ApPienoNavHost(container: AppContainer) {
                                     }
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) }
+                            icon = { Icon(tab.icon, contentDescription = null) },
+                            label = { Text(stringResource(tab.label)) }
                         )
                     }
                 }

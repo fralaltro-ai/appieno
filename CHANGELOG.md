@@ -18,7 +18,20 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 - Funzione **"Trova sul percorso"** (`RoutePlannerSheet` + `OsrmRouteClient` gratuito senza API key su OpenStreetMap/OSRM) con layer polyline su mappa, filtro corridoio (`1`/`2`/`5` km) calcolato in locale con `GeoMath.distanceToPolylineKm` e fallback offline in linea d'aria.
 - Helper `NavigationUriBuilder` puro e testato per URI `geo:` e test JVM aggiuntivi (`OsrmRouteClientTest`, corridoio percorso in `FilterStationsUseCaseTest`, `GeoMath` polyline e `NavigationUriBuilder`).
 
+- **Italiano, inglese e francese** in tutta l'app, compresi formati di numeri e date e i nomi dei luoghi sulla mappa. La lingua segue il telefono oppure si sceglie nelle Impostazioni; per le altre lingue si usa l'inglese.
+- **Tema chiaro, scuro o di sistema**, mappa compresa, senza riavviare l'app.
+- **Destinazione libera nel percorso:** suggerimenti di indirizzi con numero civico durante la digitazione, solo dopo il consenso, oppure pressione prolungata sulla mappa.
+- **Posizione lungo il tragitto:** ogni stazione mostra a che chilometro si trova e quanto dista dal percorso. L'ordinamento "Distanza" segue l'ordine di marcia.
+- Condivisione di una stazione dalla sua scheda.
+- Livello di prezzo indicato anche a parole, non solo con il colore.
+- Test per Photon, OSRM, verifica live, geometria del percorso e formati.
+
 ### Changed
+- **Impostazioni divise in due schede:** Ricerca e App.
+- **Nuova veste grafica:** palette unica crema, inchiostro e arancio, contrasto dei testi di almeno 4,5:1, prezzo in evidenza, pulsante Percorso sempre visibile, filtri separati dalle impostazioni.
+- **Percorso più preciso:** si usa la geometria completa di OSRM. Prima la linea poteva distare oltre 2 km dalla strada e il corridoio sceglieva stazioni sbagliate.
+- La scelta "Google Maps, se installato" è quella predefinita per le indicazioni.
+- Nuova dipendenza Conscrypt per Android 8 e 9: il server dei percorsi accetta solo TLS 1.3.
 - **Nuovo nome:** l'app si chiama **ApPieno** (`io.github.fralaltro_ai.appieno`). Il nome precedente, PrezzoPieno, coincideva con un servizio già attivo sugli stessi dati. Preferiti e impostazioni della vecchia app non vengono trasferiti.
 - **Nuovo logo:** una A il cui foro interno è un serbatoio pieno quasi fino all'orlo. Icona adattiva con livello monocromatico, sorgenti in `design/`.
 - Android 16 (API 36) come piattaforma di compilazione e di destinazione, con Android Gradle Plugin 8.9.3.
@@ -27,6 +40,12 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 - Aggiornati `AboutLegalScreen`, `PRIVACY_POLICY.md`, `docs/COMPLIANCE_AND_LICENSES.md`, `docs/ARCHITECTURE.md` e `docs/DECISIONS.md` (ADR-006) per documentare l'uso opzionale di OSRM.
 
 ### Fixed
+- **Partenza del percorso:** parte dalla posizione GPS e non più dal centro della mappa. Senza posizione l'app lo dice, chiede il permesso oppure propone di partire dal centro della mappa.
+- **GPS mai attivato** sui telefoni senza servizio di posizione di rete: ora si interrogano insieme tutti i provider disponibili.
+- **Errori del percorso spiegati:** niente rete, servizio occupato e nessuna strada hanno messaggi diversi. La linea retta è dichiarata come stima, tratteggiata, con "Riprova".
+- **Verifica live:** le date usano i campi realmente restituiti dal servizio.
+- **Insegne:** non vengono più confuse quelle che contengono per caso "ip", "rep" o "erg".
+- **Privacy:** corretta l'affermazione secondo cui la posizione non lascia mai il telefono. Quando si chiede un percorso, partenza e arrivo vanno al server OSRM.
 - **Lista ferma nel posto sbagliato:** quando cambiano filtri, carburante, ordinamento, zona o percorso, la lista torna alla prima stazione. Preferiti e aggiornamento dei prezzi non spostano la vista.
 - **Google Maps:** il pulsante "Indicazioni" (prima "Naviga qui") mostra il percorso e non avvia più la navigazione. Se l'app scelta manca, si apre un'altra app di mappe oppure il browser.
 - **Pin sulla mappa:** risolti il mancato rendering del font (impostato `Noto Sans Regular` fornito da OpenFreeMap `liberty`/`fiord` su `SymbolLayer`) e la visualizzazione delle pillole prezzo (sostituiti `CircleLayer` + `SymbolLayer` separati con pillole vettoriali disegnate via `Canvas` registrate nello `Style` MapLibre).

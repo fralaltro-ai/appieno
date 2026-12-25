@@ -12,12 +12,8 @@ import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import java.util.Locale
 
-/**
- * Renders fuel price in Italian format with tabular numerals and raised smaller third decimal
- * (e.g. 1,74⁹ €).
- */
+/** Fuel price with tabular numerals and a smaller raised third decimal, as on station signs. */
 @Composable
 fun PriceText(
     price: Double,
@@ -27,29 +23,20 @@ fun PriceText(
     showCurrency: Boolean = true,
     fontWeight: FontWeight = FontWeight.Bold
 ) {
-    val formatted = String.format(Locale.ITALY, "%.3f", price)
-    val mainPart = if (formatted.length >= 2) formatted.dropLast(1) else formatted
-    val thirdDecimal = if (formatted.length >= 2) formatted.last().toString() else ""
-    val smallSize = fontSize * 0.62f
+    val formatted = Formatters.price(price, appLocale())
 
     val text = buildAnnotatedString {
         withStyle(SpanStyle(fontSize = fontSize, fontWeight = fontWeight)) {
-            append(mainPart)
+            append(formatted.dropLast(1))
         }
-        if (thirdDecimal.isNotEmpty()) {
-            withStyle(
-                SpanStyle(
-                    fontSize = smallSize,
-                    fontWeight = fontWeight,
-                    baselineShift = BaselineShift(0.28f)
-                )
-            ) {
-                append(thirdDecimal)
-            }
+        withStyle(
+            SpanStyle(fontSize = fontSize * 0.62f, fontWeight = fontWeight, baselineShift = BaselineShift(0.28f))
+        ) {
+            append(formatted.last())
         }
         if (showCurrency) {
             withStyle(SpanStyle(fontSize = fontSize * 0.68f, fontWeight = FontWeight.Medium)) {
-                append(" €")
+                append("\u00A0€")
             }
         }
     }

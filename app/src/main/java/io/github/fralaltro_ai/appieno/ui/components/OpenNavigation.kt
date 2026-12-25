@@ -6,20 +6,21 @@ import android.content.Intent
 import android.net.Uri
 import io.github.fralaltro_ai.appieno.domain.util.NavigationUriBuilder
 
-const val GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps"
+private const val GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps"
 
 /**
- * Opens directions in the preferred app, then in any app that handles `geo:`, then in the browser.
+ * Opens directions in the preferred app, or in Google Maps when none is set; then in any app that
+ * handles `geo:`, then in the browser.
  * Returns false when nothing on the device can open them.
  */
 fun Context.openNavigation(lat: Double, lon: Double, label: String, preferredPackage: String?): Boolean {
     val directions = Uri.parse(NavigationUriBuilder.buildGoogleDirectionsUrl(lat, lon))
     val geo = Uri.parse(NavigationUriBuilder.buildGeoUriString(lat, lon, label))
     val attempts = buildList {
-        if (preferredPackage == GOOGLE_MAPS_PACKAGE) {
-            add(directions to preferredPackage)
-            add(directions to null)
-        } else if (!preferredPackage.isNullOrBlank()) {
+        if (preferredPackage.isNullOrBlank()) {
+            // With geo: Google Maps would only show a pin, not the route.
+            add(directions to GOOGLE_MAPS_PACKAGE)
+        } else {
             add(geo to preferredPackage)
         }
         add(geo to null)

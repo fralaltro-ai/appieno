@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Formatting -->
+    <string name="format_locale">it-IT</string>
+
+    <!-- Common -->
+    <string name="action_retry">Riprova</string>
+    <string name="action_allow">Consenti</string>
+    <string name="action_back">Indietro</string>
+    <string name="action_cancel">Annulla</string>
+    <string name="action_clear">Cancella testo</string>
+    <string name="action_close">Chiudi</string>
+    <string name="action_done">Fatto</string>
+    <string name="action_download">Scarica i dati</string>
+    <string name="action_save">Salva</string>
+    <string name="action_share">Condividi</string>
+    <string name="option_none">Nessuno</string>
+    <string name="option_system">Come il sistema</string>
+    <string name="distance_km">%d km</string>
+
+    <!-- Navigation -->
+    <string name="tab_explore">Esplora</string>
+    <string name="favorites">Preferiti</string>
+    <string name="settings">Impostazioni</string>
+
+    <!-- Fuels and filters -->
+    <string name="fuel_petrol">Benzina</string>
+    <string name="fuel_diesel">Gasolio</string>
+    <string name="fuel_lpg">GPL</string>
+    <string name="fuel_cng">Metano</string>
+    <string name="fuel_other">Altro</string>
+    <string name="fuel_include_special">Includi carburanti speciali</string>
+    <string name="fuel_primary">Carburante principale</string>
+    <string name="fuel_secondary">Secondo carburante</string>
+    <string name="service">Servizio</string>
+    <string name="service_all">Tutti</string>
+    <string name="service_self">Self</string>
+    <string name="service_attended">Servito</string>
+    <string name="road_type">Strada</string>
+    <string name="road_all">Tutte</string>
+    <string name="road_local">No autostrada</string>
+    <string name="road_highway">Autostrada</string>
+    <string name="freshness">Prezzo comunicato</string>
+    <string name="freshness_all">Sempre</string>
+    <string name="freshness_3_days">Ultimi 3 giorni</string>
+    <string name="freshness_7_days">Ultimi 7 giorni</string>
+    <string name="sort">Ordina per</string>
+    <string name="sort_price">Prezzo</string>
+    <string name="sort_distance">Distanza</string>
+    <string name="sort_convenience">Costo totale</string>
+    <string name="sort_updated">Più recenti</string>
+    <string name="radius">Raggio in linea d\'aria</string>
+    <string name="independent_only">Solo pompe bianche</string>
+    <string name="brands_nearby">Insegne in zona</string>
+    <string name="max_price">Prezzo massimo al litro</string>
+    <string name="filters">Filtri</string>
+    <string name="filters_title">Filtri e ordinamento</string>
+    <string name="filters_reset">Ripristina filtri</string>
+    <string name="filters_reset_note">Servizio, raggio, strada, insegne e prezzo massimo</string>
+
+    <!-- Prices and stations -->
+    <string name="tier_low">Basso</string>
+    <string name="tier_medium">Medio</string>
+    <string name="tier_high">Alto</string>
+    <string name="tag_special">Speciale</string>
+    <string name="brand_independent">Pompa bianca</string>
+    <string name="station_generic">Distributore</string>
+    <string name="station_operator">Gestore: %s</string>
+    <string name="station_on_route">al km %1$d, a %2$s dal percorso</string>
+    <string name="station_total_cost">Circa %s compresa la deviazione</string>
+    <string name="favorite_add">Aggiungi ai preferiti</string>
+    <string name="favorite_remove">Togli dai preferiti</string>
+    <string name="favorites_title">I miei distributori</string>
+    <string name="favorites_empty">Nessun distributore salvato. Tocca il cuore su una stazione per confrontarne qui il prezzo, anche senza GPS.</string>
+    <string name="age_unknown">Data sconosciuta</string>
+    <string name="age_today">Oggi</string>
+    <string name="age_yesterday">Ieri</string>
+    <string name="prices_reported">Prezzi comunicati</string>
+    <string name="prices_reported_note">Dal file giornaliero del ministero. Vale sempre il prezzo esposto alla pompa.</string>
+    <string name="prices_none">Questa stazione non ha comunicato prezzi.</string>
+    <string name="live_check">Verifica l\'ultimo prezzo</string>
+    <string name="live_check_note">Interroga il sito del ministero solo per questa stazione.</string>
+    <string name="live_title">Ultimi prezzi</string>
+    <string name="live_updated">Ultimi prezzi, aggiornati il %s</string>
+    <string name="directions">Indicazioni</string>
+    <string name="directions_no_app">Nessuna app può aprire le indicazioni.</string>
+
+    <!-- Explore -->
+    <string name="search_hint">Comune, distributore o indirizzo</string>
+    <string name="search_stations">Distributori</string>
+    <string name="search_addresses">Indirizzi</string>
+    <string name="search_address_online">Cerca indirizzi online</string>
+    <string name="search_address_note">Invia il testo digitato a Photon (komoot).</string>
+    <string name="search_in_progress">Ricerca in corso…</string>
+    <string name="search_nothing_found">Nessun indirizzo trovato. Prova con via, numero e città.</string>
+    <string name="search_this_area">Cerca in questa zona</string>
+    <string name="map_center_on_me">Centra sulla mia posizione</string>
+    <string name="map_picked_point">Punto sulla mappa</string>
+    <string name="show_map">Mappa</string>
+    <string name="show_list">Lista (%d)</string>
+    <string name="stats_min">Minimo %s</string>
+    <string name="stats_average">Medio %s</string>
+    <string name="lpg_attended_only">Il GPL è quasi sempre servito: filtro self ignorato.</string>
+    <string name="results_empty">Nessun distributore corrisponde ai filtri.</string>
+    <string name="location_denied">Consenti l\'accesso alla posizione per vedere i distributori vicini.</string>
+    <string name="location_unavailable">Posizione non disponibile. Controlla che il GPS sia attivo.</string>
+
+    <!-- Data -->
+    <string name="data_date">Dati del %s</string>
+    <string name="data_downloading">Scarico i prezzi…</string>
+    <string name="data_missing">Nessun prezzo ancora scaricato</string>
+    <string name="data_update_now">Aggiorna i prezzi ora</string>
+    <string name="sync_failed">Prezzi non scaricati. %s</string>
+    <string name="sync_failed_cached">Aggiornamento non riuscito, restano i prezzi salvati. %s</string>
+    <string name="error_offline">Nessuna connessione a Internet.</string>
+    <string name="error_busy">Il servizio è occupato. Riprova tra poco.</string>
+    <string name="error_unavailable">Il servizio non è disponibile al momento.</string>
+    <string name="error_invalid_response">Il servizio ha inviato una risposta non leggibile.</string>
+    <string name="error_no_route">Nessuna strada trovata per questa destinazione.</string>
+
+    <!-- Route -->
+    <string name="route">Percorso</string>
+    <string name="route_title">Distributori lungo il percorso</string>
+    <string name="route_origin_gps">Dalla tua posizione attuale</string>
+    <string name="route_destination_hint">Destinazione: via, numero, città</string>
+    <string name="route_corridor">Distanza dal percorso</string>
+    <string name="route_calculating">Calcolo del percorso…</string>
+    <string name="route_no_origin">La tua posizione non è disponibile, quindi manca il punto di partenza.</string>
+    <string name="route_use_my_location">Usa la mia posizione</string>
+    <string name="route_from_map_center">Parti dal centro della mappa</string>
+    <string name="route_to_here">Percorso fino a qui</string>
+    <string name="route_to">Verso %s</string>
+    <string name="route_summary">%1$d km, %2$s entro %3$d km</string>
+    <string name="route_empty">Nessun distributore con %1$s entro %2$d km dal percorso.</string>
+    <string name="route_widen">Allarga a %d km</string>
+    <string name="route_estimate">Linea retta, non la strada reale. %s</string>
+    <string name="route_close">Chiudi il percorso</string>
+    <string name="route_disclaimer">Le distanze dal percorso sono in linea d\'aria: in autostrada un distributore può trovarsi sull\'altra carreggiata. Percorsi di OSRM su server FOSSGIS, indirizzi di Photon, dati © OpenStreetMap contributors.</string>
+    <string name="route_notice_intro">Per calcolare un percorso ApPieno usa due servizi online gratuiti.</string>
+    <string name="route_notice_photon">Photon (komoot) riceve l\'indirizzo che digiti, non la tua posizione.</string>
+    <string name="route_notice_osrm">Il server OSRM di FOSSGIS riceve le coordinate di partenza e arrivo, solo quando chiedi un percorso.</string>
+    <string name="route_notice_change">Puoi cambiare scelta nelle Impostazioni, sotto Ricerca.</string>
+    <string name="route_notice_suggest">Suggerisci indirizzi mentre scrivo</string>
+    <string name="route_notice_on_request">Cerca solo quando tocco Cerca</string>
+
+    <!-- Settings -->
+    <string name="settings_search">Ricerca</string>
+    <string name="settings_app">App</string>
+    <string name="settings_defaults">Ricerca predefinita</string>
+    <string name="settings_vehicle">Veicolo</string>
+    <string name="settings_vehicle_note">Serve a calcolare se la deviazione conviene.</string>
+    <string name="vehicle_liters">Litri per rifornimento</string>
+    <string name="vehicle_consumption">Consumo</string>
+    <string name="value_liters">%d litri</string>
+    <string name="value_km_per_liter">%s km al litro</string>
+    <string name="value_range">Da %1$d a %2$d</string>
+    <string name="suggestions">Suggerisci indirizzi mentre scrivo</string>
+    <string name="suggestions_note">Solo nel percorso. Il testo va a Photon (komoot). Partenza e arrivo vanno al server OSRM quando calcoli un percorso.</string>
+    <string name="settings_appearance">Aspetto</string>
+    <string name="theme">Tema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="language">Lingua</string>
+    <string name="navigation_app">App di navigazione</string>
+    <string name="navigation_app_default">Google Maps, se installato</string>
+    <string name="settings_data">Prezzi</string>
+    <string name="daily_sync">Aggiornamento giornaliero in Wi-Fi</string>
+    <string name="daily_sync_note">Scarica i prezzi del ministero una volta al giorno.</string>
+    <string name="settings_info">Informazioni</string>
+    <string name="source_code">Codice sorgente</string>
+    <string name="version">Versione</string>
+    <string name="safety_note">Non usare l\'app mentre guidi. I prezzi sono indicativi: vale sempre quello esposto alla pompa.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Quale carburante usi?</string>
+    <string name="onboarding_privacy">Nessun account, nessuna pubblicità, nessun tracciamento. La posizione resta sul telefono, tranne quando chiedi un percorso.</string>
+    <string name="onboarding_skip">Salta</string>
+    <string name="onboarding_start">Inizia</string>
+
+    <!-- About -->
+    <string name="about_title">Privacy, fonti e licenze</string>
+    <string name="about_note">Da dove vengono i dati e che cosa esce dal telefono</string>
+    <string name="about_data_title">Prezzi dei carburanti</string>
+    <string name="about_data_body">Prezzi e impianti vengono dagli open data del Ministero delle Imprese e del Made in Italy (MIMIT), pubblicati con licenza IODL 2.0. Li comunicano i gestori. ApPieno è un\'app indipendente: non è affiliata al ministero né ad altri enti pubblici.</string>
+    <string name="about_privacy_title">Privacy</string>
+    <string name="about_privacy_body">Non ci sono account, pubblicità o tracciamento. La ricerca intorno a te avviene sul telefono. Quando chiedi un percorso, le coordinate di partenza e arrivo vanno al server OSRM. Quando cerchi un indirizzo, il testo va a Photon. La mappa scarica le tessere della zona che guardi. Come ogni sito, questi servizi vedono il tuo indirizzo IP.</string>
+    <string name="about_maps_title">Mappe, indirizzi e percorsi</string>
+    <string name="about_maps_body">I dati della mappa sono dei contributori di OpenStreetMap, con licenza ODbL. La mappa è fornita da OpenFreeMap con lo schema OpenMapTiles, gli indirizzi da Photon (komoot) e i percorsi da OSRM su server FOSSGIS.</string>
+    <string name="about_brands_title">Marchi</string>
+    <string name="about_brands_body">I nomi delle insegne servono solo a riconoscere gli impianti e appartengono ai rispettivi proprietari. L\'app non usa i loro loghi.</string>
+    <string name="about_license_title">Software libero</string>
+    <string name="about_license_body">ApPieno è software libero con licenza GNU GPL 3.0. Puoi usarlo, studiarlo, condividerlo e modificarlo. È fornito senza alcuna garanzia.</string>
+
+    <plurals name="age_days">
+        <item quantity="one">%d giorno fa</item>
+        <item quantity="many">%d giorni fa</item>
+        <item quantity="other">%d giorni fa</item>
+    </plurals>
+    <plurals name="stations_count">
+        <item quantity="one">%,d distributore</item>
+        <item quantity="many">%,d distributori</item>
+        <item quantity="other">%,d distributori</item>
+    </plurals>
+</resources>

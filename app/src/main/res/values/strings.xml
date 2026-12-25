@@ -1,4 +1,204 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ApPieno</string>
+    <string name="app_name" translatable="false">ApPieno</string>
+
+    <!-- Formatting -->
+    <string name="format_locale">en-GB</string>
+
+    <!-- Common -->
+    <string name="action_retry">Try again</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_close">Close</string>
+    <string name="action_done">Done</string>
+    <string name="action_download">Download data</string>
+    <string name="action_save">Save</string>
+    <string name="action_share">Share</string>
+    <string name="option_none">None</string>
+    <string name="option_system">System default</string>
+    <string name="distance_km">%d km</string>
+
+    <!-- Navigation -->
+    <string name="tab_explore">Explore</string>
+    <string name="favorites">Favourites</string>
+    <string name="settings">Settings</string>
+
+    <!-- Fuels and filters -->
+    <string name="fuel_petrol">Petrol</string>
+    <string name="fuel_diesel">Diesel</string>
+    <string name="fuel_lpg">LPG</string>
+    <string name="fuel_cng">CNG</string>
+    <string name="fuel_other">Other</string>
+    <string name="fuel_include_special">Include premium fuels</string>
+    <string name="fuel_primary">Main fuel</string>
+    <string name="fuel_secondary">Second fuel</string>
+    <string name="service">Service</string>
+    <string name="service_all">Any</string>
+    <string name="service_self">Self-service</string>
+    <string name="service_attended">Attended</string>
+    <string name="road_type">Road</string>
+    <string name="road_all">All roads</string>
+    <string name="road_local">No motorways</string>
+    <string name="road_highway">Motorway</string>
+    <string name="freshness">Price reported</string>
+    <string name="freshness_all">Any time</string>
+    <string name="freshness_3_days">Last 3 days</string>
+    <string name="freshness_7_days">Last 7 days</string>
+    <string name="sort">Sort by</string>
+    <string name="sort_price">Price</string>
+    <string name="sort_distance">Distance</string>
+    <string name="sort_convenience">Total cost</string>
+    <string name="sort_updated">Most recent</string>
+    <string name="radius">Radius, as the crow flies</string>
+    <string name="independent_only">Independent stations only</string>
+    <string name="brands_nearby">Brands nearby</string>
+    <string name="max_price">Maximum price per litre</string>
+    <string name="filters">Filters</string>
+    <string name="filters_title">Filters and sorting</string>
+    <string name="filters_reset">Reset filters</string>
+    <string name="filters_reset_note">Service, radius, road, brands and maximum price</string>
+
+    <!-- Prices and stations -->
+    <string name="tier_low">Low</string>
+    <string name="tier_medium">Average</string>
+    <string name="tier_high">High</string>
+    <string name="tag_special">Premium</string>
+    <string name="brand_independent">Independent</string>
+    <string name="station_generic">Fuel station</string>
+    <string name="station_operator">Operator: %s</string>
+    <string name="station_on_route">km %1$d, %2$s from the route</string>
+    <string name="station_total_cost">About %s including the detour</string>
+    <string name="favorite_add">Add to favourites</string>
+    <string name="favorite_remove">Remove from favourites</string>
+    <string name="favorites_title">My stations</string>
+    <string name="favorites_empty">No saved stations. Tap the heart on a station to compare its price here, even without GPS.</string>
+    <string name="age_unknown">Date unknown</string>
+    <string name="age_today">Today</string>
+    <string name="age_yesterday">Yesterday</string>
+    <string name="prices_reported">Reported prices</string>
+    <string name="prices_reported_note">From the ministry\'s daily file. The price at the pump always applies.</string>
+    <string name="prices_none">This station has not reported any price.</string>
+    <string name="live_check">Check the latest price</string>
+    <string name="live_check_note">Asks the ministry\'s website about this station only.</string>
+    <string name="live_title">Latest prices</string>
+    <string name="live_updated">Latest prices, updated %s</string>
+    <string name="directions">Directions</string>
+    <string name="directions_no_app">No app can open the directions.</string>
+
+    <!-- Explore -->
+    <string name="search_hint">Town, station or address</string>
+    <string name="search_stations">Stations</string>
+    <string name="search_addresses">Addresses</string>
+    <string name="search_address_online">Search addresses online</string>
+    <string name="search_address_note">Sends the text you typed to Photon (komoot).</string>
+    <string name="search_in_progress">Searching…</string>
+    <string name="search_nothing_found">No address found. Try with street, number and town.</string>
+    <string name="search_this_area">Search this area</string>
+    <string name="map_center_on_me">Centre on my location</string>
+    <string name="map_picked_point">Point on the map</string>
+    <string name="show_map">Map</string>
+    <string name="show_list">List (%d)</string>
+    <string name="stats_min">Lowest %s</string>
+    <string name="stats_average">Average %s</string>
+    <string name="lpg_attended_only">LPG is almost always attended: self-service filter ignored.</string>
+    <string name="results_empty">No station matches the filters.</string>
+    <string name="location_denied">Allow location access to see the stations around you.</string>
+    <string name="location_unavailable">Location not available. Check that GPS is on.</string>
+
+    <!-- Data -->
+    <string name="data_date">Data from %s</string>
+    <string name="data_downloading">Downloading prices…</string>
+    <string name="data_missing">No prices downloaded yet</string>
+    <string name="data_update_now">Update prices now</string>
+    <string name="sync_failed">Prices not downloaded. %s</string>
+    <string name="sync_failed_cached">Update failed, showing the saved prices. %s</string>
+    <string name="error_offline">No internet connection.</string>
+    <string name="error_busy">The service is busy. Try again shortly.</string>
+    <string name="error_unavailable">The service is not available right now.</string>
+    <string name="error_invalid_response">The service sent an unreadable answer.</string>
+    <string name="error_no_route">No road found to this destination.</string>
+
+    <!-- Route -->
+    <string name="route">Route</string>
+    <string name="route_title">Stations along the route</string>
+    <string name="route_origin_gps">From your current location</string>
+    <string name="route_destination_hint">Destination: street, number, town</string>
+    <string name="route_corridor">Distance from the route</string>
+    <string name="route_calculating">Calculating the route…</string>
+    <string name="route_no_origin">Your location is not available, so the route has no starting point.</string>
+    <string name="route_use_my_location">Use my location</string>
+    <string name="route_from_map_center">Start from the centre of the map</string>
+    <string name="route_to_here">Route to here</string>
+    <string name="route_to">To %s</string>
+    <string name="route_summary">%1$d km, %2$s within %3$d km</string>
+    <string name="route_empty">No station with %1$s within %2$d km of the route.</string>
+    <string name="route_widen">Widen to %d km</string>
+    <string name="route_estimate">Straight line, not the real road. %s</string>
+    <string name="route_close">Close the route</string>
+    <string name="route_disclaimer">Distances from the route are as the crow flies: on motorways a station may be on the other carriageway. Routes by OSRM on FOSSGIS servers, addresses by Photon, data © OpenStreetMap contributors.</string>
+    <string name="route_notice_intro">To calculate a route, ApPieno uses two free online services.</string>
+    <string name="route_notice_photon">Photon (komoot) receives the address you type, not your location.</string>
+    <string name="route_notice_osrm">The OSRM server run by FOSSGIS receives the coordinates of departure and destination, only when you ask for a route.</string>
+    <string name="route_notice_change">You can change this choice in Settings, under Search.</string>
+    <string name="route_notice_suggest">Suggest addresses while I type</string>
+    <string name="route_notice_on_request">Search only when I tap Search</string>
+
+    <!-- Settings -->
+    <string name="settings_search">Search</string>
+    <string name="settings_app">App</string>
+    <string name="settings_defaults">Default search</string>
+    <string name="settings_vehicle">Vehicle</string>
+    <string name="settings_vehicle_note">Used to work out whether a detour is worth it.</string>
+    <string name="vehicle_liters">Litres per refuel</string>
+    <string name="vehicle_consumption">Fuel economy</string>
+    <string name="value_liters">%d litres</string>
+    <string name="value_km_per_liter">%s km per litre</string>
+    <string name="value_range">From %1$d to %2$d</string>
+    <string name="suggestions">Suggest addresses while typing</string>
+    <string name="suggestions_note">Only in the route planner. The text goes to Photon (komoot). Departure and destination go to the OSRM server when you calculate a route.</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language">Language</string>
+    <string name="navigation_app">Navigation app</string>
+    <string name="navigation_app_default">Google Maps, if installed</string>
+    <string name="settings_data">Prices</string>
+    <string name="daily_sync">Daily update on Wi-Fi</string>
+    <string name="daily_sync_note">Downloads the ministry\'s prices once a day.</string>
+    <string name="settings_info">About</string>
+    <string name="source_code">Source code</string>
+    <string name="version">Version</string>
+    <string name="safety_note">Do not use the app while driving. Prices are indicative: the one shown at the pump always applies.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Which fuel do you use?</string>
+    <string name="onboarding_privacy">No account, no ads, no tracking. Your location stays on the phone, except when you ask for a route.</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_start">Start</string>
+
+    <!-- About -->
+    <string name="about_title">Privacy, sources and licences</string>
+    <string name="about_note">Where the data comes from and what leaves the phone</string>
+    <string name="about_data_title">Fuel prices</string>
+    <string name="about_data_body">Prices and stations come from the open data of the Italian Ministry of Enterprises and Made in Italy (MIMIT), published under the IODL 2.0 licence. Station operators report them. ApPieno is an independent app: it is not affiliated with the ministry or with any public body.</string>
+    <string name="about_privacy_title">Privacy</string>
+    <string name="about_privacy_body">There is no account, advertising or tracking. Searches near you are worked out on the phone. When you ask for a route, the coordinates of departure and destination go to the OSRM server. When you search an address, its text goes to Photon. Map tiles are requested for the area you are viewing. Like any website, these services see your IP address.</string>
+    <string name="about_maps_title">Maps, addresses and routes</string>
+    <string name="about_maps_body">Map data belongs to the OpenStreetMap contributors, under the ODbL licence. The map is served by OpenFreeMap with the OpenMapTiles schema, addresses by Photon (komoot) and routes by OSRM on FOSSGIS servers.</string>
+    <string name="about_brands_title">Brands</string>
+    <string name="about_brands_body">Brand names only identify the stations and belong to their owners. The app does not use their logos.</string>
+    <string name="about_license_title">Free software</string>
+    <string name="about_license_body">ApPieno is free software under the GNU GPL 3.0. You may use, study, share and change it. It comes without any warranty.</string>
+
+    <plurals name="age_days">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="stations_count">
+        <item quantity="one">%,d station</item>
+        <item quantity="other">%,d stations</item>
+    </plurals>
 </resources>

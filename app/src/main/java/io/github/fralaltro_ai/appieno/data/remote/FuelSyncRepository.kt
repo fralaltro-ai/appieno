@@ -6,6 +6,7 @@ import io.github.fralaltro_ai.appieno.data.local.FuelDatabase
 import io.github.fralaltro_ai.appieno.data.local.SyncMetadataEntity
 import io.github.fralaltro_ai.appieno.data.local.toEntity
 import io.github.fralaltro_ai.appieno.data.parser.MimitCsvParser
+import io.github.fralaltro_ai.appieno.domain.model.NetworkError
 import io.github.fralaltro_ai.appieno.domain.model.SyncInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -15,12 +16,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileInputStream
-import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 sealed class SyncOutcome {
     data class Updated(val info: SyncInfo) : SyncOutcome()
     data class NotModified(val info: SyncInfo?) : SyncOutcome()
-    data class Error(val message: String, val hasCachedData: Boolean) : SyncOutcome()
+    data class Error(val error: NetworkError, val hasCachedData: Boolean) : SyncOutcome()
 }
 
 class FuelSyncRepository(
@@ -87,10 +88,10 @@ class FuelSyncRepository(
             }
 
             if (anagraficaChanged && (!anagraficaFile.exists() || anagraficaFile.length() == 0L)) {
-                throw IOException("File anagrafica MIMIT vuoto")
+                throw ServiceException(NetworkError.INVALID_RESPONSE, "empty station file")
             }
             if (prezziChanged && (!prezziFile.exists() || prezziFile.length() == 0L)) {
-                throw IOException("File prezzi MIMIT vuoto")
+                throw ServiceException(NetworkError.INVALID_RESPONSE, "empty price file")
             }
 
             var extractionDate: String? = existingMeta?.extractionDate
@@ -110,7 +111,7 @@ class FuelSyncRepository(
                         }
                     }
                     if (result.validCount == 0) {
-                        throw IOException("Nessun impianto valido trovato nel CSV MIMIT")
+                        throw ServiceException(NetworkError.INVALID_RESPONSE, "no valid station")
                     }
                     stationCount = result.validCount
                     result.extractionDate?.let { extractionDate = it }
@@ -126,7 +127,7 @@ class FuelSyncRepository(
                         }
                     }
                     if (result.validCount == 0) {
-                        throw IOException("Nessun prezzo valido trovato nel CSV MIMIT")
+                        throw ServiceException(NetworkError.INVALID_RESPONSE, "no valid price")
                     }
                     priceCount = result.validCount
                     result.extractionDate?.let { extractionDate = it }
@@ -156,11 +157,10 @@ class FuelSyncRepository(
                     priceCount = priceCount
                 )
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            SyncOutcome.Error(
-                message = e.message?.takeIf { it.isNotBlank() } ?: "Errore durante l'aggiornamento dati MIMIT",
-                hasCachedData = hasCache
-            )
+            SyncOutcome.Error(error = e.toNetworkError(), hasCachedData = hasCache)
         } finally {
             // Keep temp files deleted after transaction to save disk space.
             anagraficaFile.delete()
@@ -182,7 +182,7 @@ class FuelSyncRepository(
     ): DownloadResult {
         val builder = Request.Builder()
             .url(url)
-            .header("User-Agent", "ApPieno-Android-FOSS/0.1")
+            .header("User-Agent", USER_AGENT)
         if (!etag.isNullOrBlank()) {
             builder.header("If-None-Match", etag)
         }
@@ -195,9 +195,9 @@ class FuelSyncRepository(
                 return DownloadResult(notModified = true, etag = etag, lastModified = lastModified)
             }
             if (!response.isSuccessful) {
-                throw IOException("HTTP ${response.code} scaricando dati MIMIT")
+                throw httpError(response.code)
             }
-            val body = response.body ?: throw IOException("Risposta vuota dal server MIMIT")
+            val body = response.body ?: throw ServiceException(NetworkError.INVALID_RESPONSE)
             val tmpFile = File(targetFile.parentFile, "${targetFile.name}.tmp")
             body.byteStream().use { input ->
                 tmpFile.outputStream().use { output ->

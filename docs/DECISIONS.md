@@ -9,7 +9,7 @@
 ## ADR-002: MapLibre Native + OpenFreeMap vs OSMDroid raster
 - **Stato:** Accettato
 - **Contesto:** Servono mappe nitide (light/dark), clustering fluido e pillole prezzo vettoriali senza chiavi API né server proprietari.
-- **Decisione:** Usare `org.maplibre.gl:android-sdk` con stili vettoriali OpenFreeMap (`liberty` / `fiord`) e GeoJSON Source (`CircleLayer` + `SymbolLayer`).
+- **Decisione:** Usare `org.maplibre.gl:android-sdk` con stili vettoriali OpenFreeMap (oggi `positron` / `dark`) e GeoJSON Source (`CircleLayer` + `SymbolLayer`).
 - **Conseguenze:** Rendering vettoriale scalabile, ottimo dark mode notturno, zero API key; dimensione APK maggiore di una libreria solo raster ma ampiamente bilanciata dalla fluidità.
 
 ## ADR-003: `LocationManager` nativo vs Google Play Services (`FusedLocationProviderClient`)
@@ -53,3 +53,34 @@
 - **Contesto:** Con chiavi stabili, `LazyColumn` segue la prima stazione visibile nella sua nuova posizione: dopo un cambio di filtro la vista restava a metà elenco.
 - **Decisione:** `ExploreViewModel` pubblica insieme ai risultati una chiave (`resultsKey`) che descrive la ricerca. Quando cambia, `ScrollToTopOnChange` chiama `requestScrollToItem(0)` prima della misura successiva.
 - **Conseguenze:** Nessuno sfarfallio. Le stazioni conservano chiavi stabili, quindi preferiti e nuovi prezzi non spostano la vista.
+
+## ADR-010: Lingua e tema tramite AppCompat
+- **Stato:** Accettato
+- **Contesto:** Servono lingua e tema scelti nell'app da Android 8 in poi, con la mappa allineata al tema.
+- **Decisione:** `AppCompatDelegate.setApplicationLocales` con `autoStoreLocales` per la lingua e `setDefaultNightMode` per il tema. Il tema è salvato in DataStore e letto prima della prima finestra. Non si usa `UiModeManager.setApplicationNightMode`: Android 16 salva per ogni app solo uno dei due valori e dopo un riavvio si perdeva la lingua.
+- **Conseguenze:** `isSystemInDarkTheme()` segue la scelta ovunque, mappa compresa. La schermata di avvio disegnata dal sistema segue ancora il tema del telefono.
+
+## ADR-011: Geometria completa del percorso, semplificata sul telefono
+- **Stato:** Accettato
+- **Contesto:** Con `overview=simplified` la Roma-Milano aveva 29 punti e si allontanava dalla strada fino a 2,09 km, più del corridoio da 1 km.
+- **Decisione:** Chiedere `overview=full` e semplificare in locale con tolleranza di 50 m, solo per il filtro. La mappa disegna la linea completa.
+- **Conseguenze:** Circa 100 KB per un viaggio lungo. La distanza dal percorso resta in linea d'aria: una stazione vicina può trovarsi sull'altra carreggiata, e l'app lo dichiara.
+
+## ADR-012: Suggerimenti di indirizzi solo dopo il consenso
+- **Stato:** Accettato
+- **Contesto:** I suggerimenti inviano a Photon il testo mentre viene digitato. Prima la ricerca partiva solo su richiesta.
+- **Decisione:** Al primo uso del percorso un avviso spiega chi riceve cosa e offre due scelte: suggerimenti durante la digitazione oppure solo premendo Cerca. Fino ad allora non parte alcuna richiesta. Minimo 3 caratteri, pausa di 400 ms, annullamento della richiesta precedente. La posizione non viene inviata.
+- **Conseguenze:** La scelta si cambia nelle Impostazioni. La ricerca nella schermata Esplora resta locale, con Photon solo su richiesta.
+
+## ADR-013: Posizione chiesta a tutti i provider insieme
+- **Stato:** Accettato
+- **Contesto:** Senza un servizio di posizione di rete, come sui telefoni senza Google, il provider `fused` non accende il GPS e la posizione non arrivava mai.
+- **Decisione:** Interrogare insieme i provider attivi e usare la prima risposta, entro 20 secondi.
+- **Conseguenze:** La prima risposta può essere meno precisa di quella GPS, ma è sufficiente per cercare stazioni.
+
+## ADR-014: Conscrypt per TLS 1.3 su Android 8 e 9
+- **Stato:** Accettato
+- **Contesto:** `router.project-osrm.org` rifiuta TLS 1.2. Android supporta TLS 1.3 solo dalla versione 10, quindi su Android 8 e 9 il percorso reale non era mai disponibile.
+- **Decisione:** Aggiungere `org.conscrypt:conscrypt-android` (Apache-2.0) e registrarlo come provider solo sotto API 29.
+- **Alternative scartate:** `minSdk` 29 esclude telefoni ancora in uso; un altro server richiede una chiave API.
+- **Conseguenze:** Circa 2,8 MB in più per architettura. Conscrypt va tenuto aggiornato perché contiene una copia di BoringSSL.

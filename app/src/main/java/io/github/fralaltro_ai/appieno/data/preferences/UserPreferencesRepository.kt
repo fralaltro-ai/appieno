@@ -15,6 +15,7 @@ import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
 import io.github.fralaltro_ai.appieno.domain.model.RoadTypeFilter
 import io.github.fralaltro_ai.appieno.domain.model.ServiceFilter
 import io.github.fralaltro_ai.appieno.domain.model.SortMode
+import io.github.fralaltro_ai.appieno.domain.model.ThemeMode
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -42,6 +43,8 @@ class UserPreferencesRepository(
         val CONSUMPTION = doublePreferencesKey("consumption_km_per_l")
         val DAILY_WIFI_SYNC = booleanPreferencesKey("daily_wifi_sync_enabled")
         val PREFERRED_NAV_PACKAGE = stringPreferencesKey("preferred_nav_package")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val ADDRESS_SUGGESTIONS = booleanPreferencesKey("address_suggestions")
     }
 
     val preferences: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -71,7 +74,9 @@ class UserPreferencesRepository(
             tankLiters = (prefs[Keys.TANK_LITERS] ?: 35).coerceIn(5, 150),
             consumptionKmPerL = (prefs[Keys.CONSUMPTION] ?: 14.0).coerceIn(3.0, 50.0),
             dailyWifiSyncEnabled = prefs[Keys.DAILY_WIFI_SYNC] ?: false,
-            preferredNavPackage = prefs[Keys.PREFERRED_NAV_PACKAGE]?.takeIf { it.isNotBlank() }
+            preferredNavPackage = prefs[Keys.PREFERRED_NAV_PACKAGE]?.takeIf { it.isNotBlank() },
+            themeMode = parseEnum(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
+            addressSuggestions = prefs[Keys.ADDRESS_SUGGESTIONS]
         )
     }
 
@@ -179,6 +184,18 @@ class UserPreferencesRepository(
             } else {
                 prefs[Keys.PREFERRED_NAV_PACKAGE] = pkg
             }
+        }
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.THEME_MODE] = mode.name
+        }
+    }
+
+    suspend fun setAddressSuggestions(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.ADDRESS_SUGGESTIONS] = enabled
         }
     }
 

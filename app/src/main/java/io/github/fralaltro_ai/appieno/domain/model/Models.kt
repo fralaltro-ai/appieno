@@ -16,11 +16,6 @@ data class Station(
     val isHighway: Boolean
         get() = tipoImpianto.equals("Autostradale", ignoreCase = true)
 
-    val displayName: String
-        get() = nomeImpianto.ifBlank {
-            if (isWhitePump) "Pompa Bianca" else bandiera.ifBlank { "Distributore" }
-        }
-
     val fullAddress: String
         get() = buildString {
             if (indirizzo.isNotBlank()) append(indirizzo)
@@ -48,6 +43,8 @@ data class StationWithPrice(
     val station: Station,
     val selectedPrice: FuelPrice,
     val distanceKm: Double?,
+    /** Kilometres from the start of the active route, when there is one. */
+    val routeKm: Double? = null,
     val deltaFromAverage: Double?,
     val priceTier: PriceTier,
     val estimatedTotalCost: Double?,
@@ -93,7 +90,10 @@ data class UserPreferences(
     val tankLiters: Int = 35,
     val consumptionKmPerL: Double = 14.0,
     val dailyWifiSyncEnabled: Boolean = false,
-    val preferredNavPackage: String? = null
+    val preferredNavPackage: String? = null,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Null until the user answers the notice about the online services used for routes. */
+    val addressSuggestions: Boolean? = null
 )
 
 data class SyncInfo(
@@ -113,16 +113,12 @@ data class GeocodingResult(
 data class LiveStationPrice(
     val descCarburante: String,
     val price: Double,
-    val isSelf: Boolean,
-    val updatedAtText: String
+    val isSelf: Boolean
 )
 
 data class LiveStationInfo(
     val idImpianto: Long,
-    val name: String,
-    val address: String,
-    val brand: String,
-    val lastUpdatedText: String?,
+    val lastUpdatedMillis: Long?,
     val prices: List<LiveStationPrice>
 )
 
@@ -131,11 +127,27 @@ data class RoutePoint(
     val lon: Double
 )
 
-data class ActiveRoute(
-    val originLabel: String,
-    val destinationLabel: String,
+/**
+ * Route geometry prepared once for filtering: [points] keep the shape of the road within a few
+ * metres, [cumulativeKm] is the real distance travelled at each of them.
+ */
+class RouteLine(
     val points: List<RoutePoint>,
+    val cumulativeKm: DoubleArray
+)
+
+data class RouteProjection(
+    val distanceKm: Double,
+    val alongKm: Double
+)
+
+data class ActiveRoute(
+    /** Null when the destination is a point picked on the map. */
+    val destinationLabel: String?,
+    val points: List<RoutePoint>,
+    val line: RouteLine,
     val corridorKm: Double,
     val routeDistanceKm: Double,
-    val isOfflineFallback: Boolean
+    /** Set when [points] is only a straight line, because the road could not be calculated. */
+    val fallbackReason: NetworkError? = null
 )

@@ -70,6 +70,10 @@ android {
         jvmTarget = "17"
     }
 
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -89,6 +93,7 @@ android {
     lint {
         abortOnError = true
         checkReleaseBuilds = false
+        error += listOf("MissingTranslation", "HardcodedText")
     }
 }
 
@@ -124,6 +129,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
 
     implementation(libs.okhttp)
+    implementation(libs.conscrypt.android)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.maplibre.android.sdk)
 

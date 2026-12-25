@@ -1,95 +1,118 @@
 package io.github.fralaltro_ai.appieno.ui.settings
 
-import androidx.compose.foundation.BorderStroke
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import io.github.fralaltro_ai.appieno.R
+
+private class Section(@StringRes val title: Int, @StringRes val body: Int, vararg val links: Pair<String, String>)
+
+private val SECTIONS = listOf(
+    Section(
+        R.string.about_data_title,
+        R.string.about_data_body,
+        "Osservaprezzi Carburanti" to "https://carburanti.mise.gov.it/ospzSearch/home",
+        "MIMIT Open Data" to "https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti",
+        "IODL 2.0" to "https://www.dati.gov.it/iodl/2.0/"
+    ),
+    Section(
+        R.string.about_privacy_title,
+        R.string.about_privacy_body,
+        "Privacy policy" to "$SOURCE_CODE_URL/blob/main/PRIVACY_POLICY.md"
+    ),
+    Section(
+        R.string.about_maps_title,
+        R.string.about_maps_body,
+        "© OpenStreetMap contributors" to "https://www.openstreetmap.org/copyright",
+        "OpenFreeMap" to "https://openfreemap.org",
+        "© OpenMapTiles" to "https://www.openmaptiles.org",
+        "Photon" to "https://photon.komoot.io",
+        "OSRM" to "https://project-osrm.org",
+        "FOSSGIS" to "https://routing.openstreetmap.de/about.html"
+    ),
+    Section(R.string.about_brands_title, R.string.about_brands_body),
+    Section(
+        R.string.about_license_title,
+        R.string.about_license_body,
+        "GNU GPL 3.0" to "https://www.gnu.org/licenses/gpl-3.0.html",
+        "GitHub" to SOURCE_CODE_URL
+    )
+)
 
 @Composable
 fun AboutLegalScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val uriHandler = LocalUriHandler.current
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(bottom = 24.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
             }
-            Text("Informazioni, Privacy e Licenze", style = MaterialTheme.typography.titleMedium)
-        }
-
-        Spacer(Modifier.height(12.dp))
-        LegalCard(
-            title = "Fonte Dati Ufficiale (IODL 2.0)",
-            body = "Ministero delle Imprese e del Made in Italy – Osservaprezzi Carburanti, licenza IODL 2.0.\n\n" +
-                "ApPieno è un'app indipendente e non affiliata al Ministero. I prezzi del rilevamento delle 8:00 possono subire scostamenti infragiornalieri presso il singolo impianto."
-        )
-        LegalCard(
-            title = "Mappe, Geocoding e Percorsi",
-            body = "• Mappa: © OpenStreetMap contributors (licenza ODbL).\n" +
-                "• Tile vettoriali: OpenFreeMap (utilizzo fair use, nessun download massivo).\n" +
-                "• Geocoding opzionale: Photon / Komoot, invocato solo su richiesta esplicita dell'utente.\n" +
-                "• Calcolo percorso opzionale: OSRM public server (router.project-osrm.org, dati OpenStreetMap, zero API key), invocato solo su azione esplicita \"Percorso\". In modalità offline usa un corridoio stimato in linea d'aria."
-        )
-        LegalCard(
-            title = "Privacy-by-Design",
-            body = "Zero account, zero backend proprietario, zero analytics, zero pubblicità, zero Google Play Services.\n\n" +
-                "La posizione GPS è elaborata solo sul dispositivo tramite LocationManager nativo Android e non viene mai inviata a server di terze parti. " +
-                "L'unico traffico di rete riguarda il download dei CSV MIMIT, le tile OpenFreeMap e (solo su azione esplicita) la verifica live tramite idImpianto, la ricerca Photon o il calcolo percorso OSRM."
-        )
-        LegalCard(
-            title = "Proprietà Intellettuale & Marchi",
-            body = "Nessun logo ufficiale di compagnie petrolifere è incluso nell'app. I badge colorati usano monogrammi geometrici open-source-safe; i nomi delle bandiere provengono a scopo descrittivo dai dataset pubblici MIMIT."
-        )
-        LegalCard(
-            title = "Licenza Open Source",
-            body = "ApPieno è software libero distribuito sotto licenza GNU General Public License v3.0 (GPL-3.0). " +
-                "Principali librerie: Jetpack Compose, AndroidX, Room, DataStore, WorkManager, OkHttp (Apache-2.0) e MapLibre Native Android (BSD-2-Clause)."
-        )
-    }
-}
-
-@Composable
-private fun LegalCard(title: String, body: String) {
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp)
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(6.dp))
             Text(
-                text = body,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = stringResource(R.string.about_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() }
             )
+        }
+        SECTIONS.forEachIndexed { index, section ->
+            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                text = stringResource(section.title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                    .semantics { heading() }
+            )
+            Text(
+                text = stringResource(section.body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
+            )
+            section.links.forEach { (label, url) ->
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.Underline),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // A device without a browser throws: there is nothing better to do than ignore it.
+                        .clickable(role = Role.Button) { runCatching { uriHandler.openUri(url) } }
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                )
+            }
         }
     }
 }

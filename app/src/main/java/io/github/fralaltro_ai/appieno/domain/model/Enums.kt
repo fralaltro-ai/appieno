@@ -1,44 +1,34 @@
 package io.github.fralaltro_ai.appieno.domain.model
 
-enum class FuelCategory(val label: String, val shortLabel: String) {
-    BENZINA("Benzina", "BEN"),
-    GASOLIO("Gasolio", "DIE"),
-    GPL("GPL", "GPL"),
-    METANO("Metano", "MET"),
-    ALTRO("Altro", "ALT");
+// User-facing labels live in ui/components/Labels.kt. DataStore persists these names: do not rename.
+
+enum class FuelCategory {
+    BENZINA,
+    GASOLIO,
+    GPL,
+    METANO,
+    ALTRO;
 
     companion object {
         val selectable: List<FuelCategory> = listOf(GPL, BENZINA, GASOLIO, METANO)
     }
 }
 
-enum class ServiceFilter(val label: String) {
-    ALL("Tutti"),
-    SELF_ONLY("Solo Self"),
-    SERVED_ONLY("Solo Servito")
+enum class ServiceFilter { ALL, SELF_ONLY, SERVED_ONLY }
+
+enum class RoadTypeFilter { ALL, STRADALE, AUTOSTRADALE }
+
+enum class FreshnessFilter(val maxAgeDays: Int?) {
+    ALL(null),
+    LAST_3_DAYS(3),
+    LAST_7_DAYS(7)
 }
 
-enum class RoadTypeFilter(val label: String) {
-    ALL("Tutti"),
-    STRADALE("Stradali"),
-    AUTOSTRADALE("Autostradali")
-}
+enum class SortMode { PRICE_ASC, DISTANCE_ASC, CONVENIENCE_ASC, UPDATED_DESC }
 
-enum class FreshnessFilter(val label: String, val maxAgeDays: Int?) {
-    ALL("Tutti", null),
-    LAST_3_DAYS("Ultimi 3 giorni", 3),
-    LAST_7_DAYS("Ultimi 7 giorni", 7)
-}
+enum class PriceTier { CHEAP, MEDIUM, EXPENSIVE }
 
-enum class SortMode(val label: String) {
-    PRICE_ASC("Prezzo più basso"),
-    DISTANCE_ASC("Più vicino"),
-    CONVENIENCE_ASC("Convenienza reale"),
-    UPDATED_DESC("Più recente")
-}
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-enum class PriceTier {
-    CHEAP,
-    MEDIUM,
-    EXPENSIVE
-}
+/** Why a network request failed; the UI turns it into a translated sentence. */
+enum class NetworkError { OFFLINE, BUSY, UNAVAILABLE, INVALID_RESPONSE, NO_ROUTE }

@@ -18,7 +18,16 @@ Il workflow parte con un tag `vX.Y.Z` e si ferma se manca la chiave, se il tag n
 | `appieno-X.Y.Z.apk` e `SHA256SUMS.txt` | GitHub Release | Installazione diretta |
 | `.aab` e `mapping.txt` | Artifact del workflow, per 90 giorni | Caricamento su Google Play |
 
-Finché il repository è privato, le release le scarica solo chi vi ha accesso e i link dell'app a privacy, avvisi di licenza e codice non si aprono. Prima di distribuire l'APK rendi pubblico il repository e attiva la segnalazione privata delle vulnerabilità in *Settings*, *Security*.
+Finché il repository è privato, le release le scarica solo chi vi ha accesso e i link dell'app a privacy, avvisi di licenza e codice non si aprono. Prima di distribuire l'APK rendi pubblico il repository ed esegui subito `./scripts/protect-repo.sh`.
+
+Lo script imposta su GitHub:
+- `main` aggiornabile solo dal proprietario, anche tramite pull request;
+- divieto per tutti di cancellare `main` o riscriverne la cronologia;
+- tag `v*`, quindi release automatiche, creati, spostati o cancellati solo dal proprietario;
+- workflow delle pull request esterne fermi fino all'approvazione, con permessi di sola lettura;
+- segnalazione privata delle vulnerabilità e blocco dei push che contengono segreti riconosciuti.
+
+Con il piano gratuito queste protezioni non sono disponibili finché il repository è privato. Chiunque può comunque aprire una pull request o fare un fork: la GPL lo consente.
 
 ## 3. Build locale firmata (opzionale)
 ```bash

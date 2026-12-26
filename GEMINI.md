@@ -12,7 +12,7 @@
   - `domain/` — modelli (`model/`), utilità matematiche/geografiche (`util/`), use case (`usecase/`).
   - `ui/` — design system (`theme/`), componenti vettoriali (`components/`), schermate (`explore/`, `detail/`, `favorites/`, `settings/`, `onboarding/`, `navigation/`).
 - `app/src/test/java/io/github/fralaltro_ai/appieno/` — unit test JVM (parser CSV, normalizzatore, Haversine, convenienza, filtri/regola GPL).
-- `scripts/` — `setup-dev-env.sh`, `teardown-dev-env.sh`, `build-and-install.sh`, `bump-version.sh`, `create-signing-key.sh`.
+- `scripts/` — `setup-dev-env.sh`, `teardown-dev-env.sh`, `build-and-install.sh`, `bump-version.sh`, `create-signing-key.sh`, `protect-repo.sh`.
 - `docs/` — `ARCHITECTURE.md`, `DECISIONS.md`, `DEVELOPMENT.md`, `RELEASE_GUIDE.md`, `COMPLIANCE_AND_LICENSES.md`.
 - `fastlane/metadata/android/` (`it-IT`, `en-US`, `fr-FR`) — metadati per F-Droid / IzzyOnDroid / store.
 - `.github/workflows/` — `ci.yml` (test/lint/debug APK) e `release.yml` (tag `v*.*.*`, APK/AAB, SHA256SUMS, GitHub Release).

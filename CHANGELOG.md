@@ -14,6 +14,7 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 - Informativa sulla privacy in francese.
 - Email di contatto in README, informativa, sicurezza e descrizioni degli store.
 - `scripts/bump-version.sh` calcola la nuova versione dai commit.
+- `scripts/protect-repo.sh` riserva al proprietario `main` e i tag di release su GitHub.
 
 ### Changed
 - Licenza precisata: `GPL-3.0-only`, copyright `fralaltro-ai`.

@@ -13,6 +13,8 @@ Un prezzo o una posizione sbagliati vengono quasi sempre dai dati del ministero 
 3. Prima della pull request esegui `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 4. Aggiorna `CHANGELOG.md` e, se serve, `docs/ARCHITECTURE.md` e `docs/DECISIONS.md`.
 
+Solo il proprietario può unire modifiche in `main` e pubblicare le versioni. La CI delle pull request esterne parte dopo la sua approvazione.
+
 ## Regole
 - Commit in formato [Conventional Commits](https://www.conventionalcommits.org/): il tipo decide il prossimo numero di versione (`feat:` per una funzione nuova, `fix:` per una correzione, `!` per una modifica incompatibile).
 - Codice, commenti e commit in inglese. I testi dell'app stanno nelle risorse e vanno aggiunti in inglese, italiano e francese.

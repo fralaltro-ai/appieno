@@ -4,7 +4,9 @@
 ```bash
 ./scripts/create-signing-key.sh
 ```
-Lo script crea la chiave e una password casuale in `~/appieno-signing`, fuori dal repository, e le salva come secret di GitHub Actions (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Serve `gh` già autenticato. Rilanciarlo non sostituisce la chiave: aggiorna soltanto i secret.
+Lo script crea la chiave e una password casuale nella cartella `appieno-signing` della home, fuori dal repository, e le salva come secret di GitHub Actions (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Serve `gh` già autenticato.
+
+**Attenzione:** se la chiave esiste già nella cartella indicata, lo script aggiorna soltanto i secret. Se la cartella è vuota o la chiave è stata spostata, ne crea **una nuova** e sovrascrive i secret: gli aggiornamenti non si installerebbero più sulla versione già distribuita. Dopo il primo uso passa sempre la cartella in cui conservi la chiave: `./scripts/create-signing-key.sh /percorso/della/chiave`.
 
 **Copia di sicurezza:** conserva l'intera cartella in almeno due posti sicuri, cifrati e separati. GitHub non permette di rileggere i secret. Senza la chiave l'app già installata non si può più aggiornare.
 
@@ -16,7 +18,7 @@ Il workflow parte con un tag `vX.Y.Z` e si ferma se manca la chiave, se il tag n
 | `appieno-X.Y.Z.apk` e `SHA256SUMS.txt` | GitHub Release | Installazione diretta |
 | `.aab` e `mapping.txt` | Artifact del workflow, per 90 giorni | Caricamento su Google Play |
 
-Finché il repository è privato, le release le scarica solo chi vi ha accesso.
+Finché il repository è privato, le release le scarica solo chi vi ha accesso e i link dell'app a privacy, avvisi di licenza e codice non si aprono. Prima di distribuire l'APK rendi pubblico il repository e attiva la segnalazione privata delle vulnerabilità in *Settings*, *Security*.
 
 ## 3. Build locale firmata (opzionale)
 ```bash
@@ -29,16 +31,22 @@ KEY_PASSWORD='...' \
 ./gradlew --stop
 ```
 
-## 4. Tag e pubblicazione su GitHub Releases
-1. Aggiorna `versionCode` e `versionName` in `app/build.gradle.kts`.
-2. Sposta le voci da `[Unreleased]` alla nuova sezione `[x.y.z] - YYYY-MM-DD` in `CHANGELOG.md`.
-3. Aggiorna `changelogs/<versionCode>.txt` in ogni lingua di `fastlane/metadata/android/`.
-4. Commit e push del tag:
-```bash
-git tag -a v0.1.0 -m "Release v0.1.0"
-git push origin v0.1.0
-```
-`versionCode` deve crescere a ogni rilascio, su qualunque canale. Le note della release vengono da `CHANGELOG.md`.
+## 4. Versione, tag e pubblicazione su GitHub Releases
+`scripts/bump-version.sh` legge i commit dopo l'ultimo tag e considera solo quelli che toccano file destinati all'APK.
+
+| Modifiche dall'ultimo tag | Incremento | Esempio |
+|---|---|---|
+| Solo documenti, test, CI, script o testi degli store | Nessuna nuova versione | |
+| `fix:` e ogni altro tipo che tocca l'app | patch | 0.1.0, 0.1.1 |
+| Almeno un `feat:` | minor | 0.1.1, 0.2.0 |
+| Modifica incompatibile: `!` dopo il tipo o `BREAKING CHANGE:` nel testo | major; minor prima di 1.0.0 | 1.4.2, 2.0.0 |
+
+Conta la modifica più importante. `versionCode` cresce sempre di 1, su qualunque canale. Per scegliere tu il livello, per esempio per arrivare a 1.0.0: `./scripts/bump-version.sh major`.
+
+1. Porta in un commit tutte le modifiche all'app e descrivile in `[Unreleased]` di `CHANGELOG.md`: diventano le note della release.
+2. Scrivi le novità in `changelogs/<nuovo versionCode>.txt`, in ogni lingua di `fastlane/metadata/android/` (massimo 500 caratteri).
+3. Esegui `./scripts/bump-version.sh`. Aggiorna `app/build.gradle.kts` e `CHANGELOG.md`, senza creare commit o tag. Se manca qualcosa si ferma senza modificare nulla.
+4. Controlla il risultato ed esegui i comandi che lo script stampa. Il push del tag avvia la pubblicazione.
 
 ## 5. Verifica integrità
 ```bash
@@ -46,11 +54,12 @@ shasum -a 256 -c SHA256SUMS.txt
 ```
 L'impronta del certificato, stampata da `apksigner verify --print-certs`, deve essere sempre la stessa.
 
-## 6. Pubblicazione F-Droid / IzzyOnDroid
+## 6. Pubblicazione su F-Droid
+F-Droid chiede almeno 6 mesi di sviluppo in pubblico, salvo eccezioni. IzzyOnDroid oggi non è percorribile: vedi `COMPLIANCE_AND_LICENSES.md`, sezione 6.
 - Verifica che `dependenciesInfo { includeInApk = false; includeInBundle = false }` resti attivo.
 - Verifica assenza di dipendenze proprietarie/GMS in `gradle/libs.versions.toml`.
 - Mantieni aggiornati i metadati in `fastlane/metadata/android/`.
-- Apri una richiesta di inclusione sul repository `fdroiddata` (o IzzyOnDroid) puntando al tag pubblico.
+- Apri una richiesta di inclusione sul repository `fdroiddata` puntando al tag pubblico.
 
 ## 7. Pubblicazione su Google Play (facoltativa)
 Il pacchetto da caricare è il `.aab` di `bundleRelease`. Testi, icona, banner e schermate sono in `fastlane/metadata/android/`. Google Play richiede API 36, già impostata.
@@ -59,10 +68,12 @@ Prima di pubblicare:
 1. Controlla "APPieno" nei registri dei marchi UIBM ed EUIPO.
 2. Apri l'account sviluppatore e verifica l'identità.
 3. Se l'account è personale e creato dopo il 13 novembre 2023, svolgi un test chiuso con almeno 12 persone per 14 giorni consecutivi.
-4. In Play App Signing scegli **Change key** e carica la chiave di `~/appieno-signing` **prima** di pubblicare in test aperto o in produzione. Con la chiave generata da Google, le installazioni da GitHub e da Play avrebbero firme diverse e non si aggiornerebbero a vicenda.
+4. In Play App Signing scegli **Change key** e carica la chiave di firma dell'app **prima** di pubblicare in test aperto o in produzione. Con la chiave generata da Google, le installazioni da GitHub e da Play avrebbero firme diverse e non si aggiornerebbero a vicenda.
 5. Crea una chiave di caricamento separata e firma con quella solo i pacchetti per Play. Gli APK di GitHub restano firmati con la chiave dell'app.
 6. Registra package e impronta della chiave per la [verifica degli sviluppatori Android](https://developer.android.com/developer-verification). Riguarda anche gli APK distribuiti da GitHub; l'estensione a tutti i Paesi è prevista dal 2027.
 7. Compila la dichiarazione sulle app che riportano informazioni governative: APPieno non rappresenta un ente pubblico; la fonte è il MIMIT, con collegamento agli open data nella descrizione e nell'app.
+8. Compila la [dichiarazione trader](https://support.google.com/googleplay/android-developer/answer/17594752), obbligatoria per tutti. "Non trader" vale solo finché l'app è un hobby senza ricavi. Un trader con account personale rende pubblici indirizzo e telefono. Google mostra comunque nome legale, Paese ed email.
+9. Non inserire link a donazioni nell'app distribuita su Play.
 
 ### Convivenza tra GitHub e Google Play
 - Google Play non vieta di distribuire la stessa app anche altrove. Vieta all'app installata da Play di [aggiornarsi con altri metodi](https://support.google.com/googleplay/android-developer/answer/9888379): APPieno non deve quindi scaricare né installare APK, e non contiene inviti a farlo.
@@ -74,8 +85,9 @@ Da ricontrollare con le domande mostrate dalla console al momento della compilaz
 | Voce | Risposta proposta |
 |---|---|
 | L'app raccoglie o condivide dati? | Sì: "raccogliere" comprende i dati trasmessi fuori dal telefono, anche verso servizi di terzi |
-| Posizione precisa e approssimativa | Trasmessa a OSRM solo quando l'utente chiede un percorso. Facoltativa, per il funzionamento dell'app |
-| Altri contenuti generati dall'utente | Testo degli indirizzi cercati, inviato a Photon. Facoltativo, per il funzionamento dell'app |
+| Posizione precisa | Trasmessa a OSRM solo quando l'utente chiede un percorso. Facoltativa, per il funzionamento dell'app |
+| Posizione approssimativa | Con il permesso, la zona della mappa intorno all'utente va a OpenFreeMap; partenza e arrivo vanno a OSRM. Facoltativa, per il funzionamento dell'app |
+| Cronologia delle ricerche in-app | Testo degli indirizzi cercati, inviato a Photon. Facoltativo, per il funzionamento dell'app |
 | Trattamento temporaneo | Non dichiararlo: la conservazione dipende da server di terzi |
 | Dati cifrati in transito | Sì, HTTPS |
 | Cancellazione dei dati | Lo sviluppatore non conserva dati. Quelli sul telefono si cancellano svuotando l'app |

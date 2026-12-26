@@ -4,7 +4,7 @@
 - **Stato:** Accettato
 - **Contesto:** Inviare coordinate GPS verso endpoint remoti espone la posizione dell'utente e introduce dipendenza da servizi terzi.
 - **Decisione:** Scaricare i due CSV ufficiali MIMIT (`anagrafica_impianti_attivi.csv` e `prezzo_alle_8.csv`) e indicizzarli localmente in Room. Le query geografiche avvengono solo sul dispositivo.
-- **Conseguenze:** Privacy totale, funzionamento offline completo, zero backend; richiede ~1 import atomico giornaliero in streaming.
+- **Conseguenze:** La ricerca delle stazioni non invia la posizione a nessuno, funzionamento offline completo, zero backend; richiede ~1 import atomico giornaliero in streaming.
 
 ## ADR-002: MapLibre Native + OpenFreeMap vs OSMDroid raster
 - **Stato:** Accettato
@@ -109,3 +109,9 @@
 - **Contesto:** Gli APK devono essere scaricabili da GitHub senza ostacolare una futura pubblicazione su Google Play. Android aggiorna un'app solo se la firma non cambia.
 - **Decisione:** Pubblicare su GitHub soltanto APK di release firmati con una chiave stabile, da usare poi anche in Play App Signing. Il workflow fallisce se la chiave manca. L'AAB resta un artifact. Nessun aggiornamento dall'interno dell'app, vietato dalle norme di Play.
 - **Conseguenze:** La chiave va creata e custodita dal proprietario (`scripts/create-signing-key.sh`). Perderla impedisce ogni aggiornamento. Gli APK di debug della CI servono solo ai test, perché la loro firma cambia a ogni esecuzione.
+
+## ADR-019: Numero di versione calcolato dai commit
+- **Stato:** Accettato
+- **Contesto:** Versione e `versionCode` si aggiornavano a mano, con il rischio di dimenticarli o di scegliere un incremento sbagliato.
+- **Decisione:** `scripts/bump-version.sh` ricava l'incremento dai Conventional Commits che toccano file destinati all'APK. Uno script locale, senza nuove dipendenze. Commit, tag e push restano manuali.
+- **Conseguenze:** Il tipo del commit deve essere corretto. Le modifiche ai soli documenti non generano versioni. Il livello si può forzare con un argomento.

@@ -12,7 +12,7 @@
   - `domain/` — modelli (`model/`), utilità matematiche/geografiche (`util/`), use case (`usecase/`).
   - `ui/` — design system (`theme/`), componenti vettoriali (`components/`), schermate (`explore/`, `detail/`, `favorites/`, `settings/`, `onboarding/`, `navigation/`).
 - `app/src/test/java/io/github/fralaltro_ai/appieno/` — unit test JVM (parser CSV, normalizzatore, Haversine, convenienza, filtri/regola GPL).
-- `scripts/` — `setup-dev-env.sh`, `teardown-dev-env.sh`, `build-and-install.sh`.
+- `scripts/` — `setup-dev-env.sh`, `teardown-dev-env.sh`, `build-and-install.sh`, `bump-version.sh`, `create-signing-key.sh`.
 - `docs/` — `ARCHITECTURE.md`, `DECISIONS.md`, `DEVELOPMENT.md`, `RELEASE_GUIDE.md`, `COMPLIANCE_AND_LICENSES.md`.
 - `fastlane/metadata/android/` (`it-IT`, `en-US`, `fr-FR`) — metadati per F-Droid / IzzyOnDroid / store.
 - `.github/workflows/` — `ci.yml` (test/lint/debug APK) e `release.yml` (tag `v*.*.*`, APK/AAB, SHA256SUMS, GitHub Release).
@@ -53,13 +53,13 @@ source .local/env.sh
 ## Vincoli Architetturali & Privacy (Non Negoziabili)
 1. **Zero Backend & Zero API Key:** nessun server proprietario, nessun login, nessun token.
 2. **Zero Google Play Services / Analytics / Crashlytics / Pubblicità:** usa esclusivamente `LocationManager` / `LocationManagerCompat` nativo Android.
-3. **Posizione:** le coordinate GPS restano sul dispositivo, tranne partenza e arrivo inviati a OSRM quando l'utente chiede un percorso. Mai scriverle nei log.
+3. **Posizione:** le coordinate GPS restano sul dispositivo, tranne la zona della mappa richiesta a OpenFreeMap (all'apertura centrata sul GPS) e partenza e arrivo inviati a OSRM quando l'utente chiede un percorso. Mai scriverle nei log.
 4. **Unico traffico di rete ammesso:**
    - CSV ufficiali MIMIT (`anagrafica_impianti_attivi.csv`, `prezzo_alle_8.csv`) via HTTPS.
    - Tile vettoriali OpenFreeMap (`tiles.openfreemap.org`).
    - On-demand su azione esplicita: scheda live singolo impianto via `idImpianto` (`carburanti.mise.gov.it/ospzApi/...`) e geocoding Photon (`photon.komoot.io`).
    - Percorsi OSRM (`router.project-osrm.org`), massimo una richiesta al secondo, e suggerimenti Photon durante la digitazione: solo nel percorso, solo dopo l'avviso mostrato al primo uso e, per i suggerimenti, solo se attivati nelle Impostazioni (spenti all'inizio).
-   - App gratuita e senza pubblicità: il server OSRM pubblico non ammette usi commerciali.
+   - App gratuita e senza pubblicità: i termini FOSSGIS ammettono l'uso commerciale del server OSRM solo se non è parte sostanziale dell'offerta.
 5. **Sicurezza build FOSS:** `android:allowBackup="false"`, `dependenciesInfo { includeInApk = false; includeInBundle = false }`, nessun segreto/keystore nel repository.
 6. **UI solo vettoriale:** zero immagini raster/AI, zero gradienti neon, zero glassmorphism, zero emoji come icone UI. Palette editoriale stradale Material 3 con `fontFeatureSettings = "tnum"` sui prezzi.
 
@@ -68,6 +68,9 @@ source .local/env.sh
 - DI manuale tramite `AppContainer` (unico annotation processor: KSP per Room).
 - Testi utente solo nelle risorse, sempre in inglese (`values`), italiano e francese; codice, commenti tecnici e commit in inglese.
 - Regola GPL Italia obbligatoria: se il filtro servizio è `SELF_ONLY` e il carburante attivo è `GPL`, applicare automaticamente `SERVED_ONLY` con avviso informativo `GPL: solo servito`.
+
+## Versioni
+Il numero lo calcola `./scripts/bump-version.sh` dai commit dopo l'ultimo tag: `feat:` incrementa minor, ogni altra modifica all'app patch, `!` o `BREAKING CHANGE:` major (minor prima di 1.0.0). `versionCode` cresce sempre di 1. Mai modificare i due valori a mano. Regole complete in `docs/RELEASE_GUIDE.md`, sezione 4.
 
 ## Regola di Documentazione Autoprogressiva (Obbligatoria)
 Ogni modifica a contratti dati, dipendenze, architettura, schermate o flussi di rilascio **deve** aggiornare nello stesso ciclo di lavoro:

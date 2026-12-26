@@ -178,7 +178,7 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Quale carburante usi?</string>
-    <string name="onboarding_privacy">Nessun account, nessuna pubblicità, nessun tracciamento. La posizione resta sul telefono, tranne quando chiedi un percorso.</string>
+    <string name="onboarding_privacy">Nessun account, nessuna pubblicità, nessun tracciamento. La posizione non viene salvata né inviata allo sviluppatore. OpenFreeMap riceve la zona della mappa che guardi, che all\'apertura può essere quella intorno a te. Se chiedi un percorso, partenza e arrivo vanno al server che lo calcola.</string>
     <string name="onboarding_skip">Salta</string>
     <string name="onboarding_start">Inizia</string>
 
@@ -186,7 +186,7 @@
     <string name="about_title">Privacy, fonti e licenze</string>
     <string name="about_note">Da dove vengono i dati e che cosa esce dal telefono</string>
     <string name="about_data_title">Prezzi dei carburanti</string>
-    <string name="about_data_body">Prezzi e impianti vengono dagli open data del Ministero delle Imprese e del Made in Italy (MIMIT), pubblicati con licenza IODL 2.0. Li comunicano i gestori. APPieno è un\'app indipendente: non è affiliata al ministero né ad altri enti pubblici.</string>
+    <string name="about_data_body">Prezzi e impianti vengono dagli open data del Ministero delle Imprese e del Made in Italy (MIMIT), pubblicati con licenza IODL 2.0. Li comunicano i gestori. Il file del ministero riporta i prezzi in vigore alle 8 del giorno prima della pubblicazione. APPieno è un\'app indipendente: non è affiliata al ministero né ad altri enti pubblici.</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy_body">Non ci sono account, pubblicità o tracciamento. La ricerca intorno a te avviene sul telefono. Quando chiedi un percorso, le coordinate di partenza e arrivo vanno al server OSRM. Quando cerchi un indirizzo, il testo va a Photon. La mappa scarica le tessere della zona che guardi. Come ogni sito, questi servizi vedono il tuo indirizzo IP.</string>
     <string name="about_maps_title">Mappe, indirizzi e percorsi</string>

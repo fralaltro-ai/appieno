@@ -48,6 +48,8 @@ private val SECTIONS = listOf(
         R.string.about_maps_title,
         R.string.about_maps_body,
         "© OpenStreetMap contributors" to "https://www.openstreetmap.org/copyright",
+        // Required by the FOSSGIS terms of use.
+        "OpenStreetMap: fix the map" to "https://www.openstreetmap.org/fixthemap",
         "OpenFreeMap" to "https://openfreemap.org",
         "© OpenMapTiles" to "https://www.openmaptiles.org",
         "Photon" to "https://photon.komoot.io",
@@ -59,6 +61,7 @@ private val SECTIONS = listOf(
         R.string.about_license_title,
         R.string.about_license_body,
         "GNU GPL 3.0" to "https://www.gnu.org/licenses/gpl-3.0.html",
+        "Third-party notices" to "$SOURCE_CODE_URL/blob/main/app/src/main/assets/THIRD_PARTY_NOTICES.txt",
         "GitHub" to SOURCE_CODE_URL
     )
 )

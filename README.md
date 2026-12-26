@@ -11,6 +11,8 @@
   <img src="fastlane/metadata/android/it-IT/images/phoneScreenshots/5.png" width="24%" alt="Lo stesso percorso con il tema scuro">
 </p>
 
+*Mappe: OpenFreeMap © OpenMapTiles, dati © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). L'elenco mostra dati dimostrativi.*
+
 ## Che cosa fa
 - Benzina, gasolio, GPL e metano su mappa ed elenco, con ordinamento per prezzo, distanza, costo totale o data.
 - **Stazioni lungo il percorso** dalla tua posizione a qualsiasi destinazione, entro 1, 2 o 5 km.
@@ -25,14 +27,14 @@ Richiede Android 8.0 o successivo. Non usa Google Play Services né chiavi API.
 L'APK firmato è nella pagina [Releases](https://github.com/fralaltro-ai/appieno/releases/latest). Android chiede di autorizzare l'installazione dal browser. Per gli aggiornamenti basta installare la versione nuova sopra quella vecchia: preferiti e impostazioni restano. `SHA256SUMS.txt` permette di controllare che il file sia integro.
 
 ## Da sapere
-- I prezzi li comunicano i gestori al ministero e il file esce una volta al giorno. **Vale sempre il prezzo esposto alla pompa.**
+- I prezzi li comunicano i gestori al ministero e il file esce una volta al giorno, con i prezzi in vigore alle 8 del giorno prima. **Vale sempre il prezzo esposto alla pompa.**
 - Alcune stazioni hanno una posizione sbagliata già nei dati del ministero. Controlla il comune indicato.
 - La distanza dal percorso è in linea d'aria: in autostrada una stazione può trovarsi sull'altra carreggiata.
 - Mappe, indirizzi e percorsi dipendono da servizi pubblici gratuiti, senza garanzia di continuità.
 - APPieno è un'app indipendente, non affiliata al ministero né ad altri enti pubblici.
 
 ## Privacy
-La ricerca intorno a te avviene sul telefono. La posizione esce solo quando chiedi un percorso, verso il server che lo calcola. Dettagli in [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+La ricerca intorno a te avviene sul telefono. La posizione non viene salvata né inviata allo sviluppatore. OpenFreeMap riceve la zona della mappa che guardi, che all'apertura può essere quella intorno a te. Se chiedi un percorso, partenza e arrivo vanno al server che lo calcola. Dettagli in [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
 
 ## Compilare
 Servono JDK 17 o 21, `curl`, `unzip` e `git`; Android Studio non è necessario.
@@ -51,6 +53,10 @@ Altri dettagli: [sviluppo](docs/DEVELOPMENT.md), [architettura](docs/ARCHITECTUR
 - **Mappe:** [OpenFreeMap](https://openfreemap.org), [© OpenMapTiles](https://www.openmaptiles.org), dati [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) con licenza ODbL.
 - **Indirizzi:** [Photon](https://photon.komoot.io) di komoot.
 - **Percorsi:** [OSRM](https://project-osrm.org) su server [FOSSGIS](https://routing.openstreetmap.de/about.html).
+- **Errori della mappa:** si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
+
+## Contatti
+[fralaltrodev@gmail.com](mailto:fralaltrodev@gmail.com). Per problemi e proposte vedi [come contribuire](CONTRIBUTING.md).
 
 ## Licenza
-Codice con licenza [GNU GPL 3.0](LICENSE). Librerie di terze parti in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Copyright (C) 2026 fralaltro-ai. Codice con licenza [GNU GPL, solo versione 3](LICENSE) (`SPDX-License-Identifier: GPL-3.0-only`), senza alcuna garanzia. Librerie di terze parti in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

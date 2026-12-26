@@ -5,6 +5,23 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+### Added
+- **Avvisi di licenza nell'APK:** `THIRD_PARTY_NOTICES.txt` e il testo della GPL, con un link nella schermata legale.
+- **Attribuzione della mappa sempre leggibile**, senza toccare l'icona (i).
+- Link per segnalare gli errori della mappa, chiesto dai termini FOSSGIS.
+- Informativa sulla privacy in francese.
+- Email di contatto in README, informativa, sicurezza e descrizioni degli store.
+- `scripts/bump-version.sh` calcola la nuova versione dai commit.
+
+### Changed
+- Licenza precisata: `GPL-3.0-only`, copyright `fralaltro-ai`.
+- Schermate di elenco e dettaglio con distributori e prezzi inventati.
+
+### Fixed
+- **Privacy:** corretta la frase secondo cui la posizione esce solo con un percorso. Anche la zona della mappa, che all'apertura può essere quella intorno a te, arriva a OpenFreeMap.
+- **Data dei prezzi:** i testi dicono ora che il file riporta i prezzi in vigore alle 8 del giorno prima.
+- Documenti: termini FOSSGIS, requisiti di F-Droid e IzzyOnDroid, bozza Data Safety e avviso sulla chiave di firma.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

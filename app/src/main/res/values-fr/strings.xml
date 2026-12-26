@@ -178,7 +178,7 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Quel carburant utilisez-vous ?</string>
-    <string name="onboarding_privacy">Pas de compte, pas de publicité, pas de suivi. Votre position reste sur le téléphone, sauf quand vous demandez un itinéraire.</string>
+    <string name="onboarding_privacy">Pas de compte, pas de publicité, pas de suivi. Votre position n\'est ni enregistrée ni envoyée au développeur. OpenFreeMap reçoit la zone de la carte affichée, qui peut être celle autour de vous à l\'ouverture. Si vous demandez un itinéraire, le départ et l\'arrivée vont au serveur qui le calcule.</string>
     <string name="onboarding_skip">Passer</string>
     <string name="onboarding_start">Commencer</string>
 
@@ -186,7 +186,7 @@
     <string name="about_title">Confidentialité, sources et licences</string>
     <string name="about_note">D\'où viennent les données et ce qui quitte le téléphone</string>
     <string name="about_data_title">Prix des carburants</string>
-    <string name="about_data_body">Les prix et les stations proviennent des données ouvertes du ministère italien des Entreprises et du Made in Italy (MIMIT), publiées sous licence IODL 2.0. Ils sont communiqués par les exploitants. APPieno est une application indépendante, sans lien avec le ministère ni avec un organisme public.</string>
+    <string name="about_data_body">Les prix et les stations proviennent des données ouvertes du ministère italien des Entreprises et du Made in Italy (MIMIT), publiées sous licence IODL 2.0. Ils sont communiqués par les exploitants. Le fichier du ministère indique les prix en vigueur à 8 h la veille de sa publication. APPieno est une application indépendante, sans lien avec le ministère ni avec un organisme public.</string>
     <string name="about_privacy_title">Confidentialité</string>
     <string name="about_privacy_body">Il n\'y a ni compte, ni publicité, ni suivi. La recherche autour de vous se fait sur le téléphone. Quand vous demandez un itinéraire, les coordonnées de départ et d\'arrivée sont envoyées au serveur OSRM. Quand vous cherchez une adresse, le texte est envoyé à Photon. La carte télécharge les tuiles de la zone affichée. Comme tout site, ces services voient votre adresse IP.</string>
     <string name="about_maps_title">Cartes, adresses et itinéraires</string>

@@ -1,6 +1,6 @@
 # Licenze di Terze Parti — APPieno
 
-Elenco delle librerie dichiarate in `gradle/libs.versions.toml` e relative licenze open source.
+Elenco delle librerie dichiarate in `gradle/libs.versions.toml` e relative licenze open source. I testi completi e gli avvisi di copyright sono in [THIRD_PARTY_NOTICES.txt](app/src/main/assets/THIRD_PARTY_NOTICES.txt), incluso nell'APK.
 
 | Libreria / Artefatto | Versione | Licenza | Note |
 |---|---|---|---|
@@ -18,14 +18,26 @@ Elenco delle librerie dichiarate in `gradle/libs.versions.toml` e relative licen
 | `org.conscrypt:conscrypt-android` | `2.10.0` | Apache-2.0 (include BoringSSL) | TLS 1.3 su Android 8 e 9 |
 | `com.squareup.okhttp3:okhttp` | `4.12.0` | Apache-2.0 | Client HTTP leggero |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.9.0` | Apache-2.0 | Coroutine Kotlin |
-| `org.maplibre.gl:android-sdk` | `11.8.0` | BSD-2-Clause | Rendering mappe vettoriali |
+| `org.maplibre.gl:android-sdk` | `11.8.0` | BSD-2-Clause, con parti di terzi | Rendering mappe vettoriali |
 | `junit:junit` *(solo test)* | `4.13.2` | EPL-1.0 | Unit test JVM |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-test` *(solo test)* | `1.9.0` | Apache-2.0 | Test coroutine |
-| `org.json:json` *(solo test)* | `20240303` | JSON License | Parsing JSON nei test JVM |
+| `org.json:json` *(solo test)* | `20240303` | Pubblico dominio | Parsing JSON nei test JVM |
+
+### Dipendenze transitive nell'APK
+| Libreria | Licenza |
+|---|---|
+| Altri moduli `androidx.*` | Apache-2.0 |
+| Kotlin stdlib, `kotlinx-serialization-core`, JetBrains annotations | Apache-2.0 |
+| Okio, Gson, Timber, Guava `listenablefuture` | Apache-2.0 |
+| MapLibre Gestures `0.0.3` | BSD-2-Clause, con parti di terzi |
+| MapLibre Java (GeoJSON, Turf) `6.0.1` | MIT nel repository, Apache-2.0 nel POM |
+| Public Suffix List, dentro OkHttp | MPL-2.0 |
+
+Tutte sono compatibili con la GPL-3.0. Quando cambi una versione, aggiorna anche `THIRD_PARTY_NOTICES.txt`.
 
 ## Servizi Open Data & Dati Cartografici
 - **Ministero delle Imprese e del Made in Italy — Osservaprezzi Carburanti**: Italian Open Data License v2.0 (IODL 2.0).
 - **OpenStreetMap**: Open Database License (ODbL). `© OpenStreetMap contributors`.
 - **OpenFreeMap**: tessere vettoriali pubbliche senza chiave. Attribuzione: OpenFreeMap, © OpenMapTiles, dati OpenStreetMap.
 - **Photon (komoot)**: ricerca di indirizzi su dati OpenStreetMap, uso equo.
-- **OSRM su server FOSSGIS**: calcolo dei percorsi su dati OpenStreetMap, uso ragionevole e non commerciale.
+- **OSRM su server FOSSGIS**: calcolo dei percorsi su dati OpenStreetMap, uso equo secondo i [termini FOSSGIS](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/). L'uso commerciale è ammesso solo se il servizio non è parte sostanziale dell'offerta.

@@ -4,6 +4,7 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -191,6 +193,20 @@ fun ExploreScreen(
                     modifier = Modifier.fillMaxSize()
                 )
 
+                // Credit readable without a tap, as the OSMF guidelines ask. The (i) of the map stays beside it.
+                val uriHandler = LocalUriHandler.current
+                Text(
+                    text = "OpenFreeMap © OpenMapTiles © OpenStreetMap contributors",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = 40.dp, top = 8.dp, end = 8.dp)
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f), MaterialTheme.shapes.extraSmall)
+                        .clickable { runCatching { uriHandler.openUri("https://www.openstreetmap.org/copyright") } }
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                )
+
                 val movedKm = GeoMath.haversineKm(
                     state.mapCenter.lat,
                     state.mapCenter.lon,
@@ -204,8 +220,8 @@ fun ExploreScreen(
                         },
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            // Side space for the map attribution, even with very large text.
-                            .padding(top = 12.dp, start = 48.dp, end = 48.dp)
+                            // Below the map attribution.
+                            .padding(top = 40.dp, start = 48.dp, end = 48.dp)
                     ) {
                         Text(stringResource(R.string.search_this_area))
                     }

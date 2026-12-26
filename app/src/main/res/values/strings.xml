@@ -179,7 +179,7 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Which fuel do you use?</string>
-    <string name="onboarding_privacy">No account, no ads, no tracking. Your location stays on the phone, except when you ask for a route.</string>
+    <string name="onboarding_privacy">No account, no ads, no tracking. Your location is neither stored nor sent to the developer. OpenFreeMap receives the map area you view, which on opening can be the one around you. If you ask for a route, departure and destination go to the server that calculates it.</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_start">Start</string>
 
@@ -187,7 +187,7 @@
     <string name="about_title">Privacy, sources and licences</string>
     <string name="about_note">Where the data comes from and what leaves the phone</string>
     <string name="about_data_title">Fuel prices</string>
-    <string name="about_data_body">Prices and stations come from the open data of the Italian Ministry of Enterprises and Made in Italy (MIMIT), published under the IODL 2.0 licence. Station operators report them. APPieno is an independent app: it is not affiliated with the ministry or with any public body.</string>
+    <string name="about_data_body">Prices and stations come from the open data of the Italian Ministry of Enterprises and Made in Italy (MIMIT), published under the IODL 2.0 licence. Station operators report them. The ministry\'s file lists the prices in force at 8 am on the day before it is published. APPieno is an independent app: it is not affiliated with the ministry or with any public body.</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy_body">There is no account, advertising or tracking. Searches near you are worked out on the phone. When you ask for a route, the coordinates of departure and destination go to the OSRM server. When you search an address, its text goes to Photon. Map tiles are requested for the area you are viewing. Like any website, these services see your IP address.</string>
     <string name="about_maps_title">Maps, addresses and routes</string>

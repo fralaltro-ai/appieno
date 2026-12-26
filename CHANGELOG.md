@@ -5,6 +5,8 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-26
+
 ### Added
 - **Avvisi di licenza nell'APK:** `THIRD_PARTY_NOTICES.txt` e il testo della GPL, con un link nella schermata legale.
 - **Attribuzione della mappa sempre leggibile**, senza toccare l'icona (i).

@@ -30,6 +30,8 @@
 - Vedere [PRIVACY_POLICY.md](../PRIVACY_POLICY.md).
 - Nessuna raccolta, trasmissione o profilazione verso server dello sviluppatore.
 - Posizione elaborata sul dispositivo tramite `LocationManager`, tranne la zona della mappa richiesta a OpenFreeMap, che all'apertura è centrata sul GPS se c'è il permesso, e partenza e arrivo inviati a OSRM quando l'utente chiede un percorso; nessun log di coordinate nelle build release.
+- Permesso chiesto una sola volta, alla prima apertura di Esplora, dopo la spiegazione nell'onboarding. Dopo un rifiuto l'app non lo chiede più da sola.
+- Senza permesso, l'ultima zona cercata a mano sulla mappa resta solo sul telefono (DataStore) e si cancella quando arriva il permesso. Non deriva mai dal GPS.
 - `android:allowBackup="false"` e `data_extraction_rules.xml` configurati per evitare backup cloud involontari.
 
 ## 5. Sicurezza alla Guida

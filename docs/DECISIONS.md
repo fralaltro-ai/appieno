@@ -134,3 +134,22 @@
 - **Contesto:** Mappa ed elenco si escludevano a vicenda e i controlli stavano in alto.
 - **Decisione:** Mappa da bordo a bordo e pannello trascinabile. L'altezza del pannello chiuso segue il suo contenuto, fino al 60% dello schermo, così regge anche testi molto grandi. Il pannello si apre anche con un pulsante e si chiude con Indietro. La mappa riceve come margine l'area coperta, quindi posizione e percorso restano visibili.
 - **Conseguenze:** Il dettaglio è un foglio sopra il pannello, che conserva il punto dell'elenco. Data del file MIMIT e avviso sul prezzo alla pompa stanno nel pannello chiuso.
+
+## ADR-023: Mappa da sola con barra dei dati
+- **Stato:** Accettato (completa ADR-022)
+- **Contesto:** Il pannello si apriva sull'elenco ma non si poteva abbassare: la mappa non aveva mai tutto lo schermo.
+- **Decisione:** Il pannello ha tre posizioni: elenco, riepilogo e solo mappa. Nella terza resta una barra sottile con maniglia, data MIMIT e avviso sul prezzo alla pompa, perché i prezzi sono ancora sulla mappa. Un pulsante fa lo stesso per chi non può trascinare. Il pannello torna da solo con un punto scelto, un percorso o una ricerca senza risultati. Se il riepilogo non entra nello schermo, la data passa in cima.
+- **Conseguenze:** Material 3 `1.4.0` scambia per un trascinamento un cambio di altezza oltre 56 dp. `ExploreScreen` legge quindi la posizione prima che la nuova altezza sia applicata e la ripristina.
+
+## ADR-024: Permesso all'avvio e ricerca nella zona inquadrata
+- **Stato:** Accettato
+- **Contesto:** La posizione si chiedeva solo dal pulsante di centratura. Fino ad allora l'app mostrava i prezzi entro 10 km da Roma, e "Cerca in questa zona" ignorava ciò che era inquadrato.
+- **Decisione:** Chiedere il permesso una volta, alla prima apertura di Esplora, dopo una frase nell'onboarding. Senza posizione si mostra l'Italia, senza prezzi, e si cerca nel rettangolo inquadrato, fino a 150 km di diagonale. L'ultima zona cercata a mano si salva sul telefono e si cancella quando arriva il permesso. Fra raggio e rettangolo vale l'ultima scelta.
+- **Alternative scartate:** La ricerca automatica a ogni spostamento cambia elenco e prezzo minimo senza che nessuno lo chieda. Salvare l'ultima posizione GPS contraddice l'informativa.
+- **Conseguenze:** Dopo due rifiuti Android non mostra più la finestra: l'app lo riconosce e porta alle impostazioni. Data Safety non cambia, perché la zona non lascia il telefono.
+
+## ADR-025: Copertura limitata all'Italia
+- **Stato:** Accettato
+- **Contesto:** I dati del ministero riguardano solo l'Italia, ma la mappa scorreva su tutto il mondo e una zona estera sembrava senza risultati per colpa dei filtri.
+- **Decisione:** Il centro della mappa resta entro 1° di latitudine e 1,5° di longitudine dall'area coperta. Lo zoom minimo inquadra l'Italia intera. Oltre confine la mappa si vede, senza prezzi, e i percorsi possono partire dall'estero. I valori stanno solo in `domain/util/Coverage.kt`.
+- **Conseguenze:** Per aggiungere un Paese servono una fonte di dati, il suo parser e un'area nuova. Nessuna struttura per più Paesi finché non ce n'è un secondo.

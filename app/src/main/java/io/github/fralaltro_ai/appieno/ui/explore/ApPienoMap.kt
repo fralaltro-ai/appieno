@@ -31,6 +31,8 @@ import io.github.fralaltro_ai.appieno.domain.model.ActiveRoute
 import io.github.fralaltro_ai.appieno.domain.model.PriceTier
 import io.github.fralaltro_ai.appieno.domain.model.RoutePoint
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
+import io.github.fralaltro_ai.appieno.domain.util.BoundingBox
+import io.github.fralaltro_ai.appieno.domain.util.Coverage
 import io.github.fralaltro_ai.appieno.ui.components.Formatters
 import io.github.fralaltro_ai.appieno.ui.components.appLocale
 import io.github.fralaltro_ai.appieno.ui.currentLanguage
@@ -76,6 +78,11 @@ private const val LAYER_STATION_DOT = "station-dot-layer"
 private const val LAYER_STATION_PIN = "station-pin-layer"
 private const val TOUCH_REACH_DP = 16f
 private const val SHEET_SETTLE_MILLIS = 200L
+private const val SHEET_SLIDE_MILLIS = 250
+private const val MOVE_MILLIS = 450
+
+/** On a very low screen the whole of Italy would need a map of half the world. */
+private const val LOWEST_ZOOM = 3.5
 
 private const val PLACES_SOURCE_ID = "places-source"
 private const val LAYER_USER_HALO = "user-halo-layer"
@@ -90,11 +97,11 @@ private const val STYLE_DARK = "https://tiles.openfreemap.org/styles/dark"
 @Composable
 fun ApPienoMap(
     stations: List<StationWithPrice>,
-    targetCenter: MapCenter,
+    target: MapTarget,
     moveCameraToken: Int,
     onStationClick: (Long) -> Unit,
     camera: MapCameraMemory,
-    onCameraIdle: (MapCenter) -> Unit,
+    onCameraIdle: (MapViewport) -> Unit,
     onLongPress: (RoutePoint) -> Unit,
     userLocation: RoutePoint?,
     destination: RoutePoint?,
@@ -162,7 +169,10 @@ fun ApPienoMap(
     val bottomPx = with(LocalDensity.current) { coveredArea.calculateBottomPadding().roundToPx() }
     LaunchedEffect(mapLibreMap, topPx, bottomPx) {
         val map = mapLibreMap ?: return@LaunchedEffect
-        map.setPadding(0, topPx, 0, bottomPx)
+        // The map slides together with the sheet, instead of jumping.
+        map.easeCamera(
+            CameraUpdateFactory.paddingTo(0.0, topPx.toDouble(), 0.0, bottomPx.toDouble()), SHEET_SLIDE_MILLIS
+        )
         val margin = (8 * density).toInt()
         map.uiSettings.setAttributionMargins(margin, topPx + margin, margin, margin)
     }
@@ -194,20 +204,34 @@ fun ApPienoMap(
         updatePlacesGeoJson(style, userLocation, destination)
     }
 
-    LaunchedEffect(mapLibreMap, moveCameraToken) {
+    // New results also resize the sheet, and new padding stops a running animation. A change during these
+    // effects starts them again: a move counts as done only when it is over.
+    LaunchedEffect(mapLibreMap, moveCameraToken, topPx, bottomPx) {
         val map = mapLibreMap ?: return@LaunchedEffect
+        delay(SHEET_SETTLE_MILLIS + SHEET_SLIDE_MILLIS)
+        // Never above the zoom in use, which would move the map by itself when the sheet changes.
+        val wholeItaly = map.cameraFor(Coverage.ITALY, topPx, bottomPx)?.zoom ?: LOWEST_ZOOM
+        val lowest = minOf(wholeItaly, map.minZoomLevel.takeIf { it > 0.0 } ?: wholeItaly, map.cameraPosition.zoom)
+        map.setMinZoomPreference(lowest.coerceAtLeast(LOWEST_ZOOM))
+
         if (moveCameraToken == camera.handledMoveToken) return@LaunchedEffect
+        val position = when (target) {
+            is MapTarget.Place -> target.center.toCameraPosition()
+            is MapTarget.Area -> map.cameraFor(target.box, topPx, bottomPx)
+        }
+        if (position != null) {
+            map.animateCamera(CameraUpdateFactory.newCameraPosition(position), MOVE_MILLIS)
+            delay(MOVE_MILLIS.toLong())
+        }
         camera.handledMoveToken = moveCameraToken
-        map.animateCamera(CameraUpdateFactory.newCameraPosition(targetCenter.toCameraPosition()), 450)
     }
 
     LaunchedEffect(mapLibreMap, fitRouteBoundsToken, topPx, bottomPx) {
         val map = mapLibreMap ?: return@LaunchedEffect
         if (fitRouteBoundsToken == camera.handledFitToken) return@LaunchedEffect
-        // The route also resizes the sheet, and new padding stops a running animation: a change restarts this wait.
-        delay(SHEET_SETTLE_MILLIS)
-        camera.handledFitToken = fitRouteBoundsToken
-        val points = route?.points ?: return@LaunchedEffect
+        delay(SHEET_SETTLE_MILLIS + SHEET_SLIDE_MILLIS)
+        // Of a route from abroad, the part that the map can reach.
+        val points = route?.points.orEmpty().filter { Coverage.MAP_CENTER.contains(it.lat, it.lon) }
         val bounds = LatLngBounds.Builder()
         points.forEach { bounds.include(LatLng(it.lat, it.lon)) }
         // This padding replaces the one of the map: it must include the covered area too.
@@ -217,8 +241,10 @@ fun ApPienoMap(
             val update = CameraUpdateFactory.newLatLngBounds(
                 bounds.build(), margin, topPx + margin, margin, bottomPx + margin
             )
-            map.animateCamera(update, 500)
+            map.animateCamera(update, MOVE_MILLIS)
         }
+        delay(MOVE_MILLIS.toLong())
+        camera.handledFitToken = fitRouteBoundsToken
     }
 
     AndroidView(
@@ -232,13 +258,13 @@ fun ApPienoMap(
                 map.uiSettings.isRotateGesturesEnabled = false
                 // Before the position, which would otherwise be centred under the sheet.
                 map.setPadding(0, topPx, 0, bottomPx)
-                map.cameraPosition = (camera.camera ?: targetCenter).toCameraPosition()
+                map.setLatLngBoundsForCameraTarget(Coverage.MAP_CENTER.toLatLngBounds())
+                map.cameraPosition = (camera.viewport?.center ?: ITALY_CENTER).toCameraPosition()
 
                 map.addOnCameraIdleListener {
-                    val target = map.cameraPosition.target ?: return@addOnCameraIdleListener
-                    val center = MapCenter(target.latitude, target.longitude, map.cameraPosition.zoom)
-                    camera.camera = center
-                    latestOnCameraIdle(center)
+                    val viewport = map.viewport() ?: return@addOnCameraIdleListener
+                    camera.viewport = viewport
+                    latestOnCameraIdle(viewport)
                 }
 
                 map.addOnMapLongClickListener { point ->
@@ -281,6 +307,32 @@ fun ApPienoMap(
 
 private fun MapCenter.toCameraPosition(): CameraPosition =
     CameraPosition.Builder().target(LatLng(lat, lon)).zoom(zoom).build()
+
+// Near Rome: the middle of the covered box is in the sea, and zooming in would show only water.
+private val ITALY_CENTER = MapCenter(lat = 42.1, lon = 12.6, zoom = 4.5)
+
+private fun BoundingBox.toLatLngBounds(): LatLngBounds = LatLngBounds.from(maxLat, maxLon, minLat, minLon)
+
+/** Shows all of [box] in the part of the map that is not covered. Null while the map has no size. */
+private fun MapLibreMap.cameraFor(box: BoundingBox, topPx: Int, bottomPx: Int): CameraPosition? {
+    // This padding replaces the one of the map: it must include the covered area too.
+    val fitted = getCameraForLatLngBounds(box.toLatLngBounds(), intArrayOf(0, topPx, 0, bottomPx)) ?: return null
+    return CameraPosition.Builder().target(LatLng(box.centerLat, box.centerLon)).zoom(fitted.zoom).build()
+}
+
+private fun MapLibreMap.viewport(): MapViewport? {
+    val target = cameraPosition.target ?: return null
+    val visible = projection.getVisibleRegion(false).latLngBounds
+    return MapViewport(
+        center = MapCenter(target.latitude, target.longitude, cameraPosition.zoom),
+        box = BoundingBox(
+            minLat = visible.latitudeSouth,
+            maxLat = visible.latitudeNorth,
+            minLon = visible.longitudeWest,
+            maxLon = visible.longitudeEast
+        )
+    )
+}
 
 // Runs once on every freshly loaded style, so no source, layer or image exists yet.
 private fun setupMapLayers(style: Style, isDark: Boolean, priceColors: PriceColors, density: Float) {

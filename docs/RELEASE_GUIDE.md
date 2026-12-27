@@ -102,4 +102,6 @@ Da ricontrollare con le domande mostrate dalla console al momento della compilaz
 | Cancellazione dei dati | Lo sviluppatore non conserva dati. Quelli sul telefono si cancellano svuotando l'app |
 | Pubblicità e statistiche | Nessuna |
 
+L'ultima zona cercata a mano senza permesso resta sul telefono: non cambia le risposte, che riguardano i dati trasmessi.
+
 L'indirizzo dell'informativa è quello pubblico di `PRIVACY_POLICY.md`: funziona solo quando il repository è pubblico.

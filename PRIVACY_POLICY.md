@@ -11,7 +11,7 @@ APPieno è un'app Android open source con licenza GPL-3.0, sviluppata da `fralal
 - Se chiedi un percorso, le coordinate di partenza e arrivo vanno al server che lo calcola.
 
 ## Posizione
-Il permesso è facoltativo e vale solo mentre usi l'app. La posizione viene letta con il servizio nativo di Android (`LocationManager`), senza Google Play Services, e non viene salvata né scritta nei log. Senza permesso puoi spostare la mappa, cercare una destinazione e usare i preferiti.
+L'app chiede il permesso una volta, alla prima apertura. È facoltativo e vale solo mentre la usi. La posizione viene letta con il servizio nativo di Android (`LocationManager`), senza Google Play Services, e non viene salvata né scritta nei log. Senza permesso puoi cercare nella zona che inquadri sulla mappa, cercare una destinazione e usare i preferiti. In questo caso l'app ricorda sul telefono l'ultima zona che hai cercato sulla mappa, per ripartire da lì. La cancella quando dai il permesso.
 
 ## Servizi contattati
 Ogni servizio vede il tuo indirizzo IP, come accade con qualsiasi sito.
@@ -31,7 +31,7 @@ Quando tocchi **Indicazioni**, APPieno passa l'indirizzo o le coordinate della s
 Lo sviluppatore non riceve i dati inviati a questi servizi e non può consultarli né cancellarli. Valgono le loro informative: [komoot](https://www.komoot.com/privacy), [FOSSGIS](https://www.fossgis.de/datenschutzerklärung), [OpenFreeMap](https://openfreemap.org/privacy/).
 
 ## Dati salvati sul telefono
-Prezzi e stazioni del ministero, preferiti, impostazioni e dati del veicolo inseriti da te. Il backup di Android è disattivato. Per cancellare tutto, svuota i dati dell'app o disinstallala.
+Prezzi e stazioni del ministero, preferiti, impostazioni, dati del veicolo inseriti da te e, senza il permesso di posizione, l'ultima zona cercata sulla mappa. Il backup di Android è disattivato. Per cancellare tutto, svuota i dati dell'app o disinstallala.
 
 ## Minori
 L'app non è rivolta ai bambini e non raccoglie dati di nessuno.
@@ -56,7 +56,7 @@ APPieno is an open source Android app under the GPL-3.0 licence, developed by `f
 - If you ask for a route, the coordinates of departure and destination go to the server that calculates it.
 
 ## Location
-The permission is optional and applies only while you use the app. The location is read with Android's own service (`LocationManager`), without Google Play Services, and is neither stored nor logged. Without it you can move the map, look for a destination and use your favourites.
+The app asks for the permission once, when you first open it. It is optional and applies only while you use the app. The location is read with Android's own service (`LocationManager`), without Google Play Services, and is neither stored nor logged. Without it you can search the area you frame on the map, look for a destination and use your favourites. In that case the app remembers on the phone the last area you searched on the map, to start from there. It deletes it when you grant the permission.
 
 ## Services contacted
 Every service sees your IP address, as any website does.
@@ -76,7 +76,7 @@ When you tap **Directions**, APPieno hands the address or the coordinates of the
 The developer does not receive the data sent to these services and cannot view or delete it. Their own policies apply: [komoot](https://www.komoot.com/privacy), [FOSSGIS](https://www.fossgis.de/datenschutzerklärung), [OpenFreeMap](https://openfreemap.org/privacy/).
 
 ## Data stored on the phone
-Prices and stations from the ministry, favourites, settings and the vehicle details you enter. Android backup is turned off. To delete everything, clear the app's data or uninstall it.
+Prices and stations from the ministry, favourites, settings, the vehicle details you enter and, without the location permission, the last area you searched on the map. Android backup is turned off. To delete everything, clear the app's data or uninstall it.
 
 ## Children
 The app is not aimed at children and collects nobody's data.
@@ -101,7 +101,7 @@ APPieno est une application Android open source sous licence GPL-3.0, développ�
 - Si vous demandez un itinéraire, les coordonnées de départ et d'arrivée vont au serveur qui le calcule.
 
 ## Position
-L'autorisation est facultative et ne vaut que pendant l'utilisation de l'application. La position est lue avec le service natif d'Android (`LocationManager`), sans Google Play Services, et n'est ni enregistrée ni inscrite dans les journaux. Sans autorisation, vous pouvez déplacer la carte, chercher une destination et utiliser vos favoris.
+L'application demande l'autorisation une seule fois, à la première ouverture. Elle est facultative et ne vaut que pendant l'utilisation de l'application. La position est lue avec le service natif d'Android (`LocationManager`), sans Google Play Services, et n'est ni enregistrée ni inscrite dans les journaux. Sans autorisation, vous pouvez chercher dans la zone affichée sur la carte, chercher une destination et utiliser vos favoris. Dans ce cas, l'application garde sur le téléphone la dernière zone cherchée sur la carte, pour repartir de là. Elle l'efface quand vous donnez l'autorisation.
 
 ## Services contactés
 Chaque service voit votre adresse IP, comme n'importe quel site.
@@ -121,7 +121,7 @@ Quand vous touchez **Itinéraire** dans la fiche d'une station, APPieno transmet
 Le développeur ne reçoit pas les données envoyées à ces services et ne peut ni les consulter ni les supprimer. Leurs politiques s'appliquent : [komoot](https://www.komoot.com/privacy), [FOSSGIS](https://www.fossgis.de/datenschutzerklärung), [OpenFreeMap](https://openfreemap.org/privacy/).
 
 ## Données enregistrées sur le téléphone
-Prix et stations du ministère, favoris, réglages et données du véhicule que vous saisissez. La sauvegarde Android est désactivée. Pour tout supprimer, effacez les données de l'application ou désinstallez-la.
+Prix et stations du ministère, favoris, réglages, données du véhicule que vous saisissez et, sans l'autorisation de position, la dernière zone cherchée sur la carte. La sauvegarde Android est désactivée. Pour tout supprimer, effacez les données de l'application ou désinstallez-la.
 
 ## Mineurs
 L'application ne s'adresse pas aux enfants et ne collecte les données de personne.

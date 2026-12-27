@@ -1,6 +1,7 @@
 package io.github.fralaltro_ai.appieno.data.remote
 
 import io.github.fralaltro_ai.appieno.domain.model.GeocodingResult
+import io.github.fralaltro_ai.appieno.domain.util.Coverage
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.json.JSONObject
@@ -56,10 +57,10 @@ class PhotonGeocoder(
         return GeocodingResult(displayName = title, subtitle = subtitle, lat = lat, lon = lon)
     }
 
-    private companion object {
-        const val ITALY_BBOX = "6.6,35.4,18.6,47.1"
+    internal companion object {
+        val ITALY_BBOX = Coverage.ITALY.run { "$minLon,$minLat,$maxLon,$maxLat" }
 
         /** Photon rejects `lang=it` with HTTP 400; without it, names come in the local language. */
-        val SUPPORTED_LANGUAGES = setOf("en", "fr")
+        private val SUPPORTED_LANGUAGES = setOf("en", "fr")
     }
 }

@@ -112,6 +112,11 @@ fun FilterBottomSheet(
                 ChoiceChips(R.string.radius, RADIUS_CHOICES_KM, prefs.radiusKm, onRadiusChange) {
                     stringResource(R.string.distance_km, it)
                 }
+                Text(
+                    text = stringResource(R.string.radius_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 OutlinedTextField(
                     value = maxPriceText,
                     onValueChange = { raw ->

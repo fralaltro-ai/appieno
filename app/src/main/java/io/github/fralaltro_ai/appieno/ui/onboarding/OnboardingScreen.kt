@@ -99,10 +99,15 @@ fun OnboardingScreen(
             ) { secondary = it }
 
             Text(
+                text = stringResource(R.string.onboarding_location),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(top = 16.dp)
+            )
+            Text(
                 text = stringResource(R.string.onboarding_privacy),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 16.dp)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = stringResource(R.string.safety_note),

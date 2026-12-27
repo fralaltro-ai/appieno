@@ -1,5 +1,6 @@
-New design for the whole app, in light and dark.
-Full-screen map with a sheet you can drag: lowest price, fuel, filters and route at the bottom.
+New design, in light and dark.
+Full-screen map: drag the sheet with lowest price, filters and list up or down.
+The app asks for your location when you first open it. Without it, you search the area on the map.
+The map is limited to Italy, the only country covered.
 When prices overlap on the map, the lowest one stays visible.
-Favourites now show the date of the prices too.
 Search is no longer in Explore: look for places and stations in Route.

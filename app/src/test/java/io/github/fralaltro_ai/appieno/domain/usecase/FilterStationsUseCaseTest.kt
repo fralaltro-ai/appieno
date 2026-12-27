@@ -10,6 +10,7 @@ import io.github.fralaltro_ai.appieno.domain.model.ServiceFilter
 import io.github.fralaltro_ai.appieno.domain.model.SortMode
 import io.github.fralaltro_ai.appieno.domain.model.Station
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
+import io.github.fralaltro_ai.appieno.domain.util.BoundingBox
 import io.github.fralaltro_ai.appieno.domain.util.GeoMath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -212,5 +213,39 @@ class FilterStationsUseCaseTest {
         assertEquals(listOf(2L, 1L), result.items.map { it.station.idImpianto })
         assertEquals(15.7, result.items[0].routeKm ?: 0.0, 0.2)
         assertEquals(0.89, result.items[0].distanceKm ?: 0.0, 0.02)
+    }
+
+    @Test
+    fun `framed area replaces the radius and keeps the GPL rule`() {
+        val box = BoundingBox(minLat = 45.0, maxLat = 46.0, minLon = 9.0, maxLon = 9.5)
+        val candidates = listOf(
+            // About 45 km away: outside the radius, inside the area.
+            StationPriceCandidate(station(1, lat = 45.87), price(1, FuelCategory.GPL, 0.689, isSelf = false)),
+            // About 24 km away on the other side of the edge.
+            StationPriceCandidate(station(2, lon = 9.51), price(2, FuelCategory.GPL, 0.6, isSelf = false))
+        )
+        val prefs = UserPreferences(serviceFilter = ServiceFilter.SELF_ONLY, radiusKm = 30)
+
+        val framed = useCase.execute(candidates, prefs, centerLat, centerLon, emptySet(), now, searchBox = box)
+        assertEquals(listOf(1L), framed.items.map { it.station.idImpianto })
+        assertTrue(framed.gplSelfFallbackActive)
+
+        val around = useCase.execute(candidates, prefs, centerLat, centerLon, emptySet(), now)
+        assertEquals(listOf(2L), around.items.map { it.station.idImpianto })
+    }
+
+    @Test
+    fun `an area without stations is told apart from filters that hide them all`() {
+        val candidates = listOf(StationPriceCandidate(station(1), price(1, FuelCategory.GPL, 0.7, isSelf = false)))
+        fun find(prefs: UserPreferences, lat: Double = centerLat) =
+            useCase.execute(candidates, prefs, lat, centerLon, emptySet(), now)
+
+        val tooStrict = find(UserPreferences(maxPrice = 0.5))
+        assertTrue(tooStrict.items.isEmpty())
+        assertTrue(tooStrict.hasStationsInArea)
+
+        val elsewhere = find(UserPreferences(), lat = 47.0)
+        assertTrue(elsewhere.items.isEmpty())
+        assertFalse(elsewhere.hasStationsInArea)
     }
 }

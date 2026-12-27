@@ -1,5 +1,6 @@
-Nouveau design dans toute l'application, en clair et en sombre.
-Carte plein écran avec un panneau à faire glisser : prix minimum, carburant, filtres et itinéraire en bas.
-Si des prix se chevauchent sur la carte, le plus bas reste visible.
-La date des prix figure aussi dans les favoris.
+Nouveau design, en clair et en sombre.
+Carte plein écran : faites glisser le panneau (prix minimum, filtres, liste) vers le haut ou le bas.
+La position est demandée à la première ouverture. Sans elle, vous cherchez dans la zone affichée.
+La carte se limite à l'Italie, seul pays couvert.
+Si des prix se chevauchent, le plus bas reste visible.
 La recherche n'est plus dans Explorer : cherchez lieux et stations dans Itinéraire.

@@ -30,17 +30,22 @@ import io.github.fralaltro_ai.appieno.domain.model.SyncInfo
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
 import io.github.fralaltro_ai.appieno.domain.model.ZoneStats
 import io.github.fralaltro_ai.appieno.domain.usecase.StationPriceCandidate
+import io.github.fralaltro_ai.appieno.domain.util.BoundingBox
+import io.github.fralaltro_ai.appieno.domain.util.Coverage
 import io.github.fralaltro_ai.appieno.domain.util.GeoMath
+import io.github.fralaltro_ai.appieno.domain.util.SearchArea
 import io.github.fralaltro_ai.appieno.domain.util.resultsKey
 import io.github.fralaltro_ai.appieno.ui.currentLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,14 +56,33 @@ data class MapCenter(
     val zoom: Double = 12.5
 )
 
-enum class LocationIssue { DENIED, UNAVAILABLE }
+enum class LocationIssue {
+    DENIED,
+
+    /** Android no longer shows the request: only the settings of the phone can change it. */
+    BLOCKED,
+
+    /** Location is off for the whole phone. */
+    DISABLED,
+    UNAVAILABLE,
+    OUTSIDE_ITALY
+}
+
+/** What the map must show next. */
+sealed interface MapTarget {
+    data class Place(val center: MapCenter) : MapTarget
+    data class Area(val box: BoundingBox) : MapTarget
+}
+
+/** What the map shows now: [box] leaves out what is under the sheet. */
+data class MapViewport(val center: MapCenter, val box: BoundingBox)
 
 data class SyncFailure(val error: NetworkError, val hasCachedData: Boolean)
 
 /** Where the camera was. Outlives the map view, which theme changes and tab switches recreate. */
 class MapCameraMemory {
-    var camera: MapCenter? = null
-    var handledMoveToken = 0
+    var viewport: MapViewport? = null
+    var handledMoveToken = -1
     var handledFitToken = 0
 }
 
@@ -93,21 +117,21 @@ data class RoutePlannerState(
 
 data class ExploreUiState(
     val prefs: UserPreferences = UserPreferences(),
-    val mapCenter: MapCenter = ITALY,
+    val mapTarget: MapTarget = MapTarget.Area(Coverage.ITALY),
     val moveCameraToken: Int = 0,
-    val filterResult: FilterResult = FilterResult(
-        items = emptyList(),
-        stats = ZoneStats(0, null, null, null, null, null),
-        gplSelfFallbackActive = false,
-        availableBrands = emptyList()
-    ),
+    /** Null until the user is located or picks an area on the map. */
+    val searchArea: SearchArea? = null,
+    val filterResult: FilterResult = NO_RESULTS,
     /** Identifies the query behind [filterResult]; always published in the same update. */
     val resultsKey: String = "",
     val syncInfo: SyncInfo? = null,
     val isSyncing: Boolean = false,
     val syncFailure: SyncFailure? = null,
-    /** Last GPS position, unlike [mapCenter] which is wherever the user is searching. */
+    /** Last GPS position, unlike [searchArea] which is wherever the user is searching. */
     val userLocation: RoutePoint? = null,
+    val isLocating: Boolean = false,
+    /** The app was never allowed nor denied the location: ask for it now. */
+    val askLocation: Boolean = false,
     val locationIssue: LocationIssue? = null,
     val selectedStationDetail: StationDetail? = null,
     val liveInfo: LiveStationInfo? = null,
@@ -118,7 +142,16 @@ data class ExploreUiState(
     val planner: RoutePlannerState = RoutePlannerState()
 )
 
-private val ITALY = MapCenter(41.9028, 12.4964, 6.0)
+private val NO_RESULTS = FilterResult(
+    items = emptyList(),
+    stats = ZoneStats(0, null, null, null, null, null),
+    gplSelfFallbackActive = false,
+    availableBrands = emptyList(),
+    hasStationsInArea = false
+)
+
+/** From here a phone shows an area small enough to be searched. */
+private const val SEARCH_ZOOM = 9.0
 private const val SUGGESTION_DELAY_MS = 400L
 
 class ExploreViewModel(
@@ -130,16 +163,35 @@ class ExploreViewModel(
 
     val mapCamera = MapCameraMemory()
 
-    private val queryCenter = MutableStateFlow(ITALY)
+    private val queryArea = MutableStateFlow<SearchArea?>(null)
     private val activeRouteFlow = MutableStateFlow<ActiveRoute?>(null)
     private var plannerSearchJob: Job? = null
     private var routeJob: Job? = null
+    private var locationJob: Job? = null
+    private var hadPermission = false
     private var lastRouteOrigin: RoutePoint? = null
     private var lastRouteDestination: RouteDestination? = null
     private var initialSyncAttempted = false
 
     init {
-        observeState()
+        viewModelScope.launch {
+            // Before the first results, so that they are already the ones of the last area.
+            if (!container.locationProvider.hasLocationPermission()) startWithoutLocation()
+            observeState()
+        }
+    }
+
+    private suspend fun startWithoutLocation() {
+        val prefs = container.preferencesRepository.preferences.first()
+        prefs.lastArea?.let { box ->
+            queryArea.value = SearchArea(box.centerLat, box.centerLon, box)
+            showOnMap(MapTarget.Area(box))
+        }
+        if (!prefs.locationAsked) _uiState.update { it.copy(askLocation = true) }
+    }
+
+    private fun showOnMap(target: MapTarget) {
+        _uiState.update { it.copy(mapTarget = target, moveCameraToken = it.moveCameraToken + 1) }
     }
 
     private fun observeState() {
@@ -148,15 +200,16 @@ class ExploreViewModel(
                 container.preferencesRepository.preferences,
                 container.fuelDao.observeFavoriteIds(),
                 container.syncRepository.observeSyncInfo(),
-                queryCenter,
+                queryArea,
                 activeRouteFlow
-            ) { prefs, favIds, syncInfo, center, route ->
-                Quint(prefs, favIds.toSet(), syncInfo, center, route)
-            }.collectLatest { (prefs, favIds, syncInfo, center, route) ->
+            ) { prefs, favIds, syncInfo, area, route ->
+                Quint(prefs, favIds.toSet(), syncInfo, area, route)
+            }.collectLatest { (prefs, favIds, syncInfo, area, route) ->
                 _uiState.update {
                     it.copy(
                         prefs = prefs,
                         syncInfo = syncInfo,
+                        searchArea = area,
                         activeRoute = route
                     )
                 }
@@ -166,7 +219,7 @@ class ExploreViewModel(
                     triggerSync(force = false)
                 }
 
-                refreshStations(prefs, favIds, center, route)
+                refreshStations(prefs, favIds, area, route)
             }
         }
     }
@@ -174,15 +227,15 @@ class ExploreViewModel(
     private suspend fun refreshStations(
         prefs: UserPreferences,
         favoriteIds: Set<Long>,
-        center: MapCenter,
+        area: SearchArea?,
         activeRoute: ActiveRoute?
     ) {
-        val result = withContext(Dispatchers.IO) {
-            val box = if (activeRoute != null) {
-                GeoMath.polylineBoundingBox(activeRoute.points, activeRoute.corridorKm)
-            } else {
-                GeoMath.boundingBox(center.lat, center.lon, prefs.radiusKm.toDouble())
-            }
+        val box = when {
+            activeRoute != null -> GeoMath.polylineBoundingBox(activeRoute.points, activeRoute.corridorKm)
+            area != null -> area.box ?: GeoMath.boundingBox(area.lat, area.lon, prefs.radiusKm.toDouble())
+            else -> null
+        }
+        val result = if (box == null) NO_RESULTS else withContext(Dispatchers.IO) {
             val rows = container.fuelDao.getStationsWithPricesInBounds(
                 minLat = box.minLat,
                 maxLat = box.maxLat,
@@ -219,17 +272,19 @@ class ExploreViewModel(
             container.filterStationsUseCase.execute(
                 candidates = candidates,
                 prefs = prefs,
-                centerLat = center.lat,
-                centerLon = center.lon,
+                // Only the distance from the route counts when there is one.
+                centerLat = area?.lat ?: box.centerLat,
+                centerLon = area?.lon ?: box.centerLon,
                 favoriteIds = favoriteIds,
                 routeLine = activeRoute?.line,
-                routeCorridorKm = activeRoute?.corridorKm ?: 0.0
+                routeCorridorKm = activeRoute?.corridorKm ?: 0.0,
+                searchBox = area?.box
             )
         }
         _uiState.update {
             it.copy(
                 filterResult = result,
-                resultsKey = resultsKey(prefs, center.lat, center.lon, activeRoute)
+                resultsKey = resultsKey(prefs, area, activeRoute)
             )
         }
     }
@@ -254,41 +309,75 @@ class ExploreViewModel(
         }
     }
 
+    /** The screen is in front again, maybe after a visit to the settings of the phone. */
+    fun onResume() {
+        val hasPermission = container.locationProvider.hasLocationPermission()
+        val isNew = hasPermission && !hadPermission
+        hadPermission = hasPermission
+        if (isNew) viewModelScope.launch { container.preferencesRepository.setLastArea(null) }
+        if (_uiState.value.isLocating) return
+        if (isNew || (hasPermission && _uiState.value.locationIssue == LocationIssue.DISABLED)) {
+            requestCurrentLocation(onOpen = true)
+        }
+    }
+
+    fun onLocationAsked() {
+        _uiState.update { it.copy(askLocation = false) }
+        viewModelScope.launch { container.preferencesRepository.setLocationAsked() }
+    }
+
     /** With [onOpen] nobody asked to move: a route or an area chosen in the meantime wins. */
     fun requestCurrentLocation(onOpen: Boolean = false) {
-        viewModelScope.launch {
-            val centerBefore = queryCenter.value
+        val previous = locationJob
+        locationJob = viewModelScope.launch {
+            previous?.cancelAndJoin()
+            val areaBefore = queryArea.value
             val location = locateUser() ?: return@launch
-            if (onOpen && (activeRouteFlow.value != null || queryCenter.value != centerBefore)) return@launch
-            val center = MapCenter(location.lat, location.lon, 12.0)
-            _uiState.update { it.copy(mapCenter = center, moveCameraToken = it.moveCameraToken + 1) }
-            queryCenter.value = center
+            if (onOpen && (activeRouteFlow.value != null || queryArea.value != areaBefore)) return@launch
+            if (!Coverage.MAP_CENTER.contains(location.lat, location.lon)) {
+                _uiState.update { it.copy(locationIssue = LocationIssue.OUTSIDE_ITALY) }
+                return@launch
+            }
+            showOnMap(MapTarget.Place(MapCenter(location.lat, location.lon, 12.0)))
+            queryArea.value = SearchArea(location.lat, location.lon)
         }
     }
 
     private suspend fun locateUser(): RoutePoint? {
-        val (location, issue) = when (val outcome = container.locationProvider.getCurrentLocation()) {
-            is LocationOutcome.Success -> RoutePoint(outcome.location.lat, outcome.location.lon) to null
-            LocationOutcome.PermissionDenied -> null to LocationIssue.DENIED
-            LocationOutcome.ProviderDisabled, LocationOutcome.Unavailable -> null to LocationIssue.UNAVAILABLE
+        _uiState.update { it.copy(isLocating = true, locationIssue = null) }
+        try {
+            val (location, issue) = when (val outcome = container.locationProvider.getCurrentLocation()) {
+                is LocationOutcome.Success -> RoutePoint(outcome.location.lat, outcome.location.lon) to null
+                LocationOutcome.PermissionDenied -> null to LocationIssue.DENIED
+                LocationOutcome.ProviderDisabled -> null to LocationIssue.DISABLED
+                LocationOutcome.Unavailable -> null to LocationIssue.UNAVAILABLE
+            }
+            _uiState.update { it.copy(userLocation = location ?: it.userLocation, locationIssue = issue) }
+            return location
+        } finally {
+            _uiState.update { it.copy(isLocating = false) }
         }
-        _uiState.update { it.copy(userLocation = location ?: it.userLocation, locationIssue = issue) }
-        return location
     }
 
-    fun onPermissionDenied() {
-        _uiState.update { it.copy(locationIssue = LocationIssue.DENIED) }
+    fun onPermissionDenied(isBlocked: Boolean) {
+        val issue = if (isBlocked) LocationIssue.BLOCKED else LocationIssue.DENIED
+        _uiState.update { it.copy(locationIssue = issue) }
     }
 
     fun dismissLocationIssue() {
         _uiState.update { it.copy(locationIssue = null) }
     }
 
-    fun searchInArea(lat: Double, lon: Double, zoom: Double) {
-        val center = MapCenter(lat, lon, zoom)
-        _uiState.update { it.copy(mapCenter = center) }
-        queryCenter.value = center
+    fun searchInArea(viewport: MapViewport) {
+        queryArea.value = SearchArea(viewport.center.lat, viewport.center.lon, viewport.box)
+        // With the permission every opening starts from the position: there is nothing to remember.
+        if (!container.locationProvider.hasLocationPermission()) {
+            viewModelScope.launch { container.preferencesRepository.setLastArea(viewport.box) }
+        }
     }
+
+    fun zoomInToSearch(viewport: MapViewport) =
+        showOnMap(MapTarget.Place(viewport.center.copy(zoom = SEARCH_ZOOM)))
 
     fun setActiveFuel(fuel: FuelCategory) {
         viewModelScope.launch { container.preferencesRepository.setActiveFuel(fuel) }
@@ -302,7 +391,9 @@ class ExploreViewModel(
         viewModelScope.launch { container.preferencesRepository.setServiceFilter(filter) }
     }
 
+    /** Also goes back to searching around the centre: the last choice between radius and framed area wins. */
     fun setRadiusKm(radius: Int) {
+        queryArea.update { it?.copy(box = null) }
         viewModelScope.launch { container.preferencesRepository.setRadiusKm(radius) }
     }
 
@@ -513,7 +604,7 @@ class ExploreViewModel(
         val destination = _uiState.value.planner.destination ?: return
         startRoute(destination) {
             if (fromMapCenter) {
-                (mapCamera.camera ?: _uiState.value.mapCenter).let { RoutePoint(it.lat, it.lon) }
+                mapCamera.viewport?.center?.let { RoutePoint(it.lat, it.lon) }
             } else {
                 locateUser()
             }

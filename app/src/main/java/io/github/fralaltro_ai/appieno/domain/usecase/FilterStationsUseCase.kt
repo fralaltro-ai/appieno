@@ -12,6 +12,7 @@ import io.github.fralaltro_ai.appieno.domain.model.Station
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
 import io.github.fralaltro_ai.appieno.domain.model.ZoneStats
+import io.github.fralaltro_ai.appieno.domain.util.BoundingBox
 import io.github.fralaltro_ai.appieno.domain.util.ConvenienceCalculator
 import io.github.fralaltro_ai.appieno.domain.util.GeoMath
 
@@ -37,7 +38,9 @@ class FilterStationsUseCase {
         favoriteIds: Set<Long>,
         nowMillis: Long = System.currentTimeMillis(),
         routeLine: RouteLine? = null,
-        routeCorridorKm: Double = 0.0
+        routeCorridorKm: Double = 0.0,
+        /** Area framed on the map: it replaces the radius of the filters. */
+        searchBox: BoundingBox? = null
     ): FilterResult {
         // Mandatory Italy GPL rule: if user selected "Solo Self" on GPL,
         // automatically fall back to "Servito" instead of showing an empty list.
@@ -52,18 +55,26 @@ class FilterStationsUseCase {
 
         val maxAgeMillis = prefs.freshnessFilter.maxAgeDays?.let { it * 24L * 60L * 60L * 1000L }
 
+        var hasStationsInArea = false
+
         // Available brands inside radius & fuel category before brand filter is applied
         val baseFiltered = candidates.mapNotNull { candidate ->
             val price = candidate.price
             if (price.fuelCategory != prefs.activeFuel) return@mapNotNull null
-            if (!prefs.includeSpecialFuels && price.isSpecial) return@mapNotNull null
 
             val station = candidate.station
             val projection = routeLine?.let { GeoMath.projectOnRoute(station.lat, station.lon, it) }
             val distanceKm = projection?.distanceKm
                 ?: GeoMath.haversineKm(centerLat, centerLon, station.lat, station.lon)
-            val maxDistanceKm = if (routeLine != null) routeCorridorKm else prefs.radiusKm.toDouble()
-            if (distanceKm > maxDistanceKm) return@mapNotNull null
+            val isInArea = when {
+                routeLine != null -> distanceKm <= routeCorridorKm
+                searchBox != null -> searchBox.contains(station.lat, station.lon)
+                else -> distanceKm <= prefs.radiusKm
+            }
+            if (!isInArea) return@mapNotNull null
+            hasStationsInArea = true
+
+            if (!prefs.includeSpecialFuels && price.isSpecial) return@mapNotNull null
 
             when (prefs.roadTypeFilter) {
                 RoadTypeFilter.ALL -> Unit
@@ -121,7 +132,8 @@ class FilterStationsUseCase {
                 items = emptyList(),
                 stats = ZoneStats(0, null, null, null, null, null),
                 gplSelfFallbackActive = gplSelfFallbackActive,
-                availableBrands = availableBrands
+                availableBrands = availableBrands,
+                hasStationsInArea = hasStationsInArea
             )
         }
 
@@ -179,7 +191,8 @@ class FilterStationsUseCase {
                 p75 = p75
             ),
             gplSelfFallbackActive = gplSelfFallbackActive,
-            availableBrands = availableBrands
+            availableBrands = availableBrands,
+            hasStationsInArea = hasStationsInArea
         )
     }
 

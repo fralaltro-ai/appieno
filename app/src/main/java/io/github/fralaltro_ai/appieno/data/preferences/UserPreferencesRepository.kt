@@ -17,6 +17,7 @@ import io.github.fralaltro_ai.appieno.domain.model.ServiceFilter
 import io.github.fralaltro_ai.appieno.domain.model.SortMode
 import io.github.fralaltro_ai.appieno.domain.model.ThemeMode
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
+import io.github.fralaltro_ai.appieno.domain.util.BoundingBox
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -46,6 +47,8 @@ class UserPreferencesRepository(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ROUTE_NOTICE_ACCEPTED = booleanPreferencesKey("route_notice_accepted")
         val ROUTE_SUGGESTIONS = booleanPreferencesKey("route_suggestions")
+        val LOCATION_ASKED = booleanPreferencesKey("location_asked")
+        val LAST_AREA = stringPreferencesKey("last_area")
     }
 
     val preferences: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -78,7 +81,9 @@ class UserPreferencesRepository(
             preferredNavPackage = prefs[Keys.PREFERRED_NAV_PACKAGE]?.takeIf { it.isNotBlank() },
             themeMode = parseEnum(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
             routeNoticeAccepted = prefs[Keys.ROUTE_NOTICE_ACCEPTED] ?: false,
-            routeSuggestions = prefs[Keys.ROUTE_SUGGESTIONS] ?: false
+            routeSuggestions = prefs[Keys.ROUTE_SUGGESTIONS] ?: false,
+            locationAsked = prefs[Keys.LOCATION_ASKED] ?: false,
+            lastArea = prefs[Keys.LAST_AREA]?.let(::parseArea)
         )
     }
 
@@ -205,6 +210,28 @@ class UserPreferencesRepository(
         context.dataStore.edit { prefs ->
             prefs[Keys.ROUTE_SUGGESTIONS] = enabled
         }
+    }
+
+    suspend fun setLocationAsked() {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.LOCATION_ASKED] = true
+        }
+    }
+
+    /** Null forgets it. */
+    suspend fun setLastArea(area: BoundingBox?) {
+        context.dataStore.edit { prefs ->
+            if (area == null) {
+                prefs.remove(Keys.LAST_AREA)
+            } else {
+                prefs[Keys.LAST_AREA] = with(area) { listOf(minLat, maxLat, minLon, maxLon) }.joinToString(",")
+            }
+        }
+    }
+
+    private fun parseArea(raw: String): BoundingBox? {
+        val sides = raw.split(",").mapNotNull { it.toDoubleOrNull() }
+        return if (sides.size == 4) BoundingBox(sides[0], sides[1], sides[2], sides[3]) else null
     }
 
     suspend fun resetFilters() {

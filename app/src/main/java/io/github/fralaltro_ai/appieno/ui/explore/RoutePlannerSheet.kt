@@ -64,6 +64,9 @@ fun RoutePlannerSheet(
     planner: RoutePlannerState,
     query: String,
     noticeAccepted: Boolean,
+    locationIssue: LocationIssue?,
+    /** False until an area is chosen: the middle of the whole country is nobody's starting point. */
+    canStartFromMap: Boolean,
     onAcceptNotice: () -> Unit,
     onKindChange: (DestinationKind) -> Unit,
     onQueryChange: (String) -> Unit,
@@ -91,6 +94,8 @@ fun RoutePlannerSheet(
                 Planner(
                     planner,
                     query,
+                    locationIssue,
+                    canStartFromMap,
                     onKindChange,
                     onQueryChange,
                     onSearch,
@@ -134,6 +139,8 @@ private fun ServicesNotice(onAccept: () -> Unit) {
 private fun Planner(
     planner: RoutePlannerState,
     query: String,
+    locationIssue: LocationIssue?,
+    canStartFromMap: Boolean,
     onKindChange: (DestinationKind) -> Unit,
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
@@ -238,7 +245,7 @@ private fun Planner(
         HorizontalDivider(modifier = Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
         if (planner.isCalculating || planner.originUnavailable || planner.routeError != null) {
-            CalculationStatus(planner, onRetryFromGps, onStartFromMapCenter)
+            CalculationStatus(planner, locationIssue, canStartFromMap, onRetryFromGps, onStartFromMapCenter)
         }
 
         planner.addresses.forEach { address ->
@@ -339,6 +346,8 @@ private fun PlaceRow(title: String, subtitle: String, onClick: () -> Unit, enabl
 @Composable
 private fun CalculationStatus(
     planner: RoutePlannerState,
+    locationIssue: LocationIssue?,
+    canStartFromMap: Boolean,
     onRetryFromGps: () -> Unit,
     onStartFromMapCenter: () -> Unit
 ) {
@@ -353,10 +362,19 @@ private fun CalculationStatus(
             }
             planner.originUnavailable -> {
                 Text(stringResource(R.string.route_no_origin), style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = onStartFromMapCenter) {
-                    Text(stringResource(R.string.route_from_map_center))
+                if (canStartFromMap) {
+                    Button(onClick = onStartFromMapCenter) {
+                        Text(stringResource(R.string.route_from_map_center))
+                    }
                 }
-                OutlinedButton(onClick = onRetryFromGps) { Text(stringResource(R.string.route_use_my_location)) }
+                if (locationIssue == LocationIssue.BLOCKED || locationIssue == LocationIssue.DISABLED) {
+                    val context = LocalContext.current
+                    OutlinedButton(onClick = { openLocationSettings(context, locationIssue) }) {
+                        Text(stringResource(R.string.action_open_settings))
+                    }
+                } else {
+                    OutlinedButton(onClick = onRetryFromGps) { Text(stringResource(R.string.route_use_my_location)) }
+                }
             }
             planner.routeError != null -> Text(
                 text = stringResource(planner.routeError.messageRes),

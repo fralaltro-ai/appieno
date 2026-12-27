@@ -53,7 +53,7 @@ source .local/env.sh
 ## Vincoli Architetturali & Privacy (Non Negoziabili)
 1. **Zero Backend & Zero API Key:** nessun server proprietario, nessun login, nessun token.
 2. **Zero Google Play Services / Analytics / Crashlytics / Pubblicità:** usa esclusivamente `LocationManager` / `LocationManagerCompat` nativo Android.
-3. **Posizione:** le coordinate GPS restano sul dispositivo, tranne la zona della mappa richiesta a OpenFreeMap (all'apertura centrata sul GPS) e partenza e arrivo inviati a OSRM quando l'utente chiede un percorso. Mai scriverle nei log.
+3. **Posizione:** le coordinate GPS restano sul dispositivo, tranne la zona della mappa richiesta a OpenFreeMap (all'apertura centrata sul GPS) e partenza e arrivo inviati a OSRM quando l'utente chiede un percorso. Mai scriverle nei log. Il permesso si chiede da solo una volta, alla prima apertura; poi solo su azione dell'utente. L'unica zona salvata è l'ultima cercata a mano senza permesso, mai il GPS.
 4. **Unico traffico di rete ammesso:**
    - CSV ufficiali MIMIT (`anagrafica_impianti_attivi.csv`, `prezzo_alle_8.csv`) via HTTPS.
    - Tile vettoriali OpenFreeMap (`tiles.openfreemap.org`).
@@ -67,6 +67,7 @@ source .local/env.sh
 - Kotlin idiomatico, Clean Architecture 3-layer pragmatica (`data`, `domain`, `ui`), MVVM + `StateFlow` (UDF).
 - DI manuale tramite `AppContainer` (unico annotation processor: KSP per Room).
 - Testi utente solo nelle risorse, sempre in inglese (`values`), italiano e francese; codice, commenti tecnici e commit in inglese.
+- Copertura solo Italia: i limiti di dati, mappa e geocoding stanno in `domain/util/Coverage.kt`, da nessun'altra parte.
 - Regola GPL Italia obbligatoria: se il filtro servizio è `SELF_ONLY` e il carburante attivo è `GPL`, applicare automaticamente `SERVED_ONLY` con avviso informativo `GPL: solo servito`.
 
 ## Versioni

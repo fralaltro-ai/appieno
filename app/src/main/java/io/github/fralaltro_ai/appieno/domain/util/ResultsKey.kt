@@ -7,7 +7,7 @@ import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
  * Key of everything that changes which stations are listed, or their order. The list goes back to
  * the top when it changes. Favorites and price syncs are deliberately left out.
  */
-fun resultsKey(prefs: UserPreferences, centerLat: Double, centerLon: Double, route: ActiveRoute?): String =
+fun resultsKey(prefs: UserPreferences, area: SearchArea?, route: ActiveRoute?): String =
     listOf(
         prefs.activeFuel,
         prefs.includeSpecialFuels,
@@ -21,7 +21,6 @@ fun resultsKey(prefs: UserPreferences, centerLat: Double, centerLon: Double, rou
         prefs.sortMode,
         prefs.tankLiters,
         prefs.consumptionKmPerL,
-        centerLat,
-        centerLon,
+        area,
         route?.let { listOf(it.corridorKm, it.points.size, it.points.firstOrNull(), it.points.lastOrNull()) }
     ).joinToString("|")

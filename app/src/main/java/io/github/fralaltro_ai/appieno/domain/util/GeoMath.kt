@@ -13,7 +13,13 @@ data class BoundingBox(
     val maxLat: Double,
     val minLon: Double,
     val maxLon: Double
-)
+) {
+    val centerLat: Double get() = (minLat + maxLat) / 2.0
+    val centerLon: Double get() = (minLon + maxLon) / 2.0
+    val diagonalKm: Double get() = GeoMath.haversineKm(minLat, minLon, maxLat, maxLon)
+
+    fun contains(lat: Double, lon: Double): Boolean = lat in minLat..maxLat && lon in minLon..maxLon
+}
 
 object GeoMath {
     private const val EARTH_RADIUS_KM = 6371.0

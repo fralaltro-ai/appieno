@@ -7,6 +7,9 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ### Added
 - **Mappa a tutto schermo con pannello trascinabile:** prezzo minimo, carburante, filtri e percorso in basso, elenco nello stesso pannello.
+- **Solo mappa:** il pannello si abbassa fino a una barra sottile con la data dei prezzi, trascinandolo o con un pulsante.
+- **"Cerca in questa zona" cerca in tutta l'area inquadrata.** Senza posizione l'app ricorda sul telefono l'ultima zona cercata.
+- Avvisi distinti per permesso negato, posizione spenta e posizione fuori dall'Italia, con il collegamento alle impostazioni.
 - **Prezzo in evidenza** in Esplora, nel percorso e nel dettaglio, con un pannello ispirato al totem dei distributori.
 - Font Overpass (OFL-1.1) incorporato nell'app.
 - Numero di risultati nel pulsante dei filtri e pulsante Chiudi in tutti i fogli.
@@ -14,6 +17,9 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 - Test JVM sui contrasti dei colori in chiaro e scuro.
 
 ### Changed
+- Il permesso di posizione si chiede una volta, alla prima apertura, invece che dal pulsante di centratura.
+- Senza posizione l'app mostra l'Italia e invita a scegliere una zona, invece di partire da Roma.
+- La mappa si ferma poco oltre i confini italiani, e l'app dichiara che copre solo l'Italia.
 - Nuova grafica di tutte le schermate, in chiaro e scuro, con stati selezionati più evidenti.
 - Sulla mappa, quando i prezzi si sovrappongono, resta visibile il più basso; gli altri sono punti colorati da toccare.
 - "Includi carburanti speciali" si trova nei filtri e si azzera con loro.

@@ -11,6 +11,7 @@
     <string name="action_cancel">Annuler</string>
     <string name="action_clear">Effacer</string>
     <string name="action_close">Fermer</string>
+    <string name="action_open_settings">Ouvrir les réglages</string>
     <string name="action_download">Télécharger les données</string>
     <string name="action_save">Enregistrer</string>
     <string name="action_search">Chercher</string>
@@ -51,6 +52,7 @@
     <string name="sort_convenience">Coût total</string>
     <string name="sort_updated">Plus récents</string>
     <string name="radius">Rayon à vol d\'oiseau</string>
+    <string name="radius_note">Vaut autour de vous ou du centre de la carte. Après « Chercher dans cette zone », c\'est la zone affichée qui compte.</string>
     <string name="independent_only">Stations indépendantes seulement</string>
     <string name="brands_nearby">Enseignes à proximité</string>
     <string name="max_price">Prix maximum au litre</string>
@@ -90,18 +92,27 @@
     <!-- Explore -->
     <string name="search_stations">Stations</string>
     <string name="search_in_progress">Recherche en cours…</string>
-    <string name="search_nothing_found">Aucune adresse trouvée. Essayez avec rue, numéro et ville.</string>
+    <string name="search_nothing_found">Aucune adresse trouvée en Italie ou près des frontières. Essayez avec rue, numéro et ville.</string>
     <string name="search_this_area">Chercher dans cette zone</string>
+    <string name="search_zoom_in">Zoomer pour chercher</string>
     <string name="map_center_on_me">Centrer sur ma position</string>
     <string name="map_picked_point">Point sur la carte</string>
     <string name="show_map">Carte</string>
     <string name="show_list">Liste</string>
+    <string name="show_map_only">Carte seule</string>
+    <string name="show_prices">Afficher de nouveau les prix</string>
     <string name="stats_lowest">Prix minimum</string>
     <string name="stats_average">Moyenne %s</string>
+    <string name="area_choose">Choisissez une zone d\'Italie : déplacez la carte et cherchez-y, ou utilisez votre position.</string>
     <string name="lpg_attended_only">Le GPL est presque toujours servi : filtre libre-service ignoré.</string>
     <string name="results_empty">Aucune station ne correspond aux filtres.</string>
+    <string name="area_empty">Aucune station avec %s dans cette zone. APPieno couvre uniquement l\'Italie.</string>
+    <string name="location_searching">Recherche de votre position…</string>
     <string name="location_denied">Autorisez l\'accès à la position pour voir les stations proches.</string>
+    <string name="location_blocked">L\'accès à la position est refusé. Vous pouvez l\'autoriser dans les réglages du téléphone.</string>
+    <string name="location_disabled">La localisation est désactivée sur le téléphone.</string>
     <string name="location_unavailable">Position indisponible. Vérifiez que le GPS est activé.</string>
+    <string name="location_outside_italy">Vous êtes hors d\'Italie. APPieno affiche uniquement les stations italiennes.</string>
 
     <!-- Data -->
     <string name="data_date">Données du %s</string>
@@ -175,6 +186,7 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Quel carburant utilisez-vous ?</string>
+    <string name="onboarding_location">APPieno couvre uniquement l\'Italie. Votre téléphone va demander votre position : elle sert à montrer les stations autour de vous. Vous pouvez refuser et chercher en déplaçant la carte.</string>
     <string name="onboarding_privacy">Pas de compte, pas de publicité, pas de suivi. Votre position n\'est ni enregistrée ni envoyée au développeur. OpenFreeMap reçoit la zone de la carte affichée, qui peut être celle autour de vous à l\'ouverture. Si vous demandez un itinéraire, le départ et l\'arrivée vont au serveur qui le calcule.</string>
     <string name="onboarding_skip">Passer</string>
     <string name="onboarding_start">Commencer</string>
@@ -183,7 +195,7 @@
     <string name="about_title">Confidentialité, sources et licences</string>
     <string name="about_note">D\'où viennent les données et ce qui quitte le téléphone</string>
     <string name="about_data_title">Prix des carburants</string>
-    <string name="about_data_body">Les prix et les stations proviennent des données ouvertes du ministère italien des Entreprises et du Made in Italy (MIMIT), publiées sous licence IODL 2.0. Ils sont communiqués par les exploitants. Le fichier du ministère indique les prix en vigueur à 8 h la veille de sa publication. APPieno est une application indépendante, sans lien avec le ministère ni avec un organisme public.</string>
+    <string name="about_data_body">APPieno couvre uniquement l\'Italie. Les prix et les stations proviennent des données ouvertes du ministère italien des Entreprises et du Made in Italy (MIMIT), publiées sous licence IODL 2.0. Ils sont communiqués par les exploitants. Le fichier du ministère indique les prix en vigueur à 8 h la veille de sa publication. APPieno est une application indépendante, sans lien avec le ministère ni avec un organisme public.</string>
     <string name="about_privacy_title">Confidentialité</string>
     <string name="about_privacy_body">Il n\'y a ni compte, ni publicité, ni suivi. La recherche autour de vous se fait sur le téléphone. Quand vous demandez un itinéraire, les coordonnées de départ et d\'arrivée sont envoyées au serveur OSRM. Quand vous cherchez la destination d\'un itinéraire, le texte est envoyé à Photon. La carte télécharge les tuiles de la zone affichée. Comme tout site, ces services voient votre adresse IP.</string>
     <string name="about_maps_title">Cartes, adresses et itinéraires</string>

@@ -1,4 +1,4 @@
-APPieno mostra i prezzi dei carburanti comunicati dai gestori italiani al ministero e ti aiuta a scegliere dove fare rifornimento.
+APPieno mostra i prezzi dei carburanti comunicati dai gestori italiani al ministero e ti aiuta a scegliere dove fare rifornimento. Copre solo i distributori in Italia.
 
 CHE COSA PUOI FARE
 • Confrontare benzina, gasolio, GPL e metano su mappa ed elenco

@@ -160,15 +160,18 @@ class DomainMathTest {
     @Test
     fun `results key changes with filters, center and route but not with unrelated preferences`() {
         val prefs = UserPreferences()
-        val base = resultsKey(prefs, 45.0, 9.0, null)
+        val area = SearchArea(45.0, 9.0)
+        val base = resultsKey(prefs, area, null)
 
-        assertEquals(base, resultsKey(prefs.copy(preferredNavPackage = "x", dailyWifiSyncEnabled = true), 45.0, 9.0, null))
+        assertEquals(base, resultsKey(prefs.copy(preferredNavPackage = "x", dailyWifiSyncEnabled = true), area, null))
         listOf(
-            resultsKey(prefs.copy(activeFuel = FuelCategory.GASOLIO), 45.0, 9.0, null),
-            resultsKey(prefs.copy(sortMode = SortMode.DISTANCE_ASC), 45.0, 9.0, null),
-            resultsKey(prefs.copy(radiusKm = 20), 45.0, 9.0, null),
-            resultsKey(prefs.copy(selectedBrands = setOf("Q8")), 45.0, 9.0, null),
-            resultsKey(prefs, 45.1, 9.0, null)
+            resultsKey(prefs.copy(activeFuel = FuelCategory.GASOLIO), area, null),
+            resultsKey(prefs.copy(sortMode = SortMode.DISTANCE_ASC), area, null),
+            resultsKey(prefs.copy(radiusKm = 20), area, null),
+            resultsKey(prefs.copy(selectedBrands = setOf("Q8")), area, null),
+            resultsKey(prefs, area.copy(lat = 45.1), null),
+            resultsKey(prefs, area.copy(box = Coverage.ITALY), null),
+            resultsKey(prefs, null, null)
         ).forEach { assertNotEquals(base, it) }
     }
 }

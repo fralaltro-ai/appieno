@@ -1,5 +1,6 @@
 package io.github.fralaltro_ai.appieno.ui.explore
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -58,26 +59,29 @@ import io.github.fralaltro_ai.appieno.ui.theme.totemColors
 
 /**
  * Everything the closed sheet shows: the best price, the fuel, the actions and where the data comes from.
- * With [sideBySide] it takes half the height, for a phone held sideways.
+ * With [sideBySide] it takes half the height, for a phone held sideways. [noticeFirst] is for when the
+ * closed sheet cannot show all of it: the date of the prices must not be what gets cut.
  */
 @Composable
 internal fun SheetSummary(
     state: ExploreUiState,
     viewModel: ExploreViewModel,
     sideBySide: Boolean,
+    noticeFirst: Boolean,
     hasPickedPoint: Boolean,
     onRouteToPickedPoint: () -> Unit,
     onDismissPickedPoint: () -> Unit,
     showsList: Boolean,
     onShowList: () -> Unit,
     onOpenFilters: () -> Unit,
+    onLocate: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val headline = @Composable {
         if (hasPickedPoint) {
             PickedPoint(onRouteToPickedPoint, onDismissPickedPoint)
         } else {
-            Headline(state, viewModel)
+            Headline(state, viewModel, onLocate)
         }
     }
     val dataNotice = @Composable { DataNotice(state, onRefresh = { viewModel.triggerSync(force = true) }) }
@@ -90,17 +94,19 @@ internal fun SheetSummary(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = outer) {
             Column(verticalArrangement = spacing, modifier = Modifier.weight(1f)) {
                 headline()
-                dataNotice()
             }
             Column(verticalArrangement = spacing, modifier = Modifier.weight(1f)) {
+                if (noticeFirst) dataNotice()
                 Controls(state, viewModel, showsList, onShowList, onOpenFilters)
+                if (!noticeFirst) dataNotice()
             }
         }
     } else {
         Column(verticalArrangement = spacing, modifier = outer) {
+            if (noticeFirst) dataNotice()
             headline()
             Controls(state, viewModel, showsList, onShowList, onOpenFilters)
-            dataNotice()
+            if (!noticeFirst) dataNotice()
         }
     }
 }
@@ -150,7 +156,7 @@ private fun Controls(
 
 /** The best price, or what to do when there is none. */
 @Composable
-private fun Headline(state: ExploreUiState, viewModel: ExploreViewModel) {
+private fun Headline(state: ExploreUiState, viewModel: ExploreViewModel, onLocate: () -> Unit) {
     val context = LocalContext.current
     val locale = appLocale()
     val route = state.activeRoute
@@ -197,6 +203,17 @@ private fun Headline(state: ExploreUiState, viewModel: ExploreViewModel) {
         }
         // The database has not answered yet: keep the space, so that nothing jumps.
         state.resultsKey.isEmpty() -> Totem { Box(Modifier.heightIn(min = 52.dp)) }
+        route == null && state.searchArea == null -> if (state.isLocating) {
+            BusyNotice(R.string.location_searching)
+        } else {
+            Notice(stringResource(R.string.area_choose)) {
+                SecondaryActionButton(
+                    text = stringResource(R.string.route_use_my_location),
+                    icon = painterResource(R.drawable.ic_my_location),
+                    onClick = onLocate
+                )
+            }
+        }
         else -> NoResults(state, viewModel)
     }
     if (state.filterResult.gplSelfFallbackActive) {
@@ -213,9 +230,7 @@ private fun Headline(state: ExploreUiState, viewModel: ExploreViewModel) {
 private fun NoResults(state: ExploreUiState, viewModel: ExploreViewModel) {
     val route = state.activeRoute
     when {
-        state.syncInfo == null && state.isSyncing -> Notice(stringResource(R.string.data_downloading)) {
-            CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
-        }
+        state.syncInfo == null && state.isSyncing -> BusyNotice(R.string.data_downloading)
         state.syncInfo == null -> Notice(stringResource(R.string.data_missing)) {
             SecondaryActionButton(
                 text = stringResource(R.string.action_download),
@@ -237,8 +252,15 @@ private fun NoResults(state: ExploreUiState, viewModel: ExploreViewModel) {
             }
             if (countActiveFilters(state.prefs) > 0) ResetFilters(viewModel::resetFilters)
         }
-        else -> Notice(stringResource(R.string.results_empty)) { ResetFilters(viewModel::resetFilters) }
+        state.filterResult.hasStationsInArea ->
+            Notice(stringResource(R.string.results_empty)) { ResetFilters(viewModel::resetFilters) }
+        else -> Notice(stringResource(R.string.area_empty, stringResource(state.prefs.activeFuel.labelRes)))
     }
+}
+
+@Composable
+private fun BusyNotice(@StringRes text: Int) = Notice(stringResource(text)) {
+    CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
 }
 
 @Composable
@@ -247,7 +269,7 @@ private fun ResetFilters(onClick: () -> Unit) =
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Notice(text: String, actions: @Composable () -> Unit) {
+private fun Notice(text: String, actions: @Composable () -> Unit = {}) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),

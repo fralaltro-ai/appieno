@@ -2,7 +2,7 @@
 
 **Prezzi ufficiali dei carburanti in Italia, intorno a te o lungo il percorso.** App Android libera, senza account, pubblicità o tracciamento.
 
-*APPieno shows official Italian fuel prices, around you or along a route. Free Android app in Italian, English and French, with no account, ads or tracking.*
+*APPieno shows official Italian fuel prices, around you or along a route, in Italy only. Free Android app in Italian, English and French, with no account, ads or tracking.*
 
 <p>
   <img src="fastlane/metadata/android/it-IT/images/phoneScreenshots/1.png" width="24%" alt="Mappa con i prezzi della benzina a Milano">
@@ -15,6 +15,7 @@
 
 ## Che cosa fa
 - Benzina, gasolio, GPL e metano su mappa ed elenco, con ordinamento per prezzo, distanza, costo totale o data.
+- Ricerca intorno a te oppure, anche senza posizione, nella zona inquadrata sulla mappa.
 - **Stazioni lungo il percorso** dalla tua posizione a qualsiasi destinazione, entro 1, 2 o 5 km.
 - Costo totale del pieno, deviazione compresa, in base al consumo del tuo veicolo.
 - Elenco e preferiti disponibili anche senza rete, dopo il primo scaricamento.
@@ -27,6 +28,7 @@ Richiede Android 8.0 o successivo. Non usa Google Play Services né chiavi API.
 L'APK firmato è nella pagina [Releases](https://github.com/fralaltro-ai/appieno/releases/latest). Android chiede di autorizzare l'installazione dal browser. Per gli aggiornamenti basta installare la versione nuova sopra quella vecchia: preferiti e impostazioni restano. `SHA256SUMS.txt` permette di controllare che il file sia integro.
 
 ## Da sapere
+- **APPieno copre solo i distributori in Italia**, gli unici presenti nei dati del ministero. La mappa mostra anche le zone di confine, senza prezzi.
 - I prezzi li comunicano i gestori al ministero e il file esce una volta al giorno, con i prezzi in vigore alle 8 del giorno prima. **Vale sempre il prezzo esposto alla pompa.**
 - Alcune stazioni hanno una posizione sbagliata già nei dati del ministero. Controlla il comune indicato.
 - La distanza dal percorso è in linea d'aria: in autostrada una stazione può trovarsi sull'altra carreggiata.

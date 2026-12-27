@@ -1,5 +1,7 @@
 package io.github.fralaltro_ai.appieno.domain.model
 
+import io.github.fralaltro_ai.appieno.domain.util.BoundingBox
+
 data class Station(
     val idImpianto: Long,
     val gestore: String,
@@ -64,7 +66,9 @@ data class FilterResult(
     val items: List<StationWithPrice>,
     val stats: ZoneStats,
     val gplSelfFallbackActive: Boolean,
-    val availableBrands: List<String>
+    val availableBrands: List<String>,
+    /** False when nobody sells this fuel in the area, whatever the filters say. */
+    val hasStationsInArea: Boolean
 )
 
 data class StationDetail(
@@ -95,7 +99,11 @@ data class UserPreferences(
     /** Until the notice about the online services used for routes is accepted, nothing is sent to them. */
     val routeNoticeAccepted: Boolean = false,
     /** Results while typing in the route planner. */
-    val routeSuggestions: Boolean = false
+    val routeSuggestions: Boolean = false,
+    /** The app asks for the location by itself only once. */
+    val locationAsked: Boolean = false,
+    /** Last area searched by hand without the location permission. Never the position of the user. */
+    val lastArea: BoundingBox? = null
 )
 
 data class SyncInfo(

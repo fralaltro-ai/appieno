@@ -1,5 +1,6 @@
-Nuova grafica in tutta l'app, in chiaro e scuro.
-Mappa a tutto schermo con pannello da trascinare: prezzo minimo, carburante, filtri e percorso in basso.
+Nuova grafica, in chiaro e scuro.
+Mappa a tutto schermo: il pannello con prezzo minimo, filtri ed elenco si trascina in su o in giù.
+La posizione si chiede alla prima apertura. Senza, cerchi nella zona inquadrata.
+La mappa si limita all'Italia, l'unico Paese coperto.
 Sulla mappa, se i prezzi si sovrappongono, resta visibile il più basso.
-La data dei prezzi compare anche nei preferiti.
 La ricerca in Esplora non c'è più: luoghi e distributori si cercano in Percorso.

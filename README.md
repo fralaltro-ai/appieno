@@ -11,7 +11,7 @@
   <img src="fastlane/metadata/android/it-IT/images/phoneScreenshots/5.png" width="24%" alt="Lo stesso percorso con il tema scuro">
 </p>
 
-*Mappe: OpenFreeMap © OpenMapTiles, dati © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). L'elenco mostra dati dimostrativi.*
+*Mappe: OpenFreeMap © OpenMapTiles, dati © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Distributori e prezzi nelle immagini sono inventati.*
 
 ## Che cosa fa
 - Benzina, gasolio, GPL e metano su mappa ed elenco, con ordinamento per prezzo, distanza, costo totale o data.

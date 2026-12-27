@@ -1,0 +1,5 @@
+Nouveau design dans toute l'application, en clair et en sombre.
+Carte plein écran avec un panneau à faire glisser : prix minimum, carburant, filtres et itinéraire en bas.
+Si des prix se chevauchent sur la carte, le plus bas reste visible.
+La date des prix figure aussi dans les favoris.
+La recherche n'est plus dans Explorer : cherchez lieux et stations dans Itinéraire.

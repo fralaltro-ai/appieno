@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,8 +24,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.fralaltro_ai.appieno.AppContainer
 import io.github.fralaltro_ai.appieno.R
@@ -33,8 +39,11 @@ import io.github.fralaltro_ai.appieno.domain.model.PriceTier
 import io.github.fralaltro_ai.appieno.domain.model.StationDetail
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
+import io.github.fralaltro_ai.appieno.ui.components.EmptyState
+import io.github.fralaltro_ai.appieno.ui.components.PrimaryActionButton
 import io.github.fralaltro_ai.appieno.ui.components.ScrollToTopOnChange
 import io.github.fralaltro_ai.appieno.ui.components.StationRow
+import io.github.fralaltro_ai.appieno.ui.components.dataNotice
 import io.github.fralaltro_ai.appieno.ui.detail.StationDetailSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -44,6 +53,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun FavoritesScreen(
     container: AppContainer,
+    onExplore: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
@@ -82,6 +92,7 @@ fun FavoritesScreen(
 
     val loaded by favoritesFlow.collectAsState(initial = null)
     val favorites = loaded?.second.orEmpty()
+    val syncInfo by container.syncRepository.observeSyncInfo().collectAsState(initial = null)
     val listState = rememberLazyListState()
     loaded?.let { (fuelKey, _) -> ScrollToTopOnChange(fuelKey, listState) }
 
@@ -94,22 +105,32 @@ fun FavoritesScreen(
         Text(
             text = stringResource(R.string.favorites_title),
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier
+                .padding(16.dp)
+                .semantics { heading() }
         )
+        if (favorites.isNotEmpty()) {
+            Text(
+                text = dataNotice(syncInfo?.extractionDate),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+            )
+        }
 
         if (loaded != null && favorites.isEmpty()) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(24.dp)
+                    .verticalScroll(rememberScrollState())
             ) {
-                Text(
-                    text = stringResource(R.string.favorites_empty),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                EmptyState(
+                    icon = rememberVectorPainter(Icons.Outlined.FavoriteBorder),
+                    text = stringResource(R.string.favorites_empty)
+                ) {
+                    PrimaryActionButton(text = stringResource(R.string.favorites_explore), onClick = onExplore)
+                }
             }
         } else {
             LazyColumn(
@@ -149,6 +170,7 @@ fun FavoritesScreen(
     if (currentDetail != null) {
         StationDetailSheet(
             detail = currentDetail,
+            activeFuel = prefs.activeFuel,
             preferredNavPackage = prefs.preferredNavPackage,
             liveInfo = liveInfo,
             isLoadingLive = isLoadingLive,

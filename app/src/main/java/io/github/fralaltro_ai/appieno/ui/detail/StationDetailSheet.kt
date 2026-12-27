@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,8 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -36,13 +35,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.fralaltro_ai.appieno.R
+import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
 import io.github.fralaltro_ai.appieno.domain.model.FuelPrice
 import io.github.fralaltro_ai.appieno.domain.model.LiveStationInfo
 import io.github.fralaltro_ai.appieno.domain.model.NetworkError
@@ -51,7 +51,10 @@ import io.github.fralaltro_ai.appieno.domain.util.NavigationUriBuilder
 import io.github.fralaltro_ai.appieno.ui.components.BrandBadge
 import io.github.fralaltro_ai.appieno.ui.components.Formatters
 import io.github.fralaltro_ai.appieno.ui.components.PriceText
+import io.github.fralaltro_ai.appieno.ui.components.PrimaryActionButton
 import io.github.fralaltro_ai.appieno.ui.components.Tag
+import io.github.fralaltro_ai.appieno.ui.components.Totem
+import io.github.fralaltro_ai.appieno.ui.components.TotemPrice
 import io.github.fralaltro_ai.appieno.ui.components.appLocale
 import io.github.fralaltro_ai.appieno.ui.components.displayName
 import io.github.fralaltro_ai.appieno.ui.components.messageRes
@@ -63,6 +66,7 @@ import io.github.fralaltro_ai.appieno.ui.components.serviceLabelRes
 @Composable
 fun StationDetailSheet(
     detail: StationDetail,
+    activeFuel: FuelCategory,
     preferredNavPackage: String?,
     liveInfo: LiveStationInfo?,
     isLoadingLive: Boolean,
@@ -72,6 +76,7 @@ fun StationDetailSheet(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val locale = appLocale()
     val station = detail.station
     val name = station.displayName(context)
@@ -95,37 +100,29 @@ fun StationDetailSheet(
             BrandBadge(brand = station.bandiera, isWhitePump = station.isWhitePump, size = 48.dp)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.titleMedium)
+                Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                 Text(station.bandiera, style = MaterialTheme.typography.bodySmall, color = secondary)
             }
-            IconButton(
-                onClick = {
-                    val send = Intent(Intent.ACTION_SEND)
-                        .setType("text/plain")
-                        .putExtra(Intent.EXTRA_TEXT, shareText(context, detail))
-                    context.startActivity(Intent.createChooser(send, null))
-                }
-            ) {
-                Icon(Icons.Filled.Share, stringResource(R.string.action_share), tint = secondary)
-            }
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    imageVector = if (detail.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                    contentDescription = stringResource(
-                        if (detail.isFavorite) R.string.favorite_remove else R.string.favorite_add
-                    ),
-                    tint = if (detail.isFavorite) MaterialTheme.colorScheme.error else secondary
-                )
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.Outlined.Close, stringResource(R.string.action_close))
             }
         }
 
-        // Only this part scrolls: the station's name stays in sight.
+        val noApp = stringResource(R.string.directions_no_app)
+        val address = NavigationUriBuilder.postalAddress(station)
+        val openDirections = { destination: String? ->
+            if (!context.openNavigation(station.lat, station.lon, name, preferredNavPackage, destination)) {
+                Toast.makeText(context, noApp, Toast.LENGTH_LONG).show()
+            }
+        }
+
+        // Only this part scrolls: the station's name and the actions stay in sight.
         Column(
             modifier = Modifier
                 .weight(1f, fill = false)
                 .verticalScroll(scrollState)
-                .padding(bottom = 24.dp)
         ) {
+            val shown = detail.prices.bestFor(activeFuel)
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                 Text(
                     text = station.fullAddress,
@@ -140,34 +137,18 @@ fun StationDetailSheet(
                     )
                 }
                 if (station.isHighway) {
-                    Tag(stringResource(R.string.road_highway), modifier = Modifier.padding(top = 4.dp))
+                    Tag(stringResource(R.string.road_highway), modifier = Modifier.padding(top = 8.dp))
                 }
-
-                val noApp = stringResource(R.string.directions_no_app)
-                val address = NavigationUriBuilder.postalAddress(station)
-                val openDirections = { destination: String? ->
-                    if (!context.openNavigation(station.lat, station.lon, name, preferredNavPackage, destination)) {
-                        Toast.makeText(context, noApp, Toast.LENGTH_LONG).show()
-                    }
-                }
-                Button(
-                    onClick = { openDirections(address) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp)
-                        .heightIn(min = 48.dp)
-                ) {
-                    Icon(painterResource(R.drawable.ic_route), contentDescription = null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.directions))
-                }
-                // Only Google Maps receives the address, and it does not know every one of them.
-                if (address != null && preferredNavPackage == null) {
-                    TextButton(
-                        onClick = { openDirections(null) },
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    ) {
-                        Text(stringResource(R.string.directions_coordinates))
+                if (shown != null) {
+                    Totem(modifier = Modifier.padding(top = 16.dp)) {
+                        TotemPrice(
+                            title = shown.descCarburante,
+                            notes = listOf(
+                                stringResource(serviceLabelRes(shown.isSelf)),
+                                resources.priceAge(shown.updatedAtMillis)
+                            ),
+                            price = shown.price
+                        )
                     }
                 }
 
@@ -175,7 +156,7 @@ fun StationDetailSheet(
                     text = stringResource(R.string.prices_reported),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier
-                        .padding(top = 24.dp)
+                        .padding(top = 16.dp)
                         .semantics { heading() }
                 )
                 Text(
@@ -193,7 +174,9 @@ fun StationDetailSheet(
                     modifier = Modifier.padding(16.dp)
                 )
             }
-            detail.prices.groupBy { it.descCarburante }.entries.forEachIndexed { index, (fuel, prices) ->
+            // A fuel whose only price is already in the totem is not repeated.
+            val others = detail.prices.groupBy { it.descCarburante }.filterValues { it != listOf(shown) }
+            others.entries.forEachIndexed { index, (fuel, prices) ->
                 if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 FuelPriceRow(fuel, prices)
             }
@@ -231,18 +214,65 @@ fun StationDetailSheet(
                     liveInfo.prices.forEach { price ->
                         Row(modifier = Modifier.padding(vertical = 4.dp)) {
                             Text(
-                                text = "${price.descCarburante} · ${stringResource(serviceLabelRes(price.isSelf))}",
+                                text = "${price.descCarburante} • ${stringResource(serviceLabelRes(price.isSelf))}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f)
                             )
-                            PriceText(price = price.price, fontSize = 18.sp)
+                            PriceText(price = price.price, style = MaterialTheme.typography.titleMedium)
                         }
+                    }
+                }
+                // Only Google Maps receives the address, and it does not know every one of them.
+                if (address != null && preferredNavPackage == null) {
+                    TextButton(
+                        onClick = { openDirections(null) },
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text(stringResource(R.string.directions_coordinates))
                     }
                 }
             }
         }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+        ) {
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    imageVector = if (detail.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    contentDescription = stringResource(
+                        if (detail.isFavorite) R.string.favorite_remove else R.string.favorite_add
+                    ),
+                    tint = if (detail.isFavorite) MaterialTheme.colorScheme.error else secondary
+                )
+            }
+            IconButton(
+                onClick = {
+                    val send = Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, shareText(context, detail))
+                    context.startActivity(Intent.createChooser(send, null))
+                }
+            ) {
+                Icon(Icons.Filled.Share, stringResource(R.string.action_share), tint = secondary)
+            }
+            PrimaryActionButton(
+                text = stringResource(R.string.directions),
+                icon = painterResource(R.drawable.ic_route),
+                onClick = { openDirections(address) },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 8.dp)
+            )
+        }
     }
 }
+
+/** The lowest price of the chosen fuel: special blends only where there is nothing else. */
+private fun List<FuelPrice>.bestFor(fuel: FuelCategory): FuelPrice? =
+    filter { it.fuelCategory == fuel }.minWithOrNull(compareBy({ it.isSpecial }, { it.price }))
 
 @Composable
 private fun FuelPriceRow(fuel: String, prices: List<FuelPrice>) {
@@ -254,14 +284,14 @@ private fun FuelPriceRow(fuel: String, prices: List<FuelPrice>) {
         Column(modifier = Modifier.weight(1f)) {
             Text(fuel, style = MaterialTheme.typography.titleSmall)
             Text(
-                text = LocalContext.current.resources.priceAge(prices.maxOf { it.updatedAtMillis }),
+                text = LocalResources.current.priceAge(prices.maxOf { it.updatedAtMillis }),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         prices.sortedByDescending { it.isSelf }.distinctBy { it.isSelf }.forEach { price ->
             Column(horizontalAlignment = Alignment.End) {
-                PriceText(price = price.price, fontSize = 20.sp)
+                PriceText(price = price.price, style = MaterialTheme.typography.titleLarge)
                 Text(
                     text = stringResource(serviceLabelRes(price.isSelf)),
                     style = MaterialTheme.typography.bodySmall,

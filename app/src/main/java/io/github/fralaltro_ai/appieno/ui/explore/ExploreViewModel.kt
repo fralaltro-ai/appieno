@@ -109,11 +109,6 @@ data class ExploreUiState(
     /** Last GPS position, unlike [mapCenter] which is wherever the user is searching. */
     val userLocation: RoutePoint? = null,
     val locationIssue: LocationIssue? = null,
-    val localSearchResults: List<Station> = emptyList(),
-    val photonResults: List<GeocodingResult> = emptyList(),
-    val isPhotonSearching: Boolean = false,
-    val hasPhotonSearched: Boolean = false,
-    val photonError: NetworkError? = null,
     val selectedStationDetail: StationDetail? = null,
     val liveInfo: LiveStationInfo? = null,
     val isLoadingLive: Boolean = false,
@@ -137,8 +132,6 @@ class ExploreViewModel(
 
     private val queryCenter = MutableStateFlow(ITALY)
     private val activeRouteFlow = MutableStateFlow<ActiveRoute?>(null)
-    private var searchJob: Job? = null
-    private var photonJob: Job? = null
     private var plannerSearchJob: Job? = null
     private var routeJob: Job? = null
     private var lastRouteOrigin: RoutePoint? = null
@@ -261,13 +254,13 @@ class ExploreViewModel(
         }
     }
 
-    /** With [onOpen] nobody asked to move: a route or a place chosen in the meantime wins. */
+    /** With [onOpen] nobody asked to move: a route or an area chosen in the meantime wins. */
     fun requestCurrentLocation(onOpen: Boolean = false) {
         viewModelScope.launch {
             val centerBefore = queryCenter.value
             val location = locateUser() ?: return@launch
             if (onOpen && (activeRouteFlow.value != null || queryCenter.value != centerBefore)) return@launch
-            val center = MapCenter(location.lat, location.lon, 13.0)
+            val center = MapCenter(location.lat, location.lon, 12.0)
             _uiState.update { it.copy(mapCenter = center, moveCameraToken = it.moveCameraToken + 1) }
             queryCenter.value = center
         }
@@ -362,68 +355,9 @@ class ExploreViewModel(
         }
     }
 
-    // Text fields read plain Compose state: a flow answers one frame late and fast typing loses letters.
-    var searchQuery by mutableStateOf("")
-        private set
+    // The text field reads plain Compose state: a flow answers one frame late and fast typing loses letters.
     var destinationQuery by mutableStateOf("")
         private set
-
-    fun onSearchQueryChange(query: String) {
-        searchQuery = query
-        _uiState.update {
-            it.copy(
-                photonResults = emptyList(),
-                isPhotonSearching = false,
-                hasPhotonSearched = false,
-                photonError = null
-            )
-        }
-        searchJob?.cancel()
-        photonJob?.cancel()
-        if (query.trim().length < 2) {
-            _uiState.update { it.copy(localSearchResults = emptyList()) }
-            return
-        }
-        searchJob = viewModelScope.launch {
-            val results = withContext(Dispatchers.IO) {
-                container.fuelDao.searchStations(query.trim()).map { it.toDomain() }
-            }
-            _uiState.update { it.copy(localSearchResults = results) }
-        }
-    }
-
-    fun clearSearch() = onSearchQueryChange("")
-
-    fun selectLocalStation(station: Station) {
-        moveTo(MapCenter(station.lat, station.lon, 14.0))
-        openStationDetail(station.idImpianto)
-    }
-
-    fun selectPhotonResult(result: GeocodingResult) = moveTo(MapCenter(result.lat, result.lon, 13.5))
-
-    private fun moveTo(center: MapCenter) {
-        clearSearch()
-        _uiState.update { it.copy(mapCenter = center, moveCameraToken = it.moveCameraToken + 1) }
-        queryCenter.value = center
-    }
-
-    fun searchPhotonOnDemand() {
-        val query = searchQuery.trim()
-        if (query.length < DestinationKind.PLACES.minChars) return
-        photonJob?.cancel()
-        photonJob = viewModelScope.launch {
-            _uiState.update { it.copy(isPhotonSearching = true, photonError = null) }
-            val result = container.photonGeocoder.searchAddress(query, currentLanguage())
-            _uiState.update {
-                it.copy(
-                    isPhotonSearching = false,
-                    hasPhotonSearched = result.isSuccess,
-                    photonResults = result.getOrDefault(emptyList()),
-                    photonError = result.exceptionOrNull()?.toNetworkError()
-                )
-            }
-        }
-    }
 
     fun openStationDetail(idImpianto: Long) {
         viewModelScope.launch {

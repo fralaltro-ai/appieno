@@ -96,7 +96,7 @@ Da ricontrollare con le domande mostrate dalla console al momento della compilaz
 | L'app raccoglie o condivide dati? | Sì: "raccogliere" comprende i dati trasmessi fuori dal telefono, anche verso servizi di terzi |
 | Posizione precisa | Trasmessa a OSRM solo quando l'utente chiede un percorso. Facoltativa, per il funzionamento dell'app |
 | Posizione approssimativa | Con il permesso, la zona della mappa intorno all'utente va a OpenFreeMap; partenza e arrivo vanno a OSRM. Facoltativa, per il funzionamento dell'app |
-| Cronologia delle ricerche in-app | Testo degli indirizzi cercati, inviato a Photon. Facoltativo, per il funzionamento dell'app |
+| Cronologia delle ricerche in-app | Testo cercato come destinazione di un percorso, inviato a Photon. Facoltativo, per il funzionamento dell'app |
 | Trattamento temporaneo | Non dichiararlo: la conservazione dipende da server di terzi |
 | Dati cifrati in transito | Sì, HTTPS |
 | Cancellazione dei dati | Lo sviluppatore non conserva dati. Quelli sul telefono si cancellano svuotando l'app |

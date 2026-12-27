@@ -9,7 +9,7 @@ Elenco delle librerie dichiarate in `gradle/libs.versions.toml` e relative licen
 | `androidx.lifecycle:lifecycle-runtime-ktx` | `2.8.7` | Apache-2.0 | Lifecycle coroutine helpers |
 | `androidx.lifecycle:lifecycle-runtime-compose` | `2.8.7` | Apache-2.0 | `collectAsStateWithLifecycle` |
 | `androidx.lifecycle:lifecycle-viewmodel-compose` | `2.8.7` | Apache-2.0 | ViewModel per Compose |
-| `androidx.compose:compose-bom` (UI, Graphics, Material 3, Material Icons Core, Tooling) | `2024.12.01` | Apache-2.0 | Toolkit UI Jetpack Compose |
+| `androidx.compose:compose-bom` (UI, Graphics, Material 3, Material Icons Core, Tooling) | `2026.03.01` | Apache-2.0 | Toolkit UI Jetpack Compose |
 | `androidx.navigation:navigation-compose` | `2.8.5` | Apache-2.0 | Navigazione Compose |
 | `androidx.room:room-runtime`, `room-ktx`, `room-compiler` | `2.6.1` | Apache-2.0 | Database SQLite locale (KSP) |
 | `androidx.datastore:datastore-preferences` | `1.1.1` | Apache-2.0 | Preferenze locali async |
@@ -32,6 +32,11 @@ Elenco delle librerie dichiarate in `gradle/libs.versions.toml` e relative licen
 | MapLibre Gestures `0.0.3` | BSD-2-Clause, con parti di terzi |
 | MapLibre Java (GeoJSON, Turf) `6.0.1` | MIT nel repository, Apache-2.0 nel POM |
 | Public Suffix List, dentro OkHttp | MPL-2.0 |
+
+### Font nell'APK
+| Font | Versione | Licenza | Note |
+|---|---|---|---|
+| [Overpass](https://github.com/RedHatOfficial/Overpass) variabile | `4.000` | OFL-1.1 | Copyright 2021 The Overpass Project Authors. File di Google Fonts, non modificato, in `res/font/overpass.ttf` |
 
 Tutte sono compatibili con la GPL-3.0. Quando cambi una versione, aggiorna anche `THIRD_PARTY_NOTICES.txt`.
 

@@ -16,12 +16,12 @@
 
 - **OpenStreetMap (ODbL):** attribuzione `© OpenStreetMap contributors` scritta e cliccabile sulla mappa, accanto all'icona (i), e nella schermata *Informazioni, Privacy e Licenze*.
 - **OpenFreeMap:** attribuzione a OpenFreeMap, OpenMapTiles e OpenStreetMap; nessun download massivo o pre-caching di tile cartografiche.
-- **Photon / Komoot:** nella schermata Esplora parte solo su richiesta. Nel percorso parte premendo Cerca, dopo l'avviso iniziale. I suggerimenti durante la digitazione partono solo se attivati nelle Impostazioni, con almeno 3 caratteri, pausa di 400 ms e annullamento della richiesta precedente.
+- **Photon / Komoot:** usato solo per la destinazione di un percorso, unica ricerca di testo dell'app. Parte premendo Cerca, dopo l'avviso iniziale. I suggerimenti durante la digitazione partono solo se attivati nelle Impostazioni, con almeno 3 caratteri, pausa di 400 ms e annullamento della richiesta precedente.
 - **OSRM (Project OSRM / OpenStreetMap):** server pubblico gratuito senza API key invocato **esclusivamente** su azione esplicita dell'utente nella funzione Percorso; se non risponde, l'app mostra una linea retta dichiarata come stima. Prima di accettare donazioni conviene scrivere a FOSSGIS: la vecchia policy OSRM avverte che l'accesso può essere tolto. Con un'app commerciale basata sui percorsi servirebbe un altro server.
 
 ## 3. Proprietà Intellettuale & Marchi
 - Nessun logo ufficiale di compagnie petrolifere è presente nel codice o nelle risorse dell'app.
-- Il componente `BrandBadge` mostra esclusivamente monogrammi geometrici e colori generici per orientamento visivo.
+- Il componente `BrandBadge` mostra solo monogrammi su fondo neutro, senza forme o colori delle compagnie.
 - **Nome e logo "APPieno":** i registri UIBM ed EUIPO non sono ancora stati consultati. Da fare prima della pubblicazione.
 - I nomi delle bandiere e dei gestori sono riportati a scopo strettamente descrittivo/nominativo dai dataset pubblici MIMIT.
 - Negli screenshot con elenco e dettaglio di una stazione usare solo nomi, gestori, indirizzi e prezzi inventati.

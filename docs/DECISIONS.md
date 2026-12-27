@@ -67,7 +67,7 @@
 - **Conseguenze:** Circa 100 KB per un viaggio lungo. La distanza dal percorso resta in linea d'aria: una stazione vicina può trovarsi sull'altra carreggiata, e l'app lo dichiara.
 
 ## ADR-012: Suggerimenti di indirizzi solo dopo il consenso
-- **Stato:** Sostituito in parte da ADR-016: i suggerimenti si attivano solo nelle Impostazioni
+- **Stato:** Sostituito in parte da ADR-016 (i suggerimenti si attivano solo nelle Impostazioni) e da ADR-020 (nessuna ricerca nella schermata Esplora)
 - **Contesto:** I suggerimenti inviano a Photon il testo mentre viene digitato. Prima la ricerca partiva solo su richiesta.
 - **Decisione:** Al primo uso del percorso un avviso spiega chi riceve cosa e offre due scelte: suggerimenti durante la digitazione oppure solo premendo Cerca. Fino ad allora non parte alcuna richiesta. Minimo 3 caratteri, pausa di 400 ms, annullamento della richiesta precedente. La posizione non viene inviata.
 - **Conseguenze:** La scelta si cambia nelle Impostazioni. La ricerca nella schermata Esplora resta locale, con Photon solo su richiesta.
@@ -115,3 +115,22 @@
 - **Contesto:** Versione e `versionCode` si aggiornavano a mano, con il rischio di dimenticarli o di scegliere un incremento sbagliato.
 - **Decisione:** `scripts/bump-version.sh` ricava l'incremento dai Conventional Commits che toccano file destinati all'APK. Uno script locale, senza nuove dipendenze. Commit, tag e push restano manuali.
 - **Conseguenze:** Il tipo del commit deve essere corretto. Le modifiche ai soli documenti non generano versioni. Il livello si può forzare con un argomento.
+
+## ADR-020: Ricerca di testo solo nel percorso
+- **Stato:** Accettato
+- **Contesto:** La barra di ricerca in Esplora occupava la parte dello schermo più scomoda da raggiungere e ripeteva quella del percorso, con regole diverse per l'invio del testo a Photon.
+- **Decisione:** Togliere la ricerca da Esplora. L'unica ricerca dell'app è quella della destinazione, in Percorso, con l'avviso iniziale e i suggerimenti spenti all'inizio.
+- **Conseguenze:** Un comune si raggiunge spostando la mappa, tenendo premuto un punto o con un percorso. Si perde la ricerca senza rete di comuni e distributori da Esplora; i distributori si cercano ancora come destinazione. Photon riceve testo da un solo punto dell'app.
+
+## ADR-021: Sistema visivo ispirato al totem dei prezzi
+- **Stato:** Accettato
+- **Contesto:** Un elemento selezionato si distingueva dallo sfondo solo 1,14:1 in chiaro, il prezzo minimo era un testo piccolo e i badge richiamavano i colori delle compagnie.
+- **Decisione:** Conservare Ink, Cream e Orange. Il prezzo chiave sta in un pannello scuro con cifre grandi, l'arancione segna una sola azione per schermata, la selezione ha riempimento pieno e, nei chip, un segno di spunta. Font Overpass incorporato (OFL-1.1), nato dai caratteri della segnaletica stradale. Compose BOM `2026.03.01` (Material 3 `1.4.0`), l'ultimo compatibile con Kotlin 2.0.21 e `compileSdk` 36.
+- **Alternative scartate:** Material 3 `1.5.0` richiede AGP 9.1, `compileSdk` 37 e Kotlin 2.2.20: è un aggiornamento separato. I font scaricabili passano da Google Play Services.
+- **Conseguenze:** Circa 319 KB in più nel sorgente per il font. Overpass assegna larghezza zero a "·": nei testi si usa "•".
+
+## ADR-022: Mappa a tutto schermo con pannello inferiore
+- **Stato:** Accettato
+- **Contesto:** Mappa ed elenco si escludevano a vicenda e i controlli stavano in alto.
+- **Decisione:** Mappa da bordo a bordo e pannello trascinabile. L'altezza del pannello chiuso segue il suo contenuto, fino al 60% dello schermo, così regge anche testi molto grandi. Il pannello si apre anche con un pulsante e si chiude con Indietro. La mappa riceve come margine l'area coperta, quindi posizione e percorso restano visibili.
+- **Conseguenze:** Il dettaglio è un foglio sopra il pannello, che conserva il punto dell'elenco. Data del file MIMIT e avviso sul prezzo alla pompa stanno nel pannello chiuso.

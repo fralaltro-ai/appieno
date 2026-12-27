@@ -1,5 +1,7 @@
 package io.github.fralaltro_ai.appieno.ui.explore
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -7,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,7 +24,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,9 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -44,13 +43,16 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.fralaltro_ai.appieno.R
+import io.github.fralaltro_ai.appieno.domain.model.NetworkError
 import io.github.fralaltro_ai.appieno.domain.model.RoutePoint
+import io.github.fralaltro_ai.appieno.ui.components.ChoiceChip
+import io.github.fralaltro_ai.appieno.ui.components.PrimaryActionButton
+import io.github.fralaltro_ai.appieno.ui.components.SegmentedSelector
+import io.github.fralaltro_ai.appieno.ui.components.SheetHeader
 import io.github.fralaltro_ai.appieno.ui.components.displayName
 import io.github.fralaltro_ai.appieno.ui.components.messageRes
 
@@ -82,13 +84,7 @@ fun RoutePlannerSheet(
                 .fillMaxHeight()
                 .imePadding()
         ) {
-            Text(
-                text = stringResource(R.string.route_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .semantics { heading() }
-            )
+            SheetHeader(stringResource(R.string.route_title), onClose = onDismiss)
             if (!noticeAccepted) {
                 ServicesNotice(onAcceptNotice)
             } else {
@@ -125,9 +121,11 @@ private fun ServicesNotice(onAccept: () -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Button(onClick = onAccept, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.route_notice_accept))
-        }
+        PrimaryActionButton(
+            text = stringResource(R.string.route_notice_accept),
+            onClick = onAccept,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -164,7 +162,19 @@ private fun Planner(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            DestinationKindSelector(planner.kind, onKindChange, modifier = Modifier.padding(top = 12.dp))
+            SegmentedSelector(
+                choices = DestinationKind.entries,
+                selected = planner.kind,
+                onSelect = onKindChange,
+                modifier = Modifier.padding(top = 12.dp)
+            ) { kind ->
+                stringResource(
+                    when (kind) {
+                        DestinationKind.PLACES -> R.string.route_places
+                        DestinationKind.STATIONS -> R.string.search_stations
+                    }
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -217,10 +227,10 @@ private fun Planner(
                         .weight(1f)
                 )
                 CORRIDORS_KM.forEach { km ->
-                    FilterChip(
+                    ChoiceChip(
                         selected = planner.corridorKm == km,
                         onClick = { onCorridorChange(km) },
-                        label = { Text(stringResource(R.string.distance_km, km.toInt())) }
+                        label = stringResource(R.string.distance_km, km.toInt())
                     )
                 }
             }
@@ -277,29 +287,51 @@ private fun Planner(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DestinationKindSelector(
-    selected: DestinationKind,
-    onSelect: (DestinationKind) -> Unit,
-    modifier: Modifier = Modifier
+private fun SearchStatus(
+    isSearching: Boolean,
+    nothingFound: Boolean,
+    error: NetworkError?,
+    @StringRes nothingFoundText: Int
 ) {
-    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
-        DestinationKind.entries.forEachIndexed { index, kind ->
-            SegmentedButton(
-                selected = kind == selected,
-                onClick = { onSelect(kind) },
-                shape = SegmentedButtonDefaults.itemShape(index, DestinationKind.entries.size)
-            ) {
-                Text(
-                    stringResource(
-                        when (kind) {
-                            DestinationKind.PLACES -> R.string.route_places
-                            DestinationKind.STATIONS -> R.string.search_stations
-                        }
-                    )
-                )
-            }
+    when {
+        isSearching -> Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.search_in_progress), style = MaterialTheme.typography.bodyMedium)
+        }
+        error != null -> Text(
+            text = stringResource(error.messageRes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error
+        )
+        nothingFound -> Text(
+            text = stringResource(nothingFoundText),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun PlaceRow(title: String, subtitle: String, onClick: () -> Unit, enabled: Boolean) {
+    Column(
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        if (subtitle.isNotBlank()) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

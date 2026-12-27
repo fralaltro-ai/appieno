@@ -12,7 +12,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 // Every role is set: the Material defaults are purple and would show up in chips and menus.
-private val LightColorScheme = lightColorScheme(
+// primaryContainer is the orange of the one main action of a screen, secondaryContainer marks a selection.
+internal val LightColorScheme = lightColorScheme(
     primary = Ink,
     onPrimary = Cream,
     primaryContainer = Orange,
@@ -20,18 +21,18 @@ private val LightColorScheme = lightColorScheme(
     inversePrimary = Orange,
     secondary = Ink,
     onSecondary = Cream,
-    secondaryContainer = Color(0xFFFFE3CC),
-    onSecondaryContainer = Ink,
+    secondaryContainer = Ink,
+    onSecondaryContainer = Cream,
     tertiary = Ink,
     onTertiary = Cream,
-    tertiaryContainer = Color(0xFFFFE3CC),
+    tertiaryContainer = Color(0xFFE4E1DB),
     onTertiaryContainer = Ink,
-    background = Color(0xFFFAF6EE),
+    background = Color(0xFFF5F4F1),
     onBackground = Ink,
     surface = Color(0xFFFFFFFF),
     onSurface = Ink,
-    surfaceVariant = Color(0xFFF4EEE3),
-    onSurfaceVariant = Color(0xFF6B625A),
+    surfaceVariant = Color(0xFFE9E6E0),
+    onSurfaceVariant = Color(0xFF5C5650),
     surfaceTint = Color(0xFFFFFFFF),
     inverseSurface = Ink,
     inverseOnSurface = Cream,
@@ -39,61 +40,62 @@ private val LightColorScheme = lightColorScheme(
     onError = Color.White,
     errorContainer = Color(0xFFFBE3DF),
     onErrorContainer = Color(0xFF5C1610),
-    outline = Color(0xFF8C8276),
-    outlineVariant = Color(0xFFE6DFD3),
+    outline = Color(0xFF7A736B),
+    outlineVariant = Color(0xFFDDD9D2),
     surfaceBright = Color(0xFFFFFFFF),
-    surfaceDim = Color(0xFFEDE6D9),
+    surfaceDim = Color(0xFFE4E1DB),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFFFDF9),
-    surfaceContainer = Color(0xFFFAF6EE),
-    surfaceContainerHigh = Color(0xFFF4EEE3),
-    surfaceContainerHighest = Color(0xFFEDE6D9)
+    surfaceContainerLow = Color(0xFFFAF9F7),
+    surfaceContainer = Color(0xFFF0EEEA),
+    surfaceContainerHigh = Color(0xFFE9E6E0),
+    surfaceContainerHighest = Color(0xFFE4E1DB)
 )
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Orange,
+internal val DarkColorScheme = darkColorScheme(
+    primary = Cream,
     onPrimary = Ink,
     primaryContainer = Orange,
     onPrimaryContainer = Ink,
     inversePrimary = Ink,
-    secondary = Orange,
+    secondary = Cream,
     onSecondary = Ink,
-    secondaryContainer = Color(0xFF4A2C14),
-    onSecondaryContainer = Cream,
-    tertiary = Orange,
+    secondaryContainer = Cream,
+    onSecondaryContainer = Ink,
+    tertiary = Cream,
     onTertiary = Ink,
-    tertiaryContainer = Color(0xFF4A2C14),
+    tertiaryContainer = Color(0xFF2F2A26),
     onTertiaryContainer = Cream,
-    background = Color(0xFF141110),
+    background = Color(0xFF12100E),
     onBackground = Cream,
-    surface = Color(0xFF1F1B18),
+    surface = Color(0xFF1E1A17),
     onSurface = Cream,
-    surfaceVariant = Color(0xFF2A2521),
-    onSurfaceVariant = Color(0xFFB5AAA0),
-    surfaceTint = Color(0xFF1F1B18),
+    surfaceVariant = Color(0xFF28231F),
+    onSurfaceVariant = Color(0xFFC2B8AD),
+    surfaceTint = Color(0xFF1E1A17),
     inverseSurface = Cream,
     inverseOnSurface = Ink,
     error = DarkPriceColors.expensive,
     onError = Ink,
     errorContainer = Color(0xFF5C1F18),
     onErrorContainer = Color(0xFFFFDAD4),
-    outline = Color(0xFF8F857B),
-    outlineVariant = Color(0xFF38312C),
-    surfaceBright = Color(0xFF352F2A),
-    surfaceDim = Color(0xFF141110),
-    surfaceContainerLowest = Color(0xFF1F1B18),
-    surfaceContainerLow = Color(0xFF1F1B18),
-    surfaceContainer = Color(0xFF1F1B18),
-    surfaceContainerHigh = Color(0xFF2A2521),
-    surfaceContainerHighest = Color(0xFF352F2A)
+    outline = Color(0xFF968C81),
+    outlineVariant = Color(0xFF3A342F),
+    surfaceBright = Color(0xFF2F2A26),
+    surfaceDim = Color(0xFF12100E),
+    surfaceContainerLowest = Color(0xFF181412),
+    surfaceContainerLow = Color(0xFF1E1A17),
+    surfaceContainer = Color(0xFF231E1B),
+    surfaceContainerHigh = Color(0xFF28231F),
+    surfaceContainerHighest = Color(0xFF2F2A26)
 )
 
+// Tags 8, fields and chips 12, cards 16, sheets and dialogs 28. Buttons and selectors are pills.
 private val ApPienoShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
+    extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(24.dp)
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable
@@ -101,7 +103,10 @@ fun ApPienoTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    CompositionLocalProvider(LocalPriceColors provides if (darkTheme) DarkPriceColors else LightPriceColors) {
+    CompositionLocalProvider(
+        LocalPriceColors provides if (darkTheme) DarkPriceColors else LightPriceColors,
+        LocalTotemColors provides if (darkTheme) DarkTotemColors else LightTotemColors
+    ) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
             shapes = ApPienoShapes,

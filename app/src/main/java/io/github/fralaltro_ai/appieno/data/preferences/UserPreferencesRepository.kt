@@ -210,6 +210,7 @@ class UserPreferencesRepository(
     suspend fun resetFilters() {
         context.dataStore.edit { prefs ->
             prefs[Keys.SERVICE_FILTER] = ServiceFilter.ALL.name
+            prefs[Keys.INCLUDE_SPECIAL] = false
             prefs[Keys.RADIUS_KM] = 10
             prefs[Keys.ROAD_TYPE] = RoadTypeFilter.ALL.name
             prefs[Keys.SELECTED_BRANDS] = emptySet()

@@ -11,7 +11,6 @@
     <string name="action_cancel">Annulla</string>
     <string name="action_clear">Cancella testo</string>
     <string name="action_close">Chiudi</string>
-    <string name="action_done">Fatto</string>
     <string name="action_download">Scarica i dati</string>
     <string name="action_save">Salva</string>
     <string name="action_search">Cerca</string>
@@ -56,9 +55,8 @@
     <string name="brands_nearby">Insegne in zona</string>
     <string name="max_price">Prezzo massimo al litro</string>
     <string name="filters">Filtri</string>
-    <string name="filters_title">Filtri e ordinamento</string>
     <string name="filters_reset">Ripristina filtri</string>
-    <string name="filters_reset_note">Servizio, raggio, strada, insegne e prezzo massimo</string>
+    <string name="filters_reset_note">Azzera tutto quello che hai scelto in Filtri</string>
 
     <!-- Prices and stations -->
     <string name="tier_low">Basso</string>
@@ -74,6 +72,7 @@
     <string name="favorite_remove">Togli dai preferiti</string>
     <string name="favorites_title">I miei distributori</string>
     <string name="favorites_empty">Nessun distributore salvato. Tocca il cuore su una stazione per confrontarne qui il prezzo, anche senza GPS.</string>
+    <string name="favorites_explore">Esplora la mappa</string>
     <string name="age_unknown">Data sconosciuta</string>
     <string name="age_today">Oggi</string>
     <string name="age_yesterday">Ieri</string>
@@ -89,19 +88,15 @@
     <string name="directions_no_app">Nessuna app può aprire le indicazioni.</string>
 
     <!-- Explore -->
-    <string name="search_hint">Comune, distributore o indirizzo</string>
     <string name="search_stations">Distributori</string>
-    <string name="search_addresses">Indirizzi</string>
-    <string name="search_address_online">Cerca indirizzi online</string>
-    <string name="search_address_note">Invia il testo digitato a Photon (komoot).</string>
     <string name="search_in_progress">Ricerca in corso…</string>
     <string name="search_nothing_found">Nessun indirizzo trovato. Prova con via, numero e città.</string>
     <string name="search_this_area">Cerca in questa zona</string>
     <string name="map_center_on_me">Centra sulla mia posizione</string>
     <string name="map_picked_point">Punto sulla mappa</string>
     <string name="show_map">Mappa</string>
-    <string name="show_list">Lista (%d)</string>
-    <string name="stats_min">Minimo %s</string>
+    <string name="show_list">Lista</string>
+    <string name="stats_lowest">Prezzo minimo</string>
     <string name="stats_average">Medio %s</string>
     <string name="lpg_attended_only">Il GPL è quasi sempre servito: filtro self ignorato.</string>
     <string name="results_empty">Nessun distributore corrisponde ai filtri.</string>
@@ -110,6 +105,8 @@
 
     <!-- Data -->
     <string name="data_date">Dati del %s</string>
+    <string name="data_notice">Dati MIMIT del %s. Vale il prezzo esposto alla pompa.</string>
+    <string name="data_notice_undated">Dati MIMIT. Vale il prezzo esposto alla pompa.</string>
     <string name="data_downloading">Scarico i prezzi…</string>
     <string name="data_missing">Nessun prezzo ancora scaricato</string>
     <string name="data_update_now">Aggiorna i prezzi ora</string>
@@ -145,13 +142,13 @@
     <string name="route_notice_intro">Per calcolare un percorso APPieno usa due servizi online gratuiti.</string>
     <string name="route_notice_photon">Photon (komoot) riceve il luogo che cerchi, non la tua posizione. La ricerca dei distributori resta sul telefono.</string>
     <string name="route_notice_osrm">Il server OSRM di FOSSGIS riceve le coordinate di partenza e arrivo, solo quando chiedi un percorso.</string>
-    <string name="route_notice_change">Le ricerche partono quando tocchi Cerca. Puoi attivare i suggerimenti mentre scrivi nelle Impostazioni, sotto Ricerca.</string>
+    <string name="route_notice_change">Le ricerche partono quando tocchi Cerca. Puoi attivare i suggerimenti mentre scrivi nelle Impostazioni, sotto Distributori.</string>
     <string name="route_notice_accept">Ho capito</string>
 
     <!-- Settings -->
-    <string name="settings_search">Ricerca</string>
+    <string name="settings_stations">Distributori</string>
     <string name="settings_app">App</string>
-    <string name="settings_defaults">Ricerca predefinita</string>
+    <string name="settings_defaults">Filtri predefiniti</string>
     <string name="settings_vehicle">Veicolo</string>
     <string name="settings_vehicle_note">Serve a calcolare se la deviazione conviene.</string>
     <string name="vehicle_liters">Litri per rifornimento</string>
@@ -188,7 +185,7 @@
     <string name="about_data_title">Prezzi dei carburanti</string>
     <string name="about_data_body">Prezzi e impianti vengono dagli open data del Ministero delle Imprese e del Made in Italy (MIMIT), pubblicati con licenza IODL 2.0. Li comunicano i gestori. Il file del ministero riporta i prezzi in vigore alle 8 del giorno prima della pubblicazione. APPieno è un\'app indipendente: non è affiliata al ministero né ad altri enti pubblici.</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy_body">Non ci sono account, pubblicità o tracciamento. La ricerca intorno a te avviene sul telefono. Quando chiedi un percorso, le coordinate di partenza e arrivo vanno al server OSRM. Quando cerchi un indirizzo, il testo va a Photon. La mappa scarica le tessere della zona che guardi. Come ogni sito, questi servizi vedono il tuo indirizzo IP.</string>
+    <string name="about_privacy_body">Non ci sono account, pubblicità o tracciamento. La ricerca intorno a te avviene sul telefono. Quando chiedi un percorso, le coordinate di partenza e arrivo vanno al server OSRM. Quando cerchi la destinazione di un percorso, il testo va a Photon. La mappa scarica le tessere della zona che guardi. Come ogni sito, questi servizi vedono il tuo indirizzo IP.</string>
     <string name="about_maps_title">Mappe, indirizzi e percorsi</string>
     <string name="about_maps_body">I dati della mappa sono dei contributori di OpenStreetMap, con licenza ODbL. La mappa è fornita da OpenFreeMap con lo schema OpenMapTiles, gli indirizzi da Photon (komoot) e i percorsi da OSRM su server FOSSGIS.</string>
     <string name="about_brands_title">Marchi</string>
@@ -205,5 +202,10 @@
         <item quantity="one">%,d distributore</item>
         <item quantity="many">%,d distributori</item>
         <item quantity="other">%,d distributori</item>
+    </plurals>
+    <plurals name="filters_show">
+        <item quantity="one">Mostra %,d distributore</item>
+        <item quantity="many">Mostra %,d distributori</item>
+        <item quantity="other">Mostra %,d distributori</item>
     </plurals>
 </resources>

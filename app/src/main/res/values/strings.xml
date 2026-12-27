@@ -12,7 +12,6 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_clear">Clear</string>
     <string name="action_close">Close</string>
-    <string name="action_done">Done</string>
     <string name="action_download">Download data</string>
     <string name="action_save">Save</string>
     <string name="action_search">Search</string>
@@ -57,9 +56,8 @@
     <string name="brands_nearby">Brands nearby</string>
     <string name="max_price">Maximum price per litre</string>
     <string name="filters">Filters</string>
-    <string name="filters_title">Filters and sorting</string>
     <string name="filters_reset">Reset filters</string>
-    <string name="filters_reset_note">Service, radius, road, brands and maximum price</string>
+    <string name="filters_reset_note">Clears everything you set in Filters</string>
 
     <!-- Prices and stations -->
     <string name="tier_low">Low</string>
@@ -75,6 +73,7 @@
     <string name="favorite_remove">Remove from favourites</string>
     <string name="favorites_title">My stations</string>
     <string name="favorites_empty">No saved stations. Tap the heart on a station to compare its price here, even without GPS.</string>
+    <string name="favorites_explore">Explore the map</string>
     <string name="age_unknown">Date unknown</string>
     <string name="age_today">Today</string>
     <string name="age_yesterday">Yesterday</string>
@@ -90,19 +89,15 @@
     <string name="directions_no_app">No app can open the directions.</string>
 
     <!-- Explore -->
-    <string name="search_hint">Town, station or address</string>
     <string name="search_stations">Stations</string>
-    <string name="search_addresses">Addresses</string>
-    <string name="search_address_online">Search addresses online</string>
-    <string name="search_address_note">Sends the text you typed to Photon (komoot).</string>
     <string name="search_in_progress">Searching…</string>
     <string name="search_nothing_found">No address found. Try with street, number and town.</string>
     <string name="search_this_area">Search this area</string>
     <string name="map_center_on_me">Centre on my location</string>
     <string name="map_picked_point">Point on the map</string>
     <string name="show_map">Map</string>
-    <string name="show_list">List (%d)</string>
-    <string name="stats_min">Lowest %s</string>
+    <string name="show_list">List</string>
+    <string name="stats_lowest">Lowest price</string>
     <string name="stats_average">Average %s</string>
     <string name="lpg_attended_only">LPG is almost always attended: self-service filter ignored.</string>
     <string name="results_empty">No station matches the filters.</string>
@@ -111,6 +106,8 @@
 
     <!-- Data -->
     <string name="data_date">Data from %s</string>
+    <string name="data_notice">MIMIT data from %s. The price at the pump always applies.</string>
+    <string name="data_notice_undated">MIMIT data. The price at the pump always applies.</string>
     <string name="data_downloading">Downloading prices…</string>
     <string name="data_missing">No prices downloaded yet</string>
     <string name="data_update_now">Update prices now</string>
@@ -146,13 +143,13 @@
     <string name="route_notice_intro">To calculate a route, APPieno uses two free online services.</string>
     <string name="route_notice_photon">Photon (komoot) receives the place you search for, not your location. The search for stations stays on the phone.</string>
     <string name="route_notice_osrm">The OSRM server run by FOSSGIS receives the coordinates of departure and destination, only when you ask for a route.</string>
-    <string name="route_notice_change">Searches start when you tap Search. You can turn on suggestions while typing in Settings, under Search.</string>
+    <string name="route_notice_change">Searches start when you tap Search. You can turn on suggestions while typing in Settings, under Stations.</string>
     <string name="route_notice_accept">Got it</string>
 
     <!-- Settings -->
-    <string name="settings_search">Search</string>
+    <string name="settings_stations">Stations</string>
     <string name="settings_app">App</string>
-    <string name="settings_defaults">Default search</string>
+    <string name="settings_defaults">Default filters</string>
     <string name="settings_vehicle">Vehicle</string>
     <string name="settings_vehicle_note">Used to work out whether a detour is worth it.</string>
     <string name="vehicle_liters">Litres per refuel</string>
@@ -189,7 +186,7 @@
     <string name="about_data_title">Fuel prices</string>
     <string name="about_data_body">Prices and stations come from the open data of the Italian Ministry of Enterprises and Made in Italy (MIMIT), published under the IODL 2.0 licence. Station operators report them. The ministry\'s file lists the prices in force at 8 am on the day before it is published. APPieno is an independent app: it is not affiliated with the ministry or with any public body.</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy_body">There is no account, advertising or tracking. Searches near you are worked out on the phone. When you ask for a route, the coordinates of departure and destination go to the OSRM server. When you search an address, its text goes to Photon. Map tiles are requested for the area you are viewing. Like any website, these services see your IP address.</string>
+    <string name="about_privacy_body">There is no account, advertising or tracking. Searches near you are worked out on the phone. When you ask for a route, the coordinates of departure and destination go to the OSRM server. When you search for the destination of a route, its text goes to Photon. Map tiles are requested for the area you are viewing. Like any website, these services see your IP address.</string>
     <string name="about_maps_title">Maps, addresses and routes</string>
     <string name="about_maps_body">Map data belongs to the OpenStreetMap contributors, under the ODbL licence. The map is served by OpenFreeMap with the OpenMapTiles schema, addresses by Photon (komoot) and routes by OSRM on FOSSGIS servers.</string>
     <string name="about_brands_title">Brands</string>
@@ -204,5 +201,9 @@
     <plurals name="stations_count">
         <item quantity="one">%,d station</item>
         <item quantity="other">%,d stations</item>
+    </plurals>
+    <plurals name="filters_show">
+        <item quantity="one">Show %,d station</item>
+        <item quantity="other">Show %,d stations</item>
     </plurals>
 </resources>

@@ -88,33 +88,27 @@ fun AboutLegalScreen(
                 modifier = Modifier.semantics { heading() }
             )
         }
-        SECTIONS.forEachIndexed { index, section ->
-            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text(
-                text = stringResource(section.title),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
-                    .semantics { heading() }
-            )
-            Text(
-                text = stringResource(section.body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
-            )
-            section.links.forEach { (label, url) ->
+        SECTIONS.forEach { section ->
+            SettingsGroup(section.title) {
                 Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.Underline),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // A device without a browser throws: there is nothing better to do than ignore it.
-                        .clickable(role = Role.Button) { runCatching { uriHandler.openUri(url) } }
-                        .heightIn(min = 48.dp)
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                    text = stringResource(section.body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp)
                 )
+                section.links.forEach { (label, url) ->
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.Underline),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            // A device without a browser throws: there is nothing better to do than ignore it.
+                            .clickable(role = Role.Button) { runCatching { uriHandler.openUri(url) } }
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
+                }
             }
         }
     }

@@ -7,12 +7,12 @@ CHE COSA PUOI FARE
 • Filtrare per insegna, self o servito, tipo di strada e data del prezzo
 • Salvare le stazioni preferite
 • Aprire le indicazioni nella tua app di mappe
-• Usare elenco, ricerca e preferiti anche senza rete, dopo il primo scaricamento
+• Usare elenco e preferiti anche senza rete, dopo il primo scaricamento
 
 Tema chiaro e scuro. Italiano, inglese e francese.
 
 PRIVACY
-Nessun account, nessuna pubblicità, nessun tracciamento. La ricerca intorno a te avviene sul telefono. La posizione non viene salvata né inviata allo sviluppatore. OpenFreeMap riceve la zona della mappa che guardi, che all'apertura può essere quella intorno a te. Se chiedi un percorso, partenza e arrivo vanno al server che lo calcola. Il testo degli indirizzi va al servizio di ricerca quando premi Cerca oppure, se attivi i suggerimenti, mentre scrivi.
+Nessun account, nessuna pubblicità, nessun tracciamento. La ricerca intorno a te avviene sul telefono. La posizione non viene salvata né inviata allo sviluppatore. OpenFreeMap riceve la zona della mappa che guardi, che all'apertura può essere quella intorno a te. Se chiedi un percorso, partenza e arrivo vanno al server che lo calcola. La destinazione che scrivi va al servizio di ricerca quando premi Cerca oppure, se attivi i suggerimenti, mentre scrivi.
 
 DA SAPERE
 Il file del ministero esce una volta al giorno e riporta i prezzi in vigore alle 8 del giorno prima: vale sempre quello esposto alla pompa. Alcune posizioni sono sbagliate già nei dati di origine. Percorsi e indirizzi dipendono da servizi pubblici gratuiti, che possono non rispondere. Non usare l'app mentre guidi.

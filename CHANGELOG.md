@@ -5,6 +5,25 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+### Added
+- **Mappa a tutto schermo con pannello trascinabile:** prezzo minimo, carburante, filtri e percorso in basso, elenco nello stesso pannello.
+- **Prezzo in evidenza** in Esplora, nel percorso e nel dettaglio, con un pannello ispirato al totem dei distributori.
+- Font Overpass (OFL-1.1) incorporato nell'app.
+- Numero di risultati nel pulsante dei filtri e pulsante Chiudi in tutti i fogli.
+- Data dei dati e avviso sul prezzo alla pompa anche nei preferiti.
+- Test JVM sui contrasti dei colori in chiaro e scuro.
+
+### Changed
+- Nuova grafica di tutte le schermate, in chiaro e scuro, con stati selezionati più evidenti.
+- Sulla mappa, quando i prezzi si sovrappongono, resta visibile il più basso; gli altri sono punti colorati da toccare.
+- "Includi carburanti speciali" si trova nei filtri e si azzera con loro.
+- Badge delle insegne neutri, senza colori che richiamano le compagnie.
+- Nelle Impostazioni la scheda "Ricerca" si chiama "Distributori".
+- Compose BOM `2026.03.01`.
+
+### Removed
+- **Ricerca nella schermata Esplora.** Luoghi e distributori si cercano solo come destinazione, in Percorso.
+
 ## [0.1.1] - 2026-12-26
 
 ### Added

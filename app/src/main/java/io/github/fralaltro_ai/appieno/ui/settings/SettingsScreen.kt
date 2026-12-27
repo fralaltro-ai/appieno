@@ -3,18 +3,11 @@ package io.github.fralaltro_ai.appieno.ui.settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,6 +38,7 @@ import io.github.fralaltro_ai.appieno.ui.applyThemeMode
 import io.github.fralaltro_ai.appieno.ui.chooseLanguage
 import io.github.fralaltro_ai.appieno.ui.chosenLanguage
 import io.github.fralaltro_ai.appieno.ui.components.Formatters
+import io.github.fralaltro_ai.appieno.ui.components.SegmentedSelector
 import io.github.fralaltro_ai.appieno.ui.components.appLocale
 import io.github.fralaltro_ai.appieno.ui.components.labelRes
 import io.github.fralaltro_ai.appieno.ui.explore.RADIUS_CHOICES_KM
@@ -53,7 +47,7 @@ import kotlinx.coroutines.launch
 const val SOURCE_CODE_URL = "https://github.com/fralaltro-ai/appieno"
 
 private enum class SettingsTab(@StringRes val label: Int) {
-    SEARCH(R.string.settings_search),
+    STATIONS(R.string.settings_stations),
     APP(R.string.settings_app)
 }
 
@@ -65,7 +59,7 @@ fun SettingsScreen(
     onOpenAboutLegal: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var tab by rememberSaveable { mutableStateOf(SettingsTab.SEARCH) }
+    var tab by rememberSaveable { mutableStateOf(SettingsTab.STATIONS) }
     val prefs by container.preferencesRepository.preferences.collectAsState(initial = UserPreferences())
 
     Column(
@@ -81,87 +75,74 @@ fun SettingsScreen(
                 .padding(16.dp)
                 .semantics { heading() }
         )
-        TabSelector(tab, onSelect = { tab = it })
+        SegmentedSelector(
+            choices = SettingsTab.entries,
+            selected = tab,
+            onSelect = { tab = it },
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) { stringResource(it.label) }
         when (tab) {
-            SettingsTab.SEARCH -> SearchSettings(prefs, container.preferencesRepository)
+            SettingsTab.STATIONS -> StationSettings(prefs, container.preferencesRepository)
             SettingsTab.APP -> AppSettings(prefs, container, onManualSync, isSyncing, onOpenAboutLegal)
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TabSelector(selected: SettingsTab, onSelect: (SettingsTab) -> Unit) {
-    SingleChoiceSegmentedButtonRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-    ) {
-        SettingsTab.entries.forEachIndexed { index, tab ->
-            SegmentedButton(
-                selected = tab == selected,
-                onClick = { onSelect(tab) },
-                shape = SegmentedButtonDefaults.itemShape(index, SettingsTab.entries.size)
-            ) {
-                Text(stringResource(tab.label))
-            }
-        }
-    }
-}
-
-@Composable
-private fun SearchSettings(prefs: UserPreferences, repository: UserPreferencesRepository) {
+private fun StationSettings(prefs: UserPreferences, repository: UserPreferencesRepository) {
     val scope = rememberCoroutineScope()
 
-    GroupTitle(R.string.settings_defaults)
-    ChoiceSetting(R.string.fuel_primary, FuelCategory.selectable, prefs.primaryFuel, { stringResource(it.labelRes) }) {
-        scope.launch { repository.setFuelProfile(it, prefs.secondaryFuel.takeIf { second -> second != it }) }
-    }
-    ChoiceSetting(
-        title = R.string.fuel_secondary,
-        choices = listOf(null) + FuelCategory.selectable.filter { it != prefs.primaryFuel },
-        selected = prefs.secondaryFuel,
-        label = { stringResource(it?.labelRes ?: R.string.option_none) }
-    ) {
-        scope.launch { repository.setFuelProfile(prefs.primaryFuel, it) }
-    }
-    ChoiceSetting(R.string.service, ServiceFilter.entries, prefs.serviceFilter, { stringResource(it.labelRes) }) {
-        scope.launch { repository.setServiceFilter(it) }
-    }
-    ChoiceSetting(R.string.radius, RADIUS_CHOICES_KM, prefs.radiusKm, { stringResource(R.string.distance_km, it) }) {
-        scope.launch { repository.setRadiusKm(it) }
-    }
-    ChoiceSetting(R.string.sort, SortMode.entries, prefs.sortMode, { stringResource(it.labelRes) }) {
-        scope.launch { repository.setSortMode(it) }
-    }
-
-    GroupTitle(R.string.settings_vehicle, R.string.settings_vehicle_note)
-    val locale = appLocale()
-    NumberSetting(
-        title = R.string.vehicle_liters,
-        value = prefs.tankLiters.toDouble(),
-        shown = stringResource(R.string.value_liters, prefs.tankLiters),
-        range = 5.0..150.0,
-        wholeNumber = true
-    ) {
-        scope.launch { repository.setVehicleParams(it.toInt(), prefs.consumptionKmPerL) }
-    }
-    NumberSetting(
-        title = R.string.vehicle_consumption,
-        value = prefs.consumptionKmPerL,
-        shown = stringResource(R.string.value_km_per_liter, String.format(locale, "%.1f", prefs.consumptionKmPerL)),
-        range = 3.0..50.0
-    ) {
-        scope.launch { repository.setVehicleParams(prefs.tankLiters, it) }
+    SettingsGroup(R.string.settings_defaults) {
+        ChoiceSetting(R.string.fuel_primary, FuelCategory.selectable, prefs.primaryFuel, { stringResource(it.labelRes) }) {
+            scope.launch { repository.setFuelProfile(it, prefs.secondaryFuel.takeIf { second -> second != it }) }
+        }
+        ChoiceSetting(
+            title = R.string.fuel_secondary,
+            choices = listOf(null) + FuelCategory.selectable.filter { it != prefs.primaryFuel },
+            selected = prefs.secondaryFuel,
+            label = { stringResource(it?.labelRes ?: R.string.option_none) }
+        ) {
+            scope.launch { repository.setFuelProfile(prefs.primaryFuel, it) }
+        }
+        ChoiceSetting(R.string.service, ServiceFilter.entries, prefs.serviceFilter, { stringResource(it.labelRes) }) {
+            scope.launch { repository.setServiceFilter(it) }
+        }
+        ChoiceSetting(R.string.radius, RADIUS_CHOICES_KM, prefs.radiusKm, { stringResource(R.string.distance_km, it) }) {
+            scope.launch { repository.setRadiusKm(it) }
+        }
+        ChoiceSetting(R.string.sort, SortMode.entries, prefs.sortMode, { stringResource(it.labelRes) }) {
+            scope.launch { repository.setSortMode(it) }
+        }
+        SettingRow(stringResource(R.string.filters_reset), stringResource(R.string.filters_reset_note)) {
+            scope.launch { repository.resetFilters() }
+        }
     }
 
-    GroupTitle(R.string.route)
-    SwitchSetting(R.string.suggestions, R.string.suggestions_note, prefs.routeSuggestions) {
-        scope.launch { repository.setRouteSuggestions(it) }
+    SettingsGroup(R.string.settings_vehicle, R.string.settings_vehicle_note) {
+        val locale = appLocale()
+        NumberSetting(
+            title = R.string.vehicle_liters,
+            value = prefs.tankLiters.toDouble(),
+            shown = stringResource(R.string.value_liters, prefs.tankLiters),
+            range = 5.0..150.0,
+            wholeNumber = true
+        ) {
+            scope.launch { repository.setVehicleParams(it.toInt(), prefs.consumptionKmPerL) }
+        }
+        NumberSetting(
+            title = R.string.vehicle_consumption,
+            value = prefs.consumptionKmPerL,
+            shown = stringResource(R.string.value_km_per_liter, String.format(locale, "%.1f", prefs.consumptionKmPerL)),
+            range = 3.0..50.0
+        ) {
+            scope.launch { repository.setVehicleParams(prefs.tankLiters, it) }
+        }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    SettingRow(stringResource(R.string.filters_reset), stringResource(R.string.filters_reset_note)) {
-        scope.launch { repository.resetFilters() }
+
+    SettingsGroup(R.string.route) {
+        SwitchSetting(R.string.suggestions, R.string.suggestions_note, prefs.routeSuggestions) {
+            scope.launch { repository.setRouteSuggestions(it) }
+        }
     }
 }
 
@@ -190,57 +171,61 @@ private fun AppSettings(
     val repository = container.preferencesRepository
     val syncInfo by container.syncRepository.observeSyncInfo().collectAsState(initial = null)
 
-    GroupTitle(R.string.settings_appearance)
-    ChoiceSetting(R.string.theme, ThemeMode.entries, prefs.themeMode, { stringResource(it.labelRes) }) {
-        scope.launch {
-            repository.setThemeMode(it)
-            applyThemeMode(it)
+    SettingsGroup(R.string.settings_appearance) {
+        ChoiceSetting(R.string.theme, ThemeMode.entries, prefs.themeMode, { stringResource(it.labelRes) }) {
+            scope.launch {
+                repository.setThemeMode(it)
+                applyThemeMode(it)
+            }
+        }
+        ChoiceSetting(
+            title = R.string.language,
+            choices = LANGUAGES,
+            selected = LANGUAGES.firstOrNull { it.first == chosenLanguage() } ?: LANGUAGES.first(),
+            label = { it.second ?: stringResource(R.string.option_system) }
+        ) {
+            chooseLanguage(it.first)
         }
     }
-    ChoiceSetting(
-        title = R.string.language,
-        choices = LANGUAGES,
-        selected = LANGUAGES.firstOrNull { it.first == chosenLanguage() } ?: LANGUAGES.first(),
-        label = { it.second ?: stringResource(R.string.option_system) }
-    ) {
-        chooseLanguage(it.first)
+
+    SettingsGroup(R.string.directions) {
+        ChoiceSetting(
+            title = R.string.navigation_app,
+            choices = NAVIGATION_APPS,
+            selected = NAVIGATION_APPS.firstOrNull { it.first == prefs.preferredNavPackage } ?: NAVIGATION_APPS.first(),
+            label = { it.second ?: stringResource(R.string.navigation_app_default) }
+        ) {
+            scope.launch { repository.setPreferredNavPackage(it.first) }
+        }
     }
 
-    GroupTitle(R.string.directions)
-    ChoiceSetting(
-        title = R.string.navigation_app,
-        choices = NAVIGATION_APPS,
-        selected = NAVIGATION_APPS.firstOrNull { it.first == prefs.preferredNavPackage } ?: NAVIGATION_APPS.first(),
-        label = { it.second ?: stringResource(R.string.navigation_app_default) }
-    ) {
-        scope.launch { repository.setPreferredNavPackage(it.first) }
+    SettingsGroup(R.string.settings_data) {
+        val info = syncInfo
+        SettingRow(
+            title = stringResource(if (isSyncing) R.string.data_downloading else R.string.data_update_now),
+            value = if (info == null) {
+                stringResource(R.string.data_missing)
+            } else {
+                val stations = pluralStringResource(R.plurals.stations_count, info.stationCount, info.stationCount)
+                info.extractionDate
+                    ?.let { stringResource(R.string.data_date, Formatters.date(it, appLocale())) + " • " + stations }
+                    ?: stations
+            },
+            onClick = onManualSync.takeUnless { isSyncing }
+        )
+        SwitchSetting(R.string.daily_sync, R.string.daily_sync_note, prefs.dailyWifiSyncEnabled) { enabled ->
+            scope.launch { repository.setDailyWifiSyncEnabled(enabled) }
+            DailySyncWorker.schedule(context, enabled)
+        }
     }
 
-    GroupTitle(R.string.settings_data)
-    val info = syncInfo
-    SettingRow(
-        title = stringResource(if (isSyncing) R.string.data_downloading else R.string.data_update_now),
-        value = if (info == null) {
-            stringResource(R.string.data_missing)
-        } else {
-            val stations = pluralStringResource(R.plurals.stations_count, info.stationCount, info.stationCount)
-            info.extractionDate
-                ?.let { stringResource(R.string.data_date, Formatters.date(it, appLocale())) + " · " + stations }
-                ?: stations
-        },
-        onClick = onManualSync.takeUnless { isSyncing }
-    )
-    SwitchSetting(R.string.daily_sync, R.string.daily_sync_note, prefs.dailyWifiSyncEnabled) { enabled ->
-        scope.launch { repository.setDailyWifiSyncEnabled(enabled) }
-        DailySyncWorker.schedule(context, enabled)
+    SettingsGroup(R.string.settings_info) {
+        SettingRow(stringResource(R.string.about_title), stringResource(R.string.about_note), onOpenAboutLegal)
+        SettingRow(stringResource(R.string.source_code), "GPL-3.0") {
+            runCatching { uriHandler.openUri(SOURCE_CODE_URL) }
+        }
+        SettingRow(stringResource(R.string.version), BuildConfig.VERSION_NAME, onClick = null)
     }
-
-    GroupTitle(R.string.settings_info)
-    SettingRow(stringResource(R.string.about_title), stringResource(R.string.about_note), onOpenAboutLegal)
-    SettingRow(stringResource(R.string.source_code), "GPL-3.0") {
-        runCatching { uriHandler.openUri(SOURCE_CODE_URL) }
-    }
-    SettingRow(stringResource(R.string.version), BuildConfig.VERSION_NAME, onClick = null)
     Text(
         text = stringResource(R.string.safety_note),
         style = MaterialTheme.typography.bodySmall,

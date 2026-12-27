@@ -1,6 +1,6 @@
 # Informativa sulla privacy di APPieno
 
-**Ultimo aggiornamento:** 26 dicembre 2026. [English](#privacy-policy-english) · [Français](#politique-de-confidentialité-français)
+**Ultimo aggiornamento:** 27 dicembre 2026. [English](#privacy-policy-english) · [Français](#politique-de-confidentialité-français)
 
 APPieno è un'app Android open source con licenza GPL-3.0, sviluppata da `fralaltro-ai`. Lo sviluppatore non gestisce server e l'app non gli invia alcun dato.
 
@@ -11,7 +11,7 @@ APPieno è un'app Android open source con licenza GPL-3.0, sviluppata da `fralal
 - Se chiedi un percorso, le coordinate di partenza e arrivo vanno al server che lo calcola.
 
 ## Posizione
-Il permesso è facoltativo e vale solo mentre usi l'app. La posizione viene letta con il servizio nativo di Android (`LocationManager`), senza Google Play Services, e non viene salvata né scritta nei log. Senza permesso puoi cercare un comune, spostare la mappa e usare i preferiti.
+Il permesso è facoltativo e vale solo mentre usi l'app. La posizione viene letta con il servizio nativo di Android (`LocationManager`), senza Google Play Services, e non viene salvata né scritta nei log. Senza permesso puoi spostare la mappa, cercare una destinazione e usare i preferiti.
 
 ## Servizi contattati
 Ogni servizio vede il tuo indirizzo IP, come accade con qualsiasi sito.
@@ -21,10 +21,10 @@ Ogni servizio vede il tuo indirizzo IP, come accade con qualsiasi sito.
 | Ministero (MIMIT), `www.mimit.gov.it` | Primo avvio, aggiornamento manuale o aggiornamento giornaliero se lo attivi | Solo la richiesta dei file pubblici dei prezzi |
 | Ministero (MIMIT), `carburanti.mise.gov.it` | Quando tocchi la verifica nella scheda di una stazione | Il codice pubblico della stazione |
 | OpenFreeMap, `tiles.openfreemap.org` | Quando guardi la mappa | Le tessere richieste, quindi la zona visualizzata |
-| Photon (komoot), `photon.komoot.io` | Quando cerchi un indirizzo. Se attivi i suggerimenti, anche mentre scrivi un luogo come destinazione di un percorso | Il testo digitato, non la posizione |
+| Photon (komoot), `photon.komoot.io` | Quando cerchi un luogo come destinazione di un percorso e premi Cerca. Se attivi i suggerimenti, anche mentre scrivi | Il testo digitato, non la posizione |
 | OSRM (FOSSGIS), `router.project-osrm.org` | Quando chiedi un percorso | Le coordinate di partenza e di arrivo. La partenza può essere la tua posizione precisa |
 
-Prima che tu risponda all'avviso mostrato al primo percorso, la schermata del percorso non invia nulla a Photon e OSRM. I suggerimenti sono disattivati: puoi attivarli in Impostazioni, scheda Ricerca.
+Prima che tu risponda all'avviso mostrato al primo percorso, la schermata del percorso non invia nulla a Photon e OSRM. I suggerimenti sono disattivati: puoi attivarli in Impostazioni, scheda Distributori.
 
 Quando tocchi **Indicazioni**, APPieno passa l'indirizzo o le coordinate della stazione all'app di mappe o al browser. Da quel momento vale la loro informativa. Lo stesso accade con **Condividi** e con l'app che scegli.
 
@@ -45,7 +45,7 @@ Per gli altri temi puoi aprire una segnalazione nel repository del progetto. Non
 
 # Privacy policy (English)
 
-**Last updated:** 26 December 2026.
+**Last updated:** 27 December 2026.
 
 APPieno is an open source Android app under the GPL-3.0 licence, developed by `fralaltro-ai`. The developer runs no servers and the app sends the developer no data.
 
@@ -56,7 +56,7 @@ APPieno is an open source Android app under the GPL-3.0 licence, developed by `f
 - If you ask for a route, the coordinates of departure and destination go to the server that calculates it.
 
 ## Location
-The permission is optional and applies only while you use the app. The location is read with Android's own service (`LocationManager`), without Google Play Services, and is neither stored nor logged. Without it you can search for a town, move the map and use your favourites.
+The permission is optional and applies only while you use the app. The location is read with Android's own service (`LocationManager`), without Google Play Services, and is neither stored nor logged. Without it you can move the map, look for a destination and use your favourites.
 
 ## Services contacted
 Every service sees your IP address, as any website does.
@@ -66,10 +66,10 @@ Every service sees your IP address, as any website does.
 | Italian ministry (MIMIT), `www.mimit.gov.it` | First start, manual update, or daily update if you turn it on | Only the request for the public price files |
 | Italian ministry (MIMIT), `carburanti.mise.gov.it` | When you tap the live check on a station | The public code of the station |
 | OpenFreeMap, `tiles.openfreemap.org` | When you look at the map | The tiles requested, so the area shown |
-| Photon (komoot), `photon.komoot.io` | When you search for an address. If you turn suggestions on, also while you type a place as the destination of a route | The text you type, not your location |
+| Photon (komoot), `photon.komoot.io` | When you look for a place as the destination of a route and press Search. If you turn suggestions on, also while you type | The text you type, not your location |
 | OSRM (FOSSGIS), `router.project-osrm.org` | When you ask for a route | The coordinates of departure and destination. The departure can be your precise location |
 
-Until you answer the notice shown with your first route, the route planner sends nothing to Photon or OSRM. Suggestions are off: you can turn them on in Settings, under Search.
+Until you answer the notice shown with your first route, the route planner sends nothing to Photon or OSRM. Suggestions are off: you can turn them on in Settings, under Stations.
 
 When you tap **Directions**, APPieno hands the address or the coordinates of the station to your maps app or browser, whose own policy then applies. The same goes for **Share** and the app you pick.
 
@@ -90,7 +90,7 @@ For anything else you can open an issue in the project repository. Please leave 
 
 # Politique de confidentialité (français)
 
-**Dernière mise à jour :** 26 décembre 2026.
+**Dernière mise à jour :** 27 décembre 2026.
 
 APPieno est une application Android open source sous licence GPL-3.0, développée par `fralaltro-ai`. Le développeur ne gère aucun serveur et l'application ne lui envoie aucune donnée.
 
@@ -101,7 +101,7 @@ APPieno est une application Android open source sous licence GPL-3.0, développ�
 - Si vous demandez un itinéraire, les coordonnées de départ et d'arrivée vont au serveur qui le calcule.
 
 ## Position
-L'autorisation est facultative et ne vaut que pendant l'utilisation de l'application. La position est lue avec le service natif d'Android (`LocationManager`), sans Google Play Services, et n'est ni enregistrée ni inscrite dans les journaux. Sans autorisation, vous pouvez chercher une commune, déplacer la carte et utiliser vos favoris.
+L'autorisation est facultative et ne vaut que pendant l'utilisation de l'application. La position est lue avec le service natif d'Android (`LocationManager`), sans Google Play Services, et n'est ni enregistrée ni inscrite dans les journaux. Sans autorisation, vous pouvez déplacer la carte, chercher une destination et utiliser vos favoris.
 
 ## Services contactés
 Chaque service voit votre adresse IP, comme n'importe quel site.
@@ -111,10 +111,10 @@ Chaque service voit votre adresse IP, comme n'importe quel site.
 | Ministère italien (MIMIT), `www.mimit.gov.it` | Premier démarrage, mise à jour manuelle, ou mise à jour quotidienne si vous l'activez | Seulement la demande des fichiers publics des prix |
 | Ministère italien (MIMIT), `carburanti.mise.gov.it` | Quand vous touchez la vérification en direct d'une station | Le code public de la station |
 | OpenFreeMap, `tiles.openfreemap.org` | Quand vous regardez la carte | Les tuiles demandées, donc la zone affichée |
-| Photon (komoot), `photon.komoot.io` | Quand vous cherchez une adresse. Si vous activez les suggestions, aussi pendant la saisie d'un lieu comme destination d'un itinéraire | Le texte saisi, pas votre position |
+| Photon (komoot), `photon.komoot.io` | Quand vous cherchez un lieu comme destination d'un itinéraire et appuyez sur Chercher. Si vous activez les suggestions, aussi pendant la saisie | Le texte saisi, pas votre position |
 | OSRM (FOSSGIS), `router.project-osrm.org` | Quand vous demandez un itinéraire | Les coordonnées de départ et d'arrivée. Le départ peut être votre position précise |
 
-Tant que vous n'avez pas répondu à l'avis affiché au premier itinéraire, l'écran de l'itinéraire n'envoie rien à Photon ni à OSRM. Les suggestions sont désactivées : vous pouvez les activer dans les réglages, section Recherche.
+Tant que vous n'avez pas répondu à l'avis affiché au premier itinéraire, l'écran de l'itinéraire n'envoie rien à Photon ni à OSRM. Les suggestions sont désactivées : vous pouvez les activer dans les Réglages, section Stations.
 
 Quand vous touchez **Itinéraire** dans la fiche d'une station, APPieno transmet l'adresse ou les coordonnées de la station à votre application de cartes ou au navigateur, dont la politique s'applique alors. Il en va de même pour **Partager** et l'application que vous choisissez.
 

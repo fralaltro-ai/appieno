@@ -7,12 +7,12 @@ CE QUE VOUS POUVEZ FAIRE
 • Filtrer par enseigne, libre-service ou service, type de route et date du prix
 • Enregistrer vos stations favorites
 • Ouvrir l'itinéraire dans votre application de cartes
-• Utiliser la liste, la recherche et les favoris hors ligne après le premier téléchargement
+• Utiliser la liste et les favoris hors ligne après le premier téléchargement
 
 Thème clair et sombre. Français, italien et anglais.
 
 CONFIDENTIALITÉ
-Pas de compte, pas de publicité, pas de suivi. La recherche autour de vous se fait sur le téléphone. Votre position n'est ni enregistrée ni envoyée au développeur. OpenFreeMap reçoit la zone de la carte affichée, qui peut être celle autour de vous à l'ouverture. Si vous demandez un itinéraire, le départ et l'arrivée vont au serveur qui le calcule. L'adresse saisie est envoyée au service de recherche quand vous appuyez sur Chercher ou, si vous activez les suggestions, pendant la saisie.
+Pas de compte, pas de publicité, pas de suivi. La recherche autour de vous se fait sur le téléphone. Votre position n'est ni enregistrée ni envoyée au développeur. OpenFreeMap reçoit la zone de la carte affichée, qui peut être celle autour de vous à l'ouverture. Si vous demandez un itinéraire, le départ et l'arrivée vont au serveur qui le calcule. La destination saisie est envoyée au service de recherche quand vous appuyez sur Chercher ou, si vous activez les suggestions, pendant la saisie.
 
 À SAVOIR
 Le fichier du ministère paraît une fois par jour et indique les prix en vigueur à 8 h la veille : seul celui affiché à la pompe fait foi. Certaines positions sont déjà erronées dans les données d'origine. Les itinéraires et les adresses dépendent de services publics gratuits qui peuvent ne pas répondre. N'utilisez pas l'application en conduisant.

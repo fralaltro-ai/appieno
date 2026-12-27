@@ -11,7 +11,6 @@
     <string name="action_cancel">Annuler</string>
     <string name="action_clear">Effacer</string>
     <string name="action_close">Fermer</string>
-    <string name="action_done">OK</string>
     <string name="action_download">Télécharger les données</string>
     <string name="action_save">Enregistrer</string>
     <string name="action_search">Chercher</string>
@@ -56,9 +55,8 @@
     <string name="brands_nearby">Enseignes à proximité</string>
     <string name="max_price">Prix maximum au litre</string>
     <string name="filters">Filtres</string>
-    <string name="filters_title">Filtres et tri</string>
     <string name="filters_reset">Réinitialiser les filtres</string>
-    <string name="filters_reset_note">Service, rayon, route, enseignes et prix maximum</string>
+    <string name="filters_reset_note">Efface tout ce que vous avez choisi dans Filtres</string>
 
     <!-- Prices and stations -->
     <string name="tier_low">Bas</string>
@@ -74,6 +72,7 @@
     <string name="favorite_remove">Retirer des favoris</string>
     <string name="favorites_title">Mes stations</string>
     <string name="favorites_empty">Aucune station enregistrée. Touchez le cœur d\'une station pour comparer son prix ici, même sans GPS.</string>
+    <string name="favorites_explore">Explorer la carte</string>
     <string name="age_unknown">Date inconnue</string>
     <string name="age_today">Aujourd\'hui</string>
     <string name="age_yesterday">Hier</string>
@@ -89,19 +88,15 @@
     <string name="directions_no_app">Aucune application ne peut ouvrir l\'itinéraire.</string>
 
     <!-- Explore -->
-    <string name="search_hint">Commune, station ou adresse</string>
     <string name="search_stations">Stations</string>
-    <string name="search_addresses">Adresses</string>
-    <string name="search_address_online">Chercher des adresses en ligne</string>
-    <string name="search_address_note">Envoie le texte saisi à Photon (komoot).</string>
     <string name="search_in_progress">Recherche en cours…</string>
     <string name="search_nothing_found">Aucune adresse trouvée. Essayez avec rue, numéro et ville.</string>
     <string name="search_this_area">Chercher dans cette zone</string>
     <string name="map_center_on_me">Centrer sur ma position</string>
     <string name="map_picked_point">Point sur la carte</string>
     <string name="show_map">Carte</string>
-    <string name="show_list">Liste (%d)</string>
-    <string name="stats_min">Minimum %s</string>
+    <string name="show_list">Liste</string>
+    <string name="stats_lowest">Prix minimum</string>
     <string name="stats_average">Moyenne %s</string>
     <string name="lpg_attended_only">Le GPL est presque toujours servi : filtre libre-service ignoré.</string>
     <string name="results_empty">Aucune station ne correspond aux filtres.</string>
@@ -110,6 +105,8 @@
 
     <!-- Data -->
     <string name="data_date">Données du %s</string>
+    <string name="data_notice">Données MIMIT du %s. Seul le prix affiché à la pompe fait foi.</string>
+    <string name="data_notice_undated">Données MIMIT. Seul le prix affiché à la pompe fait foi.</string>
     <string name="data_downloading">Téléchargement des prix…</string>
     <string name="data_missing">Aucun prix téléchargé pour l\'instant</string>
     <string name="data_update_now">Mettre à jour les prix</string>
@@ -145,13 +142,13 @@
     <string name="route_notice_intro">Pour calculer un itinéraire, APPieno utilise deux services en ligne gratuits.</string>
     <string name="route_notice_photon">Photon (komoot) reçoit le lieu recherché, pas votre position. La recherche des stations reste sur le téléphone.</string>
     <string name="route_notice_osrm">Le serveur OSRM de FOSSGIS reçoit les coordonnées de départ et d\'arrivée, uniquement quand vous demandez un itinéraire.</string>
-    <string name="route_notice_change">Les recherches partent quand vous touchez Chercher. Vous pouvez activer les suggestions pendant la saisie dans les Réglages, sous Recherche.</string>
+    <string name="route_notice_change">Les recherches partent quand vous touchez Chercher. Vous pouvez activer les suggestions pendant la saisie dans les Réglages, sous Stations.</string>
     <string name="route_notice_accept">J\'ai compris</string>
 
     <!-- Settings -->
-    <string name="settings_search">Recherche</string>
+    <string name="settings_stations">Stations</string>
     <string name="settings_app">Application</string>
-    <string name="settings_defaults">Recherche par défaut</string>
+    <string name="settings_defaults">Filtres par défaut</string>
     <string name="settings_vehicle">Véhicule</string>
     <string name="settings_vehicle_note">Sert à calculer si le détour vaut la peine.</string>
     <string name="vehicle_liters">Litres par plein</string>
@@ -188,7 +185,7 @@
     <string name="about_data_title">Prix des carburants</string>
     <string name="about_data_body">Les prix et les stations proviennent des données ouvertes du ministère italien des Entreprises et du Made in Italy (MIMIT), publiées sous licence IODL 2.0. Ils sont communiqués par les exploitants. Le fichier du ministère indique les prix en vigueur à 8 h la veille de sa publication. APPieno est une application indépendante, sans lien avec le ministère ni avec un organisme public.</string>
     <string name="about_privacy_title">Confidentialité</string>
-    <string name="about_privacy_body">Il n\'y a ni compte, ni publicité, ni suivi. La recherche autour de vous se fait sur le téléphone. Quand vous demandez un itinéraire, les coordonnées de départ et d\'arrivée sont envoyées au serveur OSRM. Quand vous cherchez une adresse, le texte est envoyé à Photon. La carte télécharge les tuiles de la zone affichée. Comme tout site, ces services voient votre adresse IP.</string>
+    <string name="about_privacy_body">Il n\'y a ni compte, ni publicité, ni suivi. La recherche autour de vous se fait sur le téléphone. Quand vous demandez un itinéraire, les coordonnées de départ et d\'arrivée sont envoyées au serveur OSRM. Quand vous cherchez la destination d\'un itinéraire, le texte est envoyé à Photon. La carte télécharge les tuiles de la zone affichée. Comme tout site, ces services voient votre adresse IP.</string>
     <string name="about_maps_title">Cartes, adresses et itinéraires</string>
     <string name="about_maps_body">Les données cartographiques appartiennent aux contributeurs d\'OpenStreetMap, sous licence ODbL. La carte est fournie par OpenFreeMap avec le schéma OpenMapTiles, les adresses par Photon (komoot) et les itinéraires par OSRM sur les serveurs de FOSSGIS.</string>
     <string name="about_brands_title">Marques</string>
@@ -205,5 +202,10 @@
         <item quantity="one">%,d station</item>
         <item quantity="many">%,d stations</item>
         <item quantity="other">%,d stations</item>
+    </plurals>
+    <plurals name="filters_show">
+        <item quantity="one">Afficher %,d station</item>
+        <item quantity="many">Afficher %,d stations</item>
+        <item quantity="other">Afficher %,d stations</item>
     </plurals>
 </resources>

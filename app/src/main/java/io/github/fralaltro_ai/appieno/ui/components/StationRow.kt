@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -22,11 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.fralaltro_ai.appieno.R
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
 import io.github.fralaltro_ai.appieno.ui.theme.priceColors
@@ -45,6 +44,7 @@ fun StationRow(
     showTotalCost: Boolean = false
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val locale = appLocale()
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     val small = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum")
@@ -55,7 +55,7 @@ fun StationRow(
         if (!compared) add(item.selectedPrice.descCarburante)
         add(stringResource(serviceLabelRes(item.selectedPrice.isSelf)))
         if (distance != null && onRoute == null) add(distance)
-        add(context.resources.priceAge(item.selectedPrice.updatedAtMillis))
+        add(resources.priceAge(item.selectedPrice.updatedAtMillis))
     }
 
     Row(
@@ -72,7 +72,7 @@ fun StationRow(
             Text(
                 text = item.station.displayName(context),
                 style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
@@ -83,7 +83,7 @@ fun StationRow(
                 overflow = TextOverflow.Ellipsis
             )
             if (onRoute != null) Text(text = onRoute, style = small, color = secondary)
-            Text(text = details.joinToString(" · "), style = small, color = secondary)
+            Text(text = details.joinToString(" • "), style = small, color = secondary)
             if (showTotalCost && item.estimatedTotalCost != null) {
                 Text(
                     text = stringResource(R.string.station_total_cost, Formatters.euro(item.estimatedTotalCost, locale)),
@@ -108,7 +108,7 @@ fun StationRow(
             } else {
                 MaterialTheme.colorScheme.onSurface
             }
-            PriceText(price = item.selectedPrice.price, color = color, fontSize = 24.sp)
+            PriceText(price = item.selectedPrice.price, color = color)
             if (compared) {
                 Text(
                     text = stringResource(item.priceTier.labelRes),
@@ -136,11 +136,11 @@ fun Tag(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         modifier = modifier
-            .clip(RoundedCornerShape(4.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer)
-            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
     )
 }

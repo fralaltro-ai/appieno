@@ -57,11 +57,11 @@ source .local/env.sh
 4. **Unico traffico di rete ammesso:**
    - CSV ufficiali MIMIT (`anagrafica_impianti_attivi.csv`, `prezzo_alle_8.csv`) via HTTPS.
    - Tile vettoriali OpenFreeMap (`tiles.openfreemap.org`).
-   - On-demand su azione esplicita: scheda live singolo impianto via `idImpianto` (`carburanti.mise.gov.it/ospzApi/...`) e geocoding Photon (`photon.komoot.io`).
+   - On-demand su azione esplicita: scheda live singolo impianto via `idImpianto` (`carburanti.mise.gov.it/ospzApi/...`) e, solo dal percorso, geocoding Photon (`photon.komoot.io`). L'unica ricerca di testo dell'app è quella della destinazione.
    - Percorsi OSRM (`router.project-osrm.org`), massimo una richiesta al secondo, e suggerimenti Photon durante la digitazione: solo nel percorso, solo dopo l'avviso mostrato al primo uso e, per i suggerimenti, solo se attivati nelle Impostazioni (spenti all'inizio).
    - App gratuita e senza pubblicità: i termini FOSSGIS ammettono l'uso commerciale del server OSRM solo se non è parte sostanziale dell'offerta.
 5. **Sicurezza build FOSS:** `android:allowBackup="false"`, `dependenciesInfo { includeInApk = false; includeInBundle = false }`, nessun segreto/keystore nel repository.
-6. **UI solo vettoriale:** zero immagini raster/AI, zero gradienti neon, zero glassmorphism, zero emoji come icone UI. Palette editoriale stradale Material 3 con `fontFeatureSettings = "tnum"` sui prezzi.
+6. **UI solo vettoriale:** zero immagini raster/AI, zero gradienti neon, zero glassmorphism, zero emoji come icone UI. Palette Ink, Cream e Orange su Material 3, con il totem dei prezzi come elemento guida; l'arancione indica una sola azione principale per schermata e non è mai testo su fondo chiaro. Font Overpass incorporato (OFL-1.1), con `fontFeatureSettings = "tnum"` sui prezzi. `ThemeContrastTest` controlla i contrasti.
 
 ## Convenzioni di Codice
 - Kotlin idiomatico, Clean Architecture 3-layer pragmatica (`data`, `domain`, `ui`), MVVM + `StateFlow` (UDF).

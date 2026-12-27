@@ -17,7 +17,7 @@
 - Benzina, gasolio, GPL e metano su mappa ed elenco, con ordinamento per prezzo, distanza, costo totale o data.
 - **Stazioni lungo il percorso** dalla tua posizione a qualsiasi destinazione, entro 1, 2 o 5 km.
 - Costo totale del pieno, deviazione compresa, in base al consumo del tuo veicolo.
-- Preferiti e ricerca disponibili anche senza rete, dopo il primo scaricamento.
+- Elenco e preferiti disponibili anche senza rete, dopo il primo scaricamento.
 - Indicazioni in Google Maps, Organic Maps, OsmAnd, Waze o altre app di mappe.
 - Tema chiaro e scuro; italiano, inglese e francese.
 

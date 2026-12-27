@@ -7,12 +7,12 @@ WHAT YOU CAN DO
 • Filter by brand, self-service or attended, type of road and age of the price
 • Save your favourite stations
 • Open directions in your own maps app
-• Use the list, search and favourites offline after the first download
+• Use the list and favourites offline after the first download
 
 Light and dark theme. English, Italian and French.
 
 PRIVACY
-No account, no ads, no tracking. The search around you happens on the phone. Your location is neither stored nor sent to the developer. OpenFreeMap receives the map area you view, which on opening can be the one around you. If you ask for a route, departure and destination go to the server that calculates it. The address you type goes to the search service when you press Search or, if you turn suggestions on, as you type.
+No account, no ads, no tracking. The search around you happens on the phone. Your location is neither stored nor sent to the developer. OpenFreeMap receives the map area you view, which on opening can be the one around you. If you ask for a route, departure and destination go to the server that calculates it. The destination you type goes to the search service when you press Search or, if you turn suggestions on, as you type.
 
 GOOD TO KNOW
 The ministry's file comes out once a day and lists the prices in force at 8 am the day before: the one shown at the pump always applies. Some locations are already wrong in the source data. Routes and addresses rely on free public services that may not always answer. Do not use the app while driving.

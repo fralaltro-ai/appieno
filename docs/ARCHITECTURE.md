@@ -48,8 +48,8 @@ flowchart LR
 
 ### `ui/`
 - **Lingua e tema:** `AppAppearance.kt` applica le scelte tramite AppCompat. Testi in `res/values` (inglese, riserva), `values-it`, `values-fr`.
-- **Design System (`ui/theme/`, `ui/components/`):** palette crema, inchiostro e arancio, colori dei prezzi con varianti chiare e scure, `PriceText` (`tnum`, terzo decimale ridotto), `BrandBadge` vettoriale senza loghi registrati, `StationRow` comune a lista e preferiti.
-- **Schermate:** `OnboardingScreen`; `ExploreScreen` con `ExploreTopBar`, `ApPienoMap` (MapLibre, stili `positron` e `dark` di OpenFreeMap, pillole prezzo disegnate con `Canvas`), `SearchResults`, `FilterBottomSheet` e `RoutePlannerSheet`; `StationDetailSheet`; `FavoritesScreen`; `SettingsScreen` (schede Ricerca e App); `AboutLegalScreen`.
+- **Design System (`ui/theme/`, `ui/components/`):** palette crema, inchiostro e arancio, colori dei prezzi con varianti chiare e scure, font Overpass, molle comuni in `Motion.kt`. `Totem` mostra il prezzo chiave di una schermata; `PriceText` usa `tnum` e riduce il terzo decimale; `BrandBadge` è un monogramma neutro; `StationRow` è comune a lista e preferiti. `Controls.kt` e `SegmentedSelector` contengono pulsanti, chip, intestazioni dei fogli e stati vuoti. `ThemeContrastTest` controlla i contrasti WCAG.
+- **Schermate:** `OnboardingScreen`; `ExploreScreen` con `ApPienoMap` a tutto schermo (MapLibre, stili `positron` e `dark` di OpenFreeMap, pillole prezzo disegnate con `Canvas`; la più economica vince quando si sovrappongono) e un pannello trascinabile (`ExploreSheet.kt`): chiuso mostra prezzo minimo o percorso, carburante, azioni e data dei dati; aperto aggiunge ordinamento ed elenco. Da qui si aprono `FilterBottomSheet` e `RoutePlannerSheet`, che contiene l'unica ricerca di testo dell'app; `StationDetailSheet`; `FavoritesScreen`; `SettingsScreen` (schede Distributori e App); `AboutLegalScreen`.
 - **Qualità dei dati:** alcune stazioni hanno coordinate errate già nel file del ministero (circa lo 0,5% dista oltre 25 km dal proprio comune). L'app mostra sempre il comune dichiarato, ma non corregge la posizione.
 
 ## Schema Database Room (SQLite)

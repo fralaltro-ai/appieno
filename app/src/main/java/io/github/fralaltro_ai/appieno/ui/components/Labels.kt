@@ -2,6 +2,8 @@ package io.github.fralaltro_ai.appieno.ui.components
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import io.github.fralaltro_ai.appieno.R
 import io.github.fralaltro_ai.appieno.domain.model.FreshnessFilter
 import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
@@ -90,3 +92,12 @@ fun Station.displayName(context: Context): String = nomeImpianto.ifBlank {
     if (isWhitePump) context.getString(R.string.brand_independent)
     else bandiera.ifBlank { context.getString(R.string.station_generic) }
 }
+
+/** Date of the ministry file and the reminder about the pump price, which the data licence wants beside the prices. */
+@Composable
+fun dataNotice(extractionDate: String?): String =
+    if (extractionDate == null) {
+        stringResource(R.string.data_notice_undated)
+    } else {
+        stringResource(R.string.data_notice, Formatters.date(extractionDate, appLocale()))
+    }

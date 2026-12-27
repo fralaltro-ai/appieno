@@ -5,6 +5,8 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
 ### Added
 - **Mappa a tutto schermo con pannello trascinabile:** prezzo minimo, carburante, filtri e percorso in basso, elenco nello stesso pannello.
 - **Solo mappa:** il pannello si abbassa fino a una barra sottile con la data dei prezzi, trascinandolo o con un pulsante.

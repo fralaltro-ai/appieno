@@ -122,8 +122,9 @@ fun ExploreScreen(
         val peekHeight = (HANDLE_HEIGHT + summaryHeight).coerceAtMost(maxHeight * MAX_PEEK_FRACTION)
         val sideBySide = maxHeight < 480.dp && maxWidth >= 600.dp
         val listHeight = maxHeight - topInset - HANDLE_HEIGHT - 8.dp
-        // Material misses a new height that arrives while the sheet is closing: settle it again.
-        LaunchedEffect(peekHeight) {
+        // Material misses a height, of the sheet or of the screen, that changes while the sheet is
+        // closing: settle it again.
+        LaunchedEffect(peekHeight, maxHeight) {
             withFrameNanos { }
             if (sheetState.targetValue == SheetValue.PartiallyExpanded) sheetState.partialExpand()
         }

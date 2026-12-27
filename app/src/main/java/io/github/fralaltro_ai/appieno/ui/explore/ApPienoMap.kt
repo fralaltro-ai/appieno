@@ -230,6 +230,8 @@ fun ApPienoMap(
                 // Top corner: the buttons at the bottom must never cover the licence notice.
                 map.uiSettings.attributionGravity = Gravity.TOP or Gravity.START
                 map.uiSettings.isRotateGesturesEnabled = false
+                // Before the position, which would otherwise be centred under the sheet.
+                map.setPadding(0, topPx, 0, bottomPx)
                 map.cameraPosition = (camera.camera ?: targetCenter).toCameraPosition()
 
                 map.addOnCameraIdleListener {

@@ -334,7 +334,7 @@ class ExploreViewModel(
             val areaBefore = queryArea.value
             val location = locateUser() ?: return@launch
             if (onOpen && (activeRouteFlow.value != null || queryArea.value != areaBefore)) return@launch
-            if (!Coverage.MAP_CENTER.contains(location.lat, location.lon)) {
+            if (!Coverage.isInside(location.lat, location.lon)) {
                 _uiState.update { it.copy(locationIssue = LocationIssue.OUTSIDE_ITALY) }
                 return@launch
             }

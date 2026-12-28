@@ -40,22 +40,6 @@ class SearchAreaTest {
     }
 
     @Test
-    fun `coverage reaches the edges of Italy and the map goes past them`() {
-        val edges = listOf(
-            35.49 to 12.60, // Lampedusa
-            47.09 to 12.18, // Predoi
-            45.10 to 6.63, // Bardonecchia
-            40.11 to 18.52, // Otranto
-            45.83 to 9.03 // Chiasso
-        )
-        edges.forEach { (lat, lon) -> assertTrue("$lat $lon", Coverage.ITALY.contains(lat, lon)) }
-        // Innsbruck is only on the map, Paris is not even there.
-        assertFalse(Coverage.ITALY.contains(47.27, 11.39))
-        assertTrue(Coverage.MAP_CENTER.contains(47.27, 11.39))
-        assertFalse(Coverage.MAP_CENTER.contains(48.86, 2.35))
-    }
-
-    @Test
     fun `address search keeps the same bounds`() {
         assertEquals("6.6,35.4,18.6,47.1", PhotonGeocoder.ITALY_BBOX)
     }

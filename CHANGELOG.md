@@ -7,6 +7,7 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ### Fixed
 - **La posizione è quella di adesso.** La centratura e la partenza del percorso non riusano più una posizione di minuti prima. Se il telefono non risponde o ha la posizione spenta, l'app lo dice invece di mostrare un punto vecchio.
+- **La mappa resta sull'Italia.** Spostandola oltre il confine torna indietro da sola: il limite segue la forma del Paese, isole comprese, al posto di un rettangolo che includeva parti di Francia, Croazia e Tunisia.
 
 ## [0.2.0] - 2026-12-27
 

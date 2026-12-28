@@ -42,6 +42,7 @@ import io.github.fralaltro_ai.appieno.ui.theme.Orange
 import io.github.fralaltro_ai.appieno.ui.theme.PriceColors
 import io.github.fralaltro_ai.appieno.ui.theme.priceColors
 import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.delay
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
@@ -80,6 +81,8 @@ private const val TOUCH_REACH_DP = 16f
 private const val SHEET_SETTLE_MILLIS = 200L
 private const val SHEET_SLIDE_MILLIS = 250
 private const val MOVE_MILLIS = 450
+private const val RETURN_MILLIS = 300
+private const val RETURN_TOLERANCE = 0.01
 
 /** On a very low screen the whole of Italy would need a map of half the world. */
 private const val LOWEST_ZOOM = 3.5
@@ -231,7 +234,7 @@ fun ApPienoMap(
         if (fitRouteBoundsToken == camera.handledFitToken) return@LaunchedEffect
         delay(SHEET_SETTLE_MILLIS + SHEET_SLIDE_MILLIS)
         // Of a route from abroad, the part that the map can reach.
-        val points = route?.points.orEmpty().filter { Coverage.MAP_CENTER.contains(it.lat, it.lon) }
+        val points = route?.points.orEmpty().filter { Coverage.isInside(it.lat, it.lon) }
         val bounds = LatLngBounds.Builder()
         points.forEach { bounds.include(LatLng(it.lat, it.lon)) }
         // This padding replaces the one of the map: it must include the covered area too.
@@ -258,11 +261,22 @@ fun ApPienoMap(
                 map.uiSettings.isRotateGesturesEnabled = false
                 // Before the position, which would otherwise be centred under the sheet.
                 map.setPadding(0, topPx, 0, bottomPx)
-                map.setLatLngBoundsForCameraTarget(Coverage.MAP_CENTER.toLatLngBounds())
+                // Stops a fling; the exact outline is applied when the map comes to rest.
+                map.setLatLngBoundsForCameraTarget(Coverage.OUTLINE_BOUNDS.toLatLngBounds())
                 map.cameraPosition = (camera.viewport?.center ?: ITALY_CENTER).toCameraPosition()
 
+                // Only gestures are brought back to Italy: the app never moves the map out of it on purpose.
+                var isUserMove = false
+                map.addOnCameraMoveStartedListener { reason ->
+                    if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) isUserMove = true
+                }
                 map.addOnCameraIdleListener {
                     val viewport = map.viewport() ?: return@addOnCameraIdleListener
+                    if (isUserMove) {
+                        isUserMove = false
+                        // The next idle, at the end of the way back, publishes the new view.
+                        if (map.returnToItaly(viewport)) return@addOnCameraIdleListener
+                    }
                     camera.viewport = viewport
                     latestOnCameraIdle(viewport)
                 }
@@ -303,6 +317,17 @@ fun ApPienoMap(
         },
         modifier = modifier
     )
+}
+
+/** Slides back when a gesture left the map outside Italy. */
+private fun MapLibreMap.returnToItaly(viewport: MapViewport): Boolean {
+    val (center, visible) = viewport
+    val allowed = Coverage.allowedCenter(RoutePoint(center.lat, center.lon), visible)
+    // Too small to be seen on screen.
+    val isThere = abs(allowed.lat - center.lat) < (visible.maxLat - visible.minLat) * RETURN_TOLERANCE &&
+        abs(allowed.lon - center.lon) < (visible.maxLon - visible.minLon) * RETURN_TOLERANCE
+    if (!isThere) easeCamera(CameraUpdateFactory.newLatLng(LatLng(allowed.lat, allowed.lon)), RETURN_MILLIS)
+    return !isThere
 }
 
 private fun MapCenter.toCameraPosition(): CameraPosition =

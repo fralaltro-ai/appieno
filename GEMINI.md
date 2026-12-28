@@ -12,10 +12,10 @@
   - `domain/` — modelli (`model/`), utilità matematiche/geografiche (`util/`), use case (`usecase/`).
   - `ui/` — design system (`theme/`), componenti vettoriali (`components/`), schermate (`explore/`, `detail/`, `favorites/`, `settings/`, `onboarding/`, `navigation/`).
 - `app/src/test/java/io/github/fralaltro_ai/appieno/` — unit test JVM (parser CSV, normalizzatore, Haversine, convenienza, filtri/regola GPL).
-- `scripts/` — `setup-dev-env.sh`, `teardown-dev-env.sh`, `build-and-install.sh`, `bump-version.sh`, `create-signing-key.sh`, `protect-repo.sh`.
+- `scripts/` — `setup-dev-env.sh`, `teardown-dev-env.sh`, `build-and-install.sh`, `bump-version.sh`, `create-signing-key.sh`, `protect-repo.sh` (tutte le impostazioni GitHub: si cambiano qui, non dal browser), `check-invariants.sh` (regole FOSS e Play, eseguito dalla CI).
 - `docs/` — `ARCHITECTURE.md`, `DECISIONS.md`, `DEVELOPMENT.md`, `RELEASE_GUIDE.md`, `COMPLIANCE_AND_LICENSES.md`.
 - `fastlane/metadata/android/` (`it-IT`, `en-US`, `fr-FR`) — metadati per F-Droid / IzzyOnDroid / store.
-- `.github/workflows/` — `ci.yml` (test/lint/debug APK) e `release.yml` (tag `v*.*.*`, APK/AAB, SHA256SUMS, GitHub Release).
+- `.github/workflows/` — `ci.yml` (invarianti, test, lint, APK debug, dipendenze delle PR) e `release.yml` (tag `v*.*.*`, approvazione del proprietario, APK/AAB, SHA256SUMS, attestazione, GitHub Release). Action sempre fissate allo SHA del commit.
 
 ## Comandi Principali
 ```bash

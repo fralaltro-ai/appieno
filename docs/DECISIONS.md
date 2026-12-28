@@ -173,3 +173,10 @@
 - **Decisione:** Un pulsante sulla mappa apre la ricerca di un luogo, senza percorso. Photon riceve solo il testo, con un avviso proprio al primo uso e i suggerimenti spenti all'inizio. Si chiedono solo città, frazioni, vie e isole dentro il contorno: niente distributori né altri punti di interesse, e niente aree industriali o commerciali, che spesso portano nomi di aziende.
 - **Alternative scartate:** L'elenco dei comuni ricavato dai dati MIMIT funziona senza rete, ma non trova vie, frazioni senza distributori e isole, e richiede una seconda logica di ricerca.
 - **Conseguenze:** Serve la rete. Photon riceve testo da due punti dell'app. Il luogo scelto diventa la zona salvata solo senza il permesso di posizione.
+
+## ADR-029: Governance del repository su GitHub
+- **Stato:** Accettato (completa ADR-018)
+- **Contesto:** Il repository è pubblico e deve accettare contributi esterni senza cedere il controllo su `main` e sulle release. I secret di firma erano leggibili da ogni workflow e le action seguivano tag che possono cambiare.
+- **Decisione:** Pull request aperte a tutti, unite solo con l'approvazione del proprietario, la CI verde e un unico commit. Il proprietario può ancora fare push diretti, da cui dipende `bump-version.sh`. Chiave di firma in un environment con approvazione, separata dal job che pubblica. Action fissate allo SHA, APK con attestazione di provenienza, Dependabot mensile e raggruppato. `scripts/protect-repo.sh` contiene tutte le impostazioni.
+- **Alternative scartate:** Le release immutabili impediscono di togliere gli APK dalle versioni vecchie. Un bot che chiude le segnalazioni ferme è solo rumore con pochi volumi. Le donazioni restano ferme finché non sono chiariti i termini FOSSGIS e le regole di Google Play.
+- **Conseguenze:** Ogni release richiede un'approvazione in più. Con un solo proprietario nessun altro può approvare le sue modifiche: la sicurezza del suo account resta decisiva.

@@ -28,6 +28,7 @@ source .local/env.sh
 ./gradlew lintDebug --console=plain
 ./gradlew assembleDebug --console=plain
 ./gradlew assembleRelease --console=plain
+./scripts/check-invariants.sh   # regole FOSS e Play, come nella CI
 ./gradlew --stop
 ```
 

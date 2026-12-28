@@ -4,14 +4,14 @@
 ```bash
 ./scripts/create-signing-key.sh
 ```
-Lo script crea la chiave e una password casuale nella cartella `appieno-signing` della home, fuori dal repository, e le salva come secret di GitHub Actions (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Serve `gh` già autenticato.
+Lo script crea la chiave e una password casuale nella cartella `appieno-signing` della home, fuori dal repository, e le salva come secret dell'environment `release` di GitHub (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Servono `gh` già autenticato e l'environment creato da `./scripts/protect-repo.sh`.
 
-**Attenzione:** se la chiave esiste già nella cartella indicata, lo script aggiorna soltanto i secret. Se la cartella è vuota o la chiave è stata spostata, ne crea **una nuova** e sovrascrive i secret: gli aggiornamenti non si installerebbero più sulla versione già distribuita. Dopo il primo uso passa sempre la cartella in cui conservi la chiave: `./scripts/create-signing-key.sh /percorso/della/chiave`.
+**Attenzione:** se la chiave esiste già nella cartella indicata, lo script aggiorna soltanto i secret. Se la chiave non è nella cartella ma GitHub ha già i secret, si ferma: una chiave nuova impedirebbe di aggiornare l'app già installata. Dopo il primo uso passa sempre la cartella in cui conservi la chiave: `./scripts/create-signing-key.sh /percorso/della/chiave`.
 
 **Copia di sicurezza:** conserva l'intera cartella in almeno due posti sicuri, cifrati e separati. GitHub non permette di rileggere i secret. Senza la chiave l'app già installata non si può più aggiornare.
 
 ## 2. Che cosa pubblica `release.yml`
-Il workflow parte con un tag `vX.Y.Z` e si ferma se manca la chiave, se il tag non coincide con `versionName` o se `CHANGELOG.md` non ha la sezione della versione. Non pubblica mai un APK senza firma, perché Android non lo installerebbe.
+Il workflow parte con un tag `vX.Y.Z`, **aspetta la tua approvazione** e si ferma se manca la chiave, se il tag non coincide con `versionName`, se `CHANGELOG.md` non ha la sezione della versione o se fallisce `scripts/check-invariants.sh`. Il job che usa la chiave non può scrivere sul repository; quello che pubblica non vede la chiave. Non pubblica mai un APK senza firma, perché Android non lo installerebbe.
 
 | File | Dove | A che cosa serve |
 |---|---|---|
@@ -20,12 +20,20 @@ Il workflow parte con un tag `vX.Y.Z` e si ferma se manca la chiave, se il tag n
 
 Finché il repository è privato, le release le scarica solo chi vi ha accesso e i link dell'app a privacy, avvisi di licenza e codice non si aprono. Prima di distribuire l'APK rendi pubblico il repository ed esegui subito `./scripts/protect-repo.sh`.
 
-Lo script imposta su GitHub:
-- `main` aggiornabile solo dal proprietario, anche tramite pull request;
+Lo script contiene tutte le impostazioni GitHub: per cambiarne una modifica lo script ed eseguilo di nuovo. Imposta:
+- `main` aggiornabile solo dal proprietario, con push diretto o unendo una pull request;
+- pull request aperte a tutti, da unire solo con la tua approvazione, i controlli `verify` e `dependency-review` verdi e un unico commit; tu puoi forzare;
 - divieto per tutti di cancellare `main` o riscriverne la cronologia;
 - tag `v*`, quindi release automatiche, creati, spostati o cancellati solo dal proprietario;
 - workflow delle pull request esterne fermi fino all'approvazione, con permessi di sola lettura;
-- segnalazione privata delle vulnerabilità e blocco dei push che contengono segreti riconosciuti.
+- action ammesse solo se di GitHub o Gradle e fissate allo SHA di un commit;
+- environment `release`, accessibile solo dai tag `v*` e con la tua approvazione;
+- segnalazione privata delle vulnerabilità, avvisi Dependabot e blocco dei push che contengono segreti riconosciuti;
+- descrizione, topic, etichette e Discussions.
+
+I secret a livello di repository sono leggibili da ogni workflow, quelli dell'environment solo da una release approvata. Tieni i secret di firma solo nell'environment.
+
+GitHub vede le librerie Gradle, e quindi avvisa se sono vulnerabili, solo con *Automatic dependency submission* attivo in *Settings, Advanced Security*. Si attiva dal browser.
 
 Con il piano gratuito queste protezioni non sono disponibili finché il repository è privato. Chiunque può comunque aprire una pull request o fare un fork: la GPL lo consente.
 
@@ -56,11 +64,17 @@ Conta la modifica più importante. `versionCode` cresce sempre di 1, su qualunqu
 2. Scrivi le novità in `changelogs/<nuovo versionCode>.txt`, in ogni lingua di `fastlane/metadata/android/` (massimo 500 caratteri).
 3. Esegui `./scripts/bump-version.sh`. Aggiorna `app/build.gradle.kts` e `CHANGELOG.md`, senza creare commit o tag. Se manca qualcosa si ferma senza modificare nulla.
 4. Controlla il risultato ed esegui i comandi che lo script stampa. Il push del tag avvia la pubblicazione.
+5. Apri il workflow *Release* nella scheda *Actions* e premi *Review deployments*, poi *Approve and deploy*.
+
+Nelle pull request il titolo diventa il commit: correggilo prima di unire, perché decide l'incremento. Le pull request di Dependabot sulle librerie cambiano l'APK e portano a una patch. Prima di unirle prova l'app e aggiorna `THIRD_PARTY_LICENSES.md` e `THIRD_PARTY_NOTICES.txt`.
 
 ## 5. Verifica integrità
 ```bash
 shasum -a 256 -c SHA256SUMS.txt
+gh attestation verify appieno-X.Y.Z.apk --repo fralaltro-ai/appieno
 ```
+Il secondo comando dimostra che l'APK è stato compilato da questo repository; vale per le versioni successive alla 0.3.0.
+
 L'impronta del certificato, stampata da `apksigner verify --print-certs`, deve essere sempre la stessa.
 
 ## 6. Pubblicazione su F-Droid

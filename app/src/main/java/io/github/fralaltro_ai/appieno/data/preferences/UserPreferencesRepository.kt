@@ -47,6 +47,7 @@ class UserPreferencesRepository(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ROUTE_NOTICE_ACCEPTED = booleanPreferencesKey("route_notice_accepted")
         val ROUTE_SUGGESTIONS = booleanPreferencesKey("route_suggestions")
+        val PLACE_NOTICE_ACCEPTED = booleanPreferencesKey("place_notice_accepted")
         val LOCATION_ASKED = booleanPreferencesKey("location_asked")
         val LAST_AREA = stringPreferencesKey("last_area")
     }
@@ -81,6 +82,7 @@ class UserPreferencesRepository(
             preferredNavPackage = prefs[Keys.PREFERRED_NAV_PACKAGE]?.takeIf { it.isNotBlank() },
             themeMode = parseEnum(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
             routeNoticeAccepted = prefs[Keys.ROUTE_NOTICE_ACCEPTED] ?: false,
+            placeNoticeAccepted = prefs[Keys.PLACE_NOTICE_ACCEPTED] ?: false,
             routeSuggestions = prefs[Keys.ROUTE_SUGGESTIONS] ?: false,
             locationAsked = prefs[Keys.LOCATION_ASKED] ?: false,
             lastArea = prefs[Keys.LAST_AREA]?.let(::parseArea)
@@ -203,6 +205,12 @@ class UserPreferencesRepository(
     suspend fun acceptRouteNotice() {
         context.dataStore.edit { prefs ->
             prefs[Keys.ROUTE_NOTICE_ACCEPTED] = true
+        }
+    }
+
+    suspend fun acceptPlaceNotice() {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.PLACE_NOTICE_ACCEPTED] = true
         }
     }
 

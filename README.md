@@ -16,6 +16,7 @@
 ## Che cosa fa
 - Benzina, gasolio, GPL e metano su mappa ed elenco, con ordinamento per prezzo, distanza, costo totale o data.
 - Ricerca intorno a te oppure, anche senza posizione, nella zona inquadrata sulla mappa.
+- Ricerca di un paese o di una via, per vedere i prezzi lì intorno.
 - **Stazioni lungo il percorso** dalla tua posizione a qualsiasi destinazione, entro 1, 2 o 5 km.
 - Costo totale del pieno, deviazione compresa, in base al consumo del tuo veicolo.
 - Elenco e preferiti disponibili anche senza rete, dopo il primo scaricamento.
@@ -36,7 +37,7 @@ L'APK firmato è nella pagina [Releases](https://github.com/fralaltro-ai/appieno
 - APPieno è un'app indipendente, non affiliata al ministero né ad altri enti pubblici.
 
 ## Privacy
-La ricerca intorno a te avviene sul telefono. La posizione non viene salvata né inviata allo sviluppatore. OpenFreeMap riceve la zona della mappa che guardi, che all'apertura può essere quella intorno a te. Se chiedi un percorso, partenza e arrivo vanno al server che lo calcola. Dettagli in [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+La ricerca intorno a te avviene sul telefono. La posizione non viene salvata né inviata allo sviluppatore. OpenFreeMap riceve la zona della mappa che guardi, che all'apertura può essere quella intorno a te. Se cerchi un luogo, il testo va al servizio di ricerca. Se chiedi un percorso, partenza e arrivo vanno al server che lo calcola. Dettagli in [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
 
 ## Compilare
 Servono JDK 17 o 21, `curl`, `unzip` e `git`; Android Studio non è necessario.
@@ -53,7 +54,7 @@ Altri dettagli: [sviluppo](docs/DEVELOPMENT.md), [architettura](docs/ARCHITECTUR
 ## Fonti
 - **Prezzi e stazioni:** Ministero delle Imprese e del Made in Italy, Osservaprezzi Carburanti, licenza [IODL 2.0](https://www.dati.gov.it/iodl/2.0/).
 - **Mappe:** [OpenFreeMap](https://openfreemap.org), [© OpenMapTiles](https://www.openmaptiles.org), dati [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) con licenza ODbL.
-- **Indirizzi:** [Photon](https://photon.komoot.io) di komoot.
+- **Luoghi e indirizzi:** [Photon](https://photon.komoot.io) di komoot.
 - **Percorsi:** [OSRM](https://project-osrm.org) su server [FOSSGIS](https://routing.openstreetmap.de/about.html).
 - **Errori della mappa:** si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
 

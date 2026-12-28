@@ -7,13 +7,13 @@ import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,6 +36,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
@@ -65,6 +67,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -163,12 +167,13 @@ fun ExploreScreen(
         val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         val summaryHeight = with(LocalDensity.current) { summaryHeightPx.toDp() }
         val fullPeekHeight = HANDLE_HEIGHT + summaryHeight
+        val sideBySide = maxHeight < 480.dp && maxWidth >= 600.dp
         // The status bar, the map credits and the buttons: on a low screen they would overlap.
-        val mapStrip = topInset + with(LocalDensity.current) { 16.sp.toDp() } + 88.dp
+        // Upright, the search button stands above the location one.
+        val mapStrip = topInset + with(LocalDensity.current) { 16.sp.toDp() } + if (sideBySide) 88.dp else 144.dp
         val peekHeight = fullPeekHeight
             .coerceAtMost(minOf(maxHeight * MAX_PEEK_FRACTION, maxHeight - mapStrip))
             .coerceAtLeast(HANDLE_HEIGHT)
-        val sideBySide = maxHeight < 480.dp && maxWidth >= 600.dp
         val listHeight = maxHeight - topInset - HANDLE_HEIGHT - 8.dp
         // Material takes a sudden change of height, of the sheet or of the screen, for a drag: the
         // summary would slide away or open on the list. Read here, before the new height is applied,
@@ -255,7 +260,8 @@ fun ExploreScreen(
                 isMapOnly = isMapOnly,
                 onToggleMapOnly = { if (isMapOnly) showSummary() else scope.launch { sheetState.hide() } },
                 onLocate = locate,
-                onAllowLocation = askLocationPermission
+                onAllowLocation = askLocationPermission,
+                buttonsSideBySide = sideBySide
             )
         }
     }
@@ -294,6 +300,24 @@ fun ExploreScreen(
             onRetryFromGps = { if (hasLocationPermission()) viewModel.calculateRoute() else askForRoute() },
             onStartFromMapCenter = { viewModel.calculateRoute(fromMapCenter = true) },
             onDismiss = viewModel::closeRoutePlanner
+        )
+    }
+
+    val placeSearch = viewModel.placeSearch
+    if (placeSearch.state.isOpen) {
+        PlaceSearchSheet(
+            state = placeSearch.state,
+            query = placeSearch.query,
+            noticeAccepted = state.prefs.placeNoticeAccepted,
+            onAcceptNotice = viewModel::acceptPlaceNotice,
+            onQueryChange = placeSearch::onQueryChange,
+            onSearch = placeSearch::searchNow,
+            onSelect = {
+                pickedPoint = null
+                viewModel.showPlace(it)
+                showSummary()
+            },
+            onDismiss = placeSearch::close
         )
     }
 
@@ -424,7 +448,8 @@ private fun MapArea(
     isMapOnly: Boolean,
     onToggleMapOnly: () -> Unit,
     onLocate: () -> Unit,
-    onAllowLocation: () -> Unit
+    onAllowLocation: () -> Unit,
+    buttonsSideBySide: Boolean
 ) {
     var viewport by remember { mutableStateOf(viewModel.mapCamera.viewport) }
     var barHeightPx by remember { mutableIntStateOf(0) }
@@ -440,7 +465,8 @@ private fun MapArea(
             onCameraIdle = { viewport = it },
             onLongPress = onPickPoint,
             userLocation = state.userLocation,
-            destination = pickedPoint ?: state.activeRoute?.points?.last(),
+            destination = pickedPoint ?: state.activeRoute?.points?.last()
+                ?: state.searchArea?.takeIf { it.label != null }?.let { RoutePoint(it.lat, it.lon) },
             route = state.activeRoute,
             fitRouteBoundsToken = state.fitRouteBoundsToken,
             coveredArea = PaddingValues(top = topInset, bottom = if (isMapOnly) barHeight else sheetHeight),
@@ -484,7 +510,7 @@ private fun MapArea(
                 .onSizeChanged { barHeightPx = it.height }
         )
         Row(
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Bottom,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 // Follows the sheet while it is dragged, but not up to the list.
@@ -496,14 +522,40 @@ private fun MapArea(
                 .padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
         ) {
             MapButton(
-                icon = if (isMapOnly) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen,
+                icon = painterResource(if (isMapOnly) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen),
                 label = if (isMapOnly) R.string.show_prices else R.string.show_map_only,
                 onClick = onToggleMapOnly
             )
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
+            // As high as the round buttons, so that the labelled one stays in line with them.
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 viewport?.let { SearchHereButton(state, it, viewModel) }
             }
-            MapButton(R.drawable.ic_my_location, R.string.map_center_on_me, onLocate, isBusy = state.isLocating)
+            val search = @Composable {
+                MapButton(
+                    icon = rememberVectorPainter(Icons.Outlined.Search),
+                    label = R.string.place_search,
+                    onClick = viewModel.placeSearch::open
+                )
+            }
+            val myLocation = @Composable {
+                MapButton(
+                    icon = painterResource(R.drawable.ic_my_location),
+                    label = R.string.map_center_on_me,
+                    onClick = onLocate,
+                    isBusy = state.isLocating
+                )
+            }
+            if (buttonsSideBySide) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    search()
+                    myLocation()
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    search()
+                    myLocation()
+                }
+            }
         }
     }
 }
@@ -526,7 +578,7 @@ private fun SearchHereButton(state: ExploreUiState, viewport: MapViewport, viewM
 }
 
 @Composable
-private fun MapButton(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Unit, isBusy: Boolean = false) {
+private fun MapButton(icon: Painter, @StringRes label: Int, onClick: () -> Unit, isBusy: Boolean = false) {
     FloatingActionButton(
         // A fresh position can take some seconds: a second tap would start the wait again.
         onClick = { if (!isBusy) onClick() },
@@ -544,7 +596,7 @@ private fun MapButton(@DrawableRes icon: Int, @StringRes label: Int, onClick: ()
                     .semantics { contentDescription = searching }
             )
         } else {
-            Icon(painterResource(icon), stringResource(label))
+            Icon(icon, stringResource(label))
         }
     }
 }

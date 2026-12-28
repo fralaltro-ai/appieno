@@ -117,7 +117,7 @@
 - **Conseguenze:** Il tipo del commit deve essere corretto. Le modifiche ai soli documenti non generano versioni. Il livello si può forzare con un argomento.
 
 ## ADR-020: Ricerca di testo solo nel percorso
-- **Stato:** Accettato
+- **Stato:** Sostituito in parte da ADR-028
 - **Contesto:** La barra di ricerca in Esplora occupava la parte dello schermo più scomoda da raggiungere e ripeteva quella del percorso, con regole diverse per l'invio del testo a Photon.
 - **Decisione:** Togliere la ricerca da Esplora. L'unica ricerca dell'app è quella della destinazione, in Percorso, con l'avviso iniziale e i suggerimenti spenti all'inizio.
 - **Conseguenze:** Un comune si raggiunge spostando la mappa, tenendo premuto un punto o con un percorso. Si perde la ricerca senza rete di comuni e distributori da Esplora; i distributori si cercano ancora come destinazione. Photon riceve testo da un solo punto dell'app.
@@ -149,7 +149,27 @@
 - **Conseguenze:** Dopo due rifiuti Android non mostra più la finestra: l'app lo riconosce e porta alle impostazioni. Data Safety non cambia, perché la zona non lascia il telefono.
 
 ## ADR-025: Copertura limitata all'Italia
-- **Stato:** Accettato
+- **Stato:** Accettato; il limite della mappa è sostituito da ADR-027
 - **Contesto:** I dati del ministero riguardano solo l'Italia, ma la mappa scorreva su tutto il mondo e una zona estera sembrava senza risultati per colpa dei filtri.
 - **Decisione:** Il centro della mappa resta entro 1° di latitudine e 1,5° di longitudine dall'area coperta. Lo zoom minimo inquadra l'Italia intera. Oltre confine la mappa si vede, senza prezzi, e i percorsi possono partire dall'estero. I valori stanno solo in `domain/util/Coverage.kt`.
 - **Conseguenze:** Per aggiungere un Paese servono una fonte di dati, il suo parser e un'area nuova. Nessuna struttura per più Paesi finché non ce n'è un secondo.
+
+## ADR-026: Solo la posizione di adesso
+- **Stato:** Accettato (completa ADR-013)
+- **Contesto:** La centratura riusava una posizione di 10 minuti prima e, se il GPS non rispondeva, l'ultima nota di qualsiasi età. In viaggio indicava un punto lontano chilometri, anche come partenza di un percorso.
+- **Decisione:** Chiedere sempre una posizione nuova. Dopo 20 secondi si accetta l'ultima nota solo se ha meno di 60 secondi. Con la posizione spenta compare l'avviso con le impostazioni.
+- **Conseguenze:** La prima posizione al chiuso può richiedere più tempo o mancare; il pulsante mostra l'attesa e resta la ricerca di un luogo.
+
+## ADR-027: Contorno dell'Italia
+- **Stato:** Accettato (sostituisce il limite di ADR-025)
+- **Contesto:** Il rettangolo con circa 110 km di margine comprendeva Corsica, Costa Azzurra, Croazia e Tunisia, dove non ci sono prezzi.
+- **Decisione:** Un contorno semplificato, disegnato a mano, circa 15 km oltre il confine di terra, con mari e isole. Dopo un gesto la mappa torna al punto ammesso più vicino; con una vista ampia l'Italia resta inquadrata. I movimenti decisi dall'app non vengono corretti. Un limite rettangolare ferma i lanci veloci. Il contorno sta solo in `domain/util/Coverage.kt` e non è il confine di nessuno Stato.
+- **Alternative scartate:** Un confine geografico preciso richiede dati e una licenza in più. Un velo sull'estero appesantisce la mappa.
+- **Conseguenze:** Vicino al confine si vede sempre un tratto estero. Un utente oltre il contorno legge "Sei fuori dall'Italia" e cerca il luogo per nome.
+
+## ADR-028: Ricerca di un luogo sulla mappa
+- **Stato:** Accettato (sostituisce in parte ADR-020)
+- **Contesto:** Per vedere i prezzi in un paese bisognava trascinare la mappa o calcolare un percorso.
+- **Decisione:** Un pulsante sulla mappa apre la ricerca di un luogo, senza percorso. Photon riceve solo il testo, con un avviso proprio al primo uso e i suggerimenti spenti all'inizio. Si chiedono solo città, frazioni, vie e isole dentro il contorno: niente distributori né altri punti di interesse, e niente aree industriali o commerciali, che spesso portano nomi di aziende.
+- **Alternative scartate:** L'elenco dei comuni ricavato dai dati MIMIT funziona senza rete, ma non trova vie, frazioni senza distributori e isole, e richiede una seconda logica di ricerca.
+- **Conseguenze:** Serve la rete. Photon riceve testo da due punti dell'app. Il luogo scelto diventa la zona salvata solo senza il permesso di posizione.

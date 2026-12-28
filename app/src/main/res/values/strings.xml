@@ -53,7 +53,7 @@
     <string name="sort_convenience">Total cost</string>
     <string name="sort_updated">Most recent</string>
     <string name="radius">Radius, as the crow flies</string>
-    <string name="radius_note">Counts around you or around the map centre. After \"Search this area\" the framed area counts instead.</string>
+    <string name="radius_note">Counts around you, around a searched place or around the map centre. After \"Search this area\" the framed area counts instead.</string>
     <string name="independent_only">Independent stations only</string>
     <string name="brands_nearby">Brands nearby</string>
     <string name="max_price">Maximum price per litre</string>
@@ -95,6 +95,13 @@
     <string name="search_in_progress">Searching…</string>
     <string name="search_nothing_found">No address found in or near Italy. Try with street, number and town.</string>
     <string name="search_this_area">Search this area</string>
+    <string name="place_search">Search for a place</string>
+    <string name="place_hint">Town, hamlet or street</string>
+    <string name="place_nothing_found">No place found in Italy. Try the name of a town or a street.</string>
+    <string name="place_attribution">Places from Photon (komoot) · © OpenStreetMap contributors</string>
+    <string name="place_notice_intro">To find a place, APPieno uses a free online service.</string>
+    <string name="place_notice_photon">Photon (komoot) receives the text you type and, like any website, your IP address. It never receives your location. The search for stations stays on the phone.</string>
+    <string name="place_notice_change">Searches start when you tap Search. If suggestions while typing are on in Settings, under Stations, they apply here too.</string>
     <string name="search_zoom_in">Zoom in to search</string>
     <string name="map_center_on_me">Centre on my location</string>
     <string name="map_picked_point">Point on the map</string>
@@ -103,8 +110,9 @@
     <string name="show_map_only">Map only</string>
     <string name="show_prices">Show the prices again</string>
     <string name="stats_lowest">Lowest price</string>
+    <string name="stats_lowest_near">Lowest price near %s</string>
     <string name="stats_average">Average %s</string>
-    <string name="area_choose">Choose an area in Italy: move the map and search there, or use your location.</string>
+    <string name="area_choose">Choose an area in Italy: search for a place, move the map and search there, or use your location.</string>
     <string name="lpg_attended_only">LPG is almost always attended: self-service filter ignored.</string>
     <string name="results_empty">No station matches the filters.</string>
     <string name="area_empty">No station with %s in this area. APPieno covers Italy only.</string>
@@ -169,7 +177,8 @@
     <string name="value_km_per_liter">%s km per litre</string>
     <string name="value_range">From %1$d to %2$d</string>
     <string name="suggestions">Suggestions while typing</string>
-    <string name="suggestions_note">In the route planner, shows results without tapping Search. For places, the text goes to Photon (komoot) as you type.</string>
+    <string name="settings_search">Search</string>
+    <string name="suggestions_note">In the route planner and in the search for a place, shows results without tapping Search. For places, the text goes to Photon (komoot) as you type.</string>
     <string name="settings_appearance">Appearance</string>
     <string name="theme">Theme</string>
     <string name="theme_light">Light</string>
@@ -187,8 +196,8 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Which fuel do you use?</string>
-    <string name="onboarding_location">APPieno covers Italy only. Your phone will now ask for your location: it is used to show the stations around you. You can say no and search by moving the map.</string>
-    <string name="onboarding_privacy">No account, no ads, no tracking. Your location is neither stored nor sent to the developer. OpenFreeMap receives the map area you view, which on opening can be the one around you. If you ask for a route, departure and destination go to the server that calculates it.</string>
+    <string name="onboarding_location">APPieno covers Italy only. Your phone will now ask for your location: it is used to show the stations around you. You can say no and search for a place or move the map.</string>
+    <string name="onboarding_privacy">No account, no ads, no tracking. Your location is neither stored nor sent to the developer. OpenFreeMap receives the map area you view, which on opening can be the one around you. If you search for a place, its text goes to the search service. If you ask for a route, departure and destination go to the server that calculates it.</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_start">Start</string>
 
@@ -198,9 +207,9 @@
     <string name="about_data_title">Fuel prices</string>
     <string name="about_data_body">APPieno covers Italy only. Prices and stations come from the open data of the Italian Ministry of Enterprises and Made in Italy (MIMIT), published under the IODL 2.0 licence. Station operators report them. The ministry\'s file lists the prices in force at 8 am on the day before it is published. APPieno is an independent app: it is not affiliated with the ministry or with any public body.</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy_body">There is no account, advertising or tracking. Searches near you are worked out on the phone. When you ask for a route, the coordinates of departure and destination go to the OSRM server. When you search for the destination of a route, its text goes to Photon. Map tiles are requested for the area you are viewing. Like any website, these services see your IP address.</string>
-    <string name="about_maps_title">Maps, addresses and routes</string>
-    <string name="about_maps_body">Map data belongs to the OpenStreetMap contributors, under the ODbL licence. The map is served by OpenFreeMap with the OpenMapTiles schema, addresses by Photon (komoot) and routes by OSRM on FOSSGIS servers.</string>
+    <string name="about_privacy_body">There is no account, advertising or tracking. Searches near you are worked out on the phone. When you ask for a route, the coordinates of departure and destination go to the OSRM server. When you search for a place or for the destination of a route, its text goes to Photon. Map tiles are requested for the area you are viewing. Like any website, these services see your IP address.</string>
+    <string name="about_maps_title">Maps, places and routes</string>
+    <string name="about_maps_body">Map data belongs to the OpenStreetMap contributors, under the ODbL licence. The map is served by OpenFreeMap with the OpenMapTiles schema, places and addresses by Photon (komoot) and routes by OSRM on FOSSGIS servers.</string>
     <string name="about_brands_title">Brands</string>
     <string name="about_brands_body">Brand names only identify the stations and belong to their owners. The app does not use their logos.</string>
     <string name="about_license_title">Free software</string>

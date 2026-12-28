@@ -8,8 +8,11 @@ private const val MOVED_KM = 0.4
 /** Part of a side that can stick out before the area counts as wider: rounding is not a new search. */
 private const val EDGE_TOLERANCE = 0.05
 
-/** Where the stations are searched: inside [box], or within the radius of the filters without it. */
-data class SearchArea(val lat: Double, val lon: Double, val box: BoundingBox? = null)
+/**
+ * Where the stations are searched: inside [box], or within the radius of the filters without it.
+ * [label] is the name of the place searched by the user, gone as soon as another area replaces it.
+ */
+data class SearchArea(val lat: Double, val lon: Double, val box: BoundingBox? = null, val label: String? = null)
 
 /** True when the map shows something that [searched] did not cover, so a new search makes sense. */
 fun needsNewSearch(

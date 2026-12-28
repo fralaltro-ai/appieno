@@ -89,7 +89,15 @@ fun RoutePlannerSheet(
         ) {
             SheetHeader(stringResource(R.string.route_title), onClose = onDismiss)
             if (!noticeAccepted) {
-                ServicesNotice(onAcceptNotice)
+                ServicesNotice(
+                    paragraphs = listOf(
+                        R.string.route_notice_intro,
+                        R.string.route_notice_photon,
+                        R.string.route_notice_osrm
+                    ),
+                    footnote = R.string.route_notice_change,
+                    onAccept = onAcceptNotice
+                )
             } else {
                 Planner(
                     planner,
@@ -111,18 +119,16 @@ fun RoutePlannerSheet(
 
 /** Shown once, before anything is sent: which services are used and what each one receives. */
 @Composable
-private fun ServicesNotice(onAccept: () -> Unit) {
+internal fun ServicesNotice(paragraphs: List<Int>, @StringRes footnote: Int, onAccept: () -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        Text(stringResource(R.string.route_notice_intro), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.route_notice_photon), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.route_notice_osrm), style = MaterialTheme.typography.bodyMedium)
+        paragraphs.forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
         Text(
-            text = stringResource(R.string.route_notice_change),
+            text = stringResource(footnote),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -182,49 +188,18 @@ private fun Planner(
                     }
                 )
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(top = 8.dp)
-            ) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    placeholder = {
-                        Text(
-                            text = stringResource(
-                                when (planner.kind) {
-                                    DestinationKind.PLACES -> R.string.route_place_hint
-                                    DestinationKind.STATIONS -> R.string.route_station_hint
-                                }
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { onQueryChange("") }) {
-                                Icon(Icons.Outlined.Close, stringResource(R.string.action_clear))
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { search() }),
-                    modifier = Modifier
-                        .weight(1f)
-                        .focusRequester(focusRequester)
-                )
-                FilledIconButton(
-                    onClick = search,
-                    enabled = query.trim().length >= planner.kind.minChars,
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.size(56.dp)
-                ) {
-                    Icon(Icons.Outlined.Search, stringResource(R.string.action_search))
-                }
-            }
+            SearchField(
+                query = query,
+                hint = when (planner.kind) {
+                    DestinationKind.PLACES -> R.string.route_place_hint
+                    DestinationKind.STATIONS -> R.string.route_station_hint
+                },
+                minChars = planner.kind.minChars,
+                onQueryChange = onQueryChange,
+                onSearch = search,
+                modifier = Modifier.padding(top = 8.dp),
+                fieldModifier = Modifier.focusRequester(focusRequester)
+            )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                 Text(
                     text = stringResource(R.string.route_corridor),
@@ -294,8 +269,51 @@ private fun Planner(
     }
 }
 
+/** A text field with its Search button. [fieldModifier] goes to the field alone. */
 @Composable
-private fun SearchStatus(
+internal fun SearchField(
+    query: String,
+    @StringRes hint: Int,
+    minChars: Int,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+    fieldModifier: Modifier = Modifier
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier
+    ) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            placeholder = { Text(stringResource(hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(Icons.Outlined.Close, stringResource(R.string.action_clear))
+                    }
+                }
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+            modifier = fieldModifier.weight(1f)
+        )
+        FilledIconButton(
+            onClick = onSearch,
+            enabled = query.trim().length >= minChars,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.size(56.dp)
+        ) {
+            Icon(Icons.Outlined.Search, stringResource(R.string.action_search))
+        }
+    }
+}
+
+@Composable
+internal fun SearchStatus(
     isSearching: Boolean,
     nothingFound: Boolean,
     error: NetworkError?,
@@ -323,7 +341,7 @@ private fun SearchStatus(
 }
 
 @Composable
-private fun PlaceRow(title: String, subtitle: String, onClick: () -> Unit, enabled: Boolean) {
+internal fun PlaceRow(title: String, subtitle: String, onClick: () -> Unit, enabled: Boolean) {
     Column(
         verticalArrangement = Arrangement.Center,
         modifier = Modifier

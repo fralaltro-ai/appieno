@@ -52,7 +52,7 @@
     <string name="sort_convenience">Costo totale</string>
     <string name="sort_updated">Più recenti</string>
     <string name="radius">Raggio in linea d\'aria</string>
-    <string name="radius_note">Vale intorno a te o al centro della mappa. Dopo «Cerca in questa zona» conta invece l\'area inquadrata.</string>
+    <string name="radius_note">Vale intorno a te, a un luogo cercato o al centro della mappa. Dopo «Cerca in questa zona» conta invece l\'area inquadrata.</string>
     <string name="independent_only">Solo pompe bianche</string>
     <string name="brands_nearby">Insegne in zona</string>
     <string name="max_price">Prezzo massimo al litro</string>
@@ -94,6 +94,13 @@
     <string name="search_in_progress">Ricerca in corso…</string>
     <string name="search_nothing_found">Nessun indirizzo trovato in Italia o vicino ai confini. Prova con via, numero e città.</string>
     <string name="search_this_area">Cerca in questa zona</string>
+    <string name="place_search">Cerca un luogo</string>
+    <string name="place_hint">Paese, frazione o via</string>
+    <string name="place_nothing_found">Nessun luogo trovato in Italia. Prova con il nome di un paese o di una via.</string>
+    <string name="place_attribution">Luoghi da Photon (komoot) · © contributori di OpenStreetMap</string>
+    <string name="place_notice_intro">Per trovare un luogo APPieno usa un servizio online gratuito.</string>
+    <string name="place_notice_photon">Photon (komoot) riceve il testo che scrivi e, come ogni sito, il tuo indirizzo IP. Non riceve mai la tua posizione. La ricerca dei distributori resta sul telefono.</string>
+    <string name="place_notice_change">Le ricerche partono quando tocchi Cerca. Se nelle Impostazioni, sotto Distributori, i suggerimenti mentre scrivi sono attivi, valgono anche qui.</string>
     <string name="search_zoom_in">Avvicina per cercare</string>
     <string name="map_center_on_me">Centra sulla mia posizione</string>
     <string name="map_picked_point">Punto sulla mappa</string>
@@ -102,8 +109,9 @@
     <string name="show_map_only">Solo la mappa</string>
     <string name="show_prices">Mostra di nuovo i prezzi</string>
     <string name="stats_lowest">Prezzo minimo</string>
+    <string name="stats_lowest_near">Prezzo minimo vicino a %s</string>
     <string name="stats_average">Medio %s</string>
-    <string name="area_choose">Scegli una zona d\'Italia: sposta la mappa e cerca lì, oppure usa la tua posizione.</string>
+    <string name="area_choose">Scegli una zona d\'Italia: cerca un luogo, sposta la mappa e cerca lì, oppure usa la tua posizione.</string>
     <string name="lpg_attended_only">Il GPL è quasi sempre servito: filtro self ignorato.</string>
     <string name="results_empty">Nessun distributore corrisponde ai filtri.</string>
     <string name="area_empty">Nessun distributore con %s in questa zona. APPieno copre solo l\'Italia.</string>
@@ -168,7 +176,8 @@
     <string name="value_km_per_liter">%s km al litro</string>
     <string name="value_range">Da %1$d a %2$d</string>
     <string name="suggestions">Suggerimenti mentre scrivo</string>
-    <string name="suggestions_note">Nel percorso, mostra i risultati senza toccare Cerca. Per i luoghi, il testo va a Photon (komoot) mentre lo digiti.</string>
+    <string name="settings_search">Ricerca</string>
+    <string name="suggestions_note">Nel percorso e nella ricerca di un luogo, mostra i risultati senza toccare Cerca. Per i luoghi, il testo va a Photon (komoot) mentre lo digiti.</string>
     <string name="settings_appearance">Aspetto</string>
     <string name="theme">Tema</string>
     <string name="theme_light">Chiaro</string>
@@ -186,8 +195,8 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Quale carburante usi?</string>
-    <string name="onboarding_location">APPieno copre solo l\'Italia. Ora il telefono ti chiederà la posizione: serve a mostrare i distributori intorno a te. Puoi rifiutare e cercare spostando la mappa.</string>
-    <string name="onboarding_privacy">Nessun account, nessuna pubblicità, nessun tracciamento. La posizione non viene salvata né inviata allo sviluppatore. OpenFreeMap riceve la zona della mappa che guardi, che all\'apertura può essere quella intorno a te. Se chiedi un percorso, partenza e arrivo vanno al server che lo calcola.</string>
+    <string name="onboarding_location">APPieno copre solo l\'Italia. Ora il telefono ti chiederà la posizione: serve a mostrare i distributori intorno a te. Puoi rifiutare e cercare un luogo o spostare la mappa.</string>
+    <string name="onboarding_privacy">Nessun account, nessuna pubblicità, nessun tracciamento. La posizione non viene salvata né inviata allo sviluppatore. OpenFreeMap riceve la zona della mappa che guardi, che all\'apertura può essere quella intorno a te. Se cerchi un luogo, il testo va al servizio di ricerca. Se chiedi un percorso, partenza e arrivo vanno al server che lo calcola.</string>
     <string name="onboarding_skip">Salta</string>
     <string name="onboarding_start">Inizia</string>
 
@@ -197,9 +206,9 @@
     <string name="about_data_title">Prezzi dei carburanti</string>
     <string name="about_data_body">APPieno copre solo l\'Italia. Prezzi e impianti vengono dagli open data del Ministero delle Imprese e del Made in Italy (MIMIT), pubblicati con licenza IODL 2.0. Li comunicano i gestori. Il file del ministero riporta i prezzi in vigore alle 8 del giorno prima della pubblicazione. APPieno è un\'app indipendente: non è affiliata al ministero né ad altri enti pubblici.</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy_body">Non ci sono account, pubblicità o tracciamento. La ricerca intorno a te avviene sul telefono. Quando chiedi un percorso, le coordinate di partenza e arrivo vanno al server OSRM. Quando cerchi la destinazione di un percorso, il testo va a Photon. La mappa scarica le tessere della zona che guardi. Come ogni sito, questi servizi vedono il tuo indirizzo IP.</string>
-    <string name="about_maps_title">Mappe, indirizzi e percorsi</string>
-    <string name="about_maps_body">I dati della mappa sono dei contributori di OpenStreetMap, con licenza ODbL. La mappa è fornita da OpenFreeMap con lo schema OpenMapTiles, gli indirizzi da Photon (komoot) e i percorsi da OSRM su server FOSSGIS.</string>
+    <string name="about_privacy_body">Non ci sono account, pubblicità o tracciamento. La ricerca intorno a te avviene sul telefono. Quando chiedi un percorso, le coordinate di partenza e arrivo vanno al server OSRM. Quando cerchi un luogo o la destinazione di un percorso, il testo va a Photon. La mappa scarica le tessere della zona che guardi. Come ogni sito, questi servizi vedono il tuo indirizzo IP.</string>
+    <string name="about_maps_title">Mappe, luoghi e percorsi</string>
+    <string name="about_maps_body">I dati della mappa sono dei contributori di OpenStreetMap, con licenza ODbL. La mappa è fornita da OpenFreeMap con lo schema OpenMapTiles, luoghi e indirizzi da Photon (komoot) e i percorsi da OSRM su server FOSSGIS.</string>
     <string name="about_brands_title">Marchi</string>
     <string name="about_brands_body">I nomi delle insegne servono solo a riconoscere gli impianti e appartengono ai rispettivi proprietari. L\'app non usa i loro loghi.</string>
     <string name="about_license_title">Software libero</string>

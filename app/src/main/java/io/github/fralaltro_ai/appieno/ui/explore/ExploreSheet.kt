@@ -162,6 +162,7 @@ private fun Headline(state: ExploreUiState, viewModel: ExploreViewModel, onLocat
     val route = state.activeRoute
     val cheapest = state.filterResult.items.minByOrNull { it.selectedPrice.price }
     val openCheapest = cheapest?.let { { viewModel.openStationDetail(it.station.idImpianto) } }
+    val place = state.searchArea?.label
 
     if (route != null) {
         Totem {
@@ -191,7 +192,8 @@ private fun Headline(state: ExploreUiState, viewModel: ExploreViewModel, onLocat
     when {
         cheapest != null -> if (route == null) Totem(onClick = openCheapest) {
             TotemPrice(
-                title = stringResource(R.string.stats_lowest),
+                title = place?.let { stringResource(R.string.stats_lowest_near, it) }
+                    ?: stringResource(R.string.stats_lowest),
                 notes = listOfNotNull(
                     cheapest.station.displayName(context),
                     state.filterResult.stats.averagePrice

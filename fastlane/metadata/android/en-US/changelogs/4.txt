@@ -1,0 +1,3 @@
+• Search for a town or a street and see the prices around it, without calculating a route.
+• The map stays on Italy: move it past the border and it comes back.
+• Centring now uses only your current location, not one from minutes before.

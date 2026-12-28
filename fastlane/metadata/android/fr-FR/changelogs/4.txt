@@ -1,0 +1,3 @@
+• Cherchez une commune ou une rue et voyez les prix autour, sans calculer d'itinéraire.
+• La carte reste sur l'Italie : au-delà de la frontière, elle revient.
+• Le centrage utilise votre position actuelle, et non une position vieille de quelques minutes.

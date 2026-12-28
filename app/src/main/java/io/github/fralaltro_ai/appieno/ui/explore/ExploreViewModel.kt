@@ -150,9 +150,12 @@ private val NO_RESULTS = FilterResult(
     hasStationsInArea = false
 )
 
+/** Close enough to see the streets around a point. */
+private const val POINT_ZOOM = 12.0
+
 /** From here a phone shows an area small enough to be searched. */
 private const val SEARCH_ZOOM = 9.0
-private const val SUGGESTION_DELAY_MS = 400L
+internal const val SUGGESTION_DELAY_MS = 400L
 
 class ExploreViewModel(
     private val container: AppContainer
@@ -338,7 +341,7 @@ class ExploreViewModel(
                 _uiState.update { it.copy(locationIssue = LocationIssue.OUTSIDE_ITALY) }
                 return@launch
             }
-            showOnMap(MapTarget.Place(MapCenter(location.lat, location.lon, 12.0)))
+            showOnMap(MapTarget.Place(MapCenter(location.lat, location.lon, POINT_ZOOM)))
             queryArea.value = SearchArea(location.lat, location.lon)
         }
     }
@@ -496,6 +499,39 @@ class ExploreViewModel(
         }
     }
 
+    // --- Search of a place ---
+
+    val placeSearch = PlaceSearch(
+        scope = viewModelScope,
+        isNoticeAccepted = { _uiState.value.prefs.placeNoticeAccepted },
+        suggestsWhileTyping = { _uiState.value.prefs.routeSuggestions },
+        search = { container.photonGeocoder.searchPlace(it, currentLanguage()) }
+    )
+
+    fun acceptPlaceNotice() {
+        viewModelScope.launch {
+            container.preferencesRepository.acceptPlaceNotice()
+            _uiState.update { it.copy(prefs = it.prefs.copy(placeNoticeAccepted = true)) }
+        }
+    }
+
+    /** Looks at the prices around a searched place: no route, and an open one is closed. */
+    fun showPlace(place: GeocodingResult) {
+        // A position that arrives later must not take the map away from the place just chosen.
+        locationJob?.cancel()
+        placeSearch.close()
+        clearActiveRoute()
+        dismissLocationIssue()
+        showOnMap(MapTarget.Place(MapCenter(place.lat, place.lon, POINT_ZOOM)))
+        queryArea.value = SearchArea(place.lat, place.lon, label = place.displayName)
+        if (!container.locationProvider.hasLocationPermission()) {
+            val radiusKm = _uiState.value.prefs.radiusKm.toDouble()
+            viewModelScope.launch {
+                container.preferencesRepository.setLastArea(GeoMath.boundingBox(place.lat, place.lon, radiusKm))
+            }
+        }
+    }
+
     // --- Route planner ---
 
     private fun updatePlanner(change: (RoutePlannerState) -> RoutePlannerState) {
@@ -649,6 +685,8 @@ class ExploreViewModel(
                     ?: GeoMath.haversineKm(origin.lat, origin.lon, destination.point.lat, destination.point.lon),
                 fallbackReason = failure
             )
+            // A searched place gives way to the route.
+            queryArea.update { it?.copy(label = null) }
             activeRouteFlow.value = route
             destinationQuery = ""
             _uiState.update {

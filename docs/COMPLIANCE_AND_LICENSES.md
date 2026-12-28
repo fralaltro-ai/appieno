@@ -16,7 +16,7 @@
 
 - **OpenStreetMap (ODbL):** attribuzione `© OpenStreetMap contributors` scritta e cliccabile sulla mappa, accanto all'icona (i), e nella schermata *Informazioni, Privacy e Licenze*.
 - **OpenFreeMap:** attribuzione a OpenFreeMap, OpenMapTiles e OpenStreetMap; nessun download massivo o pre-caching di tile cartografiche.
-- **Photon / Komoot:** usato solo per la destinazione di un percorso, unica ricerca di testo dell'app. Parte premendo Cerca, dopo l'avviso iniziale. I suggerimenti durante la digitazione partono solo se attivati nelle Impostazioni, con almeno 3 caratteri, pausa di 400 ms e annullamento della richiesta precedente.
+- **Photon / Komoot:** usato per la destinazione di un percorso e per cercare un luogo sulla mappa (solo paesi, frazioni, vie e isole). Parte premendo Cerca, dopo l'avviso mostrato al primo uso di ciascuna delle due ricerche. La posizione non viene inviata. I suggerimenti durante la digitazione partono solo se attivati nelle Impostazioni, con almeno 3 caratteri, pausa di 400 ms e annullamento della richiesta precedente.
 - **OSRM (Project OSRM / OpenStreetMap):** server pubblico gratuito senza API key invocato **esclusivamente** su azione esplicita dell'utente nella funzione Percorso; se non risponde, l'app mostra una linea retta dichiarata come stima. Prima di accettare donazioni conviene scrivere a FOSSGIS: la vecchia policy OSRM avverte che l'accesso può essere tolto. Con un'app commerciale basata sui percorsi servirebbe un altro server.
 
 ## 3. Proprietà Intellettuale & Marchi
@@ -29,9 +29,9 @@
 ## 4. GDPR & Privacy
 - Vedere [PRIVACY_POLICY.md](../PRIVACY_POLICY.md).
 - Nessuna raccolta, trasmissione o profilazione verso server dello sviluppatore.
-- Posizione elaborata sul dispositivo tramite `LocationManager`, tranne la zona della mappa richiesta a OpenFreeMap, che all'apertura è centrata sul GPS se c'è il permesso, e partenza e arrivo inviati a OSRM quando l'utente chiede un percorso; nessun log di coordinate nelle build release.
+- Posizione elaborata sul dispositivo tramite `LocationManager`, tranne la zona della mappa richiesta a OpenFreeMap, che all'apertura è centrata sul GPS se c'è il permesso, e partenza e arrivo inviati a OSRM quando l'utente chiede un percorso; il testo cercato va a Photon e non viene salvato; nessun log di coordinate nelle build release.
 - Permesso chiesto una sola volta, alla prima apertura di Esplora, dopo la spiegazione nell'onboarding. Dopo un rifiuto l'app non lo chiede più da sola.
-- Senza permesso, l'ultima zona cercata a mano sulla mappa resta solo sul telefono (DataStore) e si cancella quando arriva il permesso. Non deriva mai dal GPS.
+- Senza permesso, l'ultima zona cercata a mano, sulla mappa o scegliendo un luogo, resta solo sul telefono (DataStore) e si cancella quando arriva il permesso. Non deriva mai dal GPS.
 - `android:allowBackup="false"` e `data_extraction_rules.xml` configurati per evitare backup cloud involontari.
 
 ## 5. Sicurezza alla Guida

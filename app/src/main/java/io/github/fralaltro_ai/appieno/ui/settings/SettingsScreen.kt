@@ -139,7 +139,7 @@ private fun StationSettings(prefs: UserPreferences, repository: UserPreferencesR
         }
     }
 
-    SettingsGroup(R.string.route) {
+    SettingsGroup(R.string.settings_search) {
         SwitchSetting(R.string.suggestions, R.string.suggestions_note, prefs.routeSuggestions) {
             scope.launch { repository.setRouteSuggestions(it) }
         }

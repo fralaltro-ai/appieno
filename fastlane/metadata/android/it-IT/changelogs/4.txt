@@ -1,0 +1,3 @@
+• Cerca un paese o una via e guarda i prezzi lì intorno, senza calcolare un percorso.
+• La mappa resta sull'Italia: se la sposti oltre il confine, torna indietro.
+• La centratura usa solo la posizione di adesso, non una di minuti prima.

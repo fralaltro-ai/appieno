@@ -56,7 +56,39 @@ class PhotonGeocoderTest {
         assertEquals(NetworkError.INVALID_RESPONSE, IllegalStateException().toNetworkError())
     }
 
-    private fun requestedUrl(language: String): HttpUrl {
+    @Test
+    fun `place search asks for places of Italy only`() {
+        val url = requestedUrl("it") { searchPlace("Vigevano", it) }
+        assertEquals(listOf("street", "locality", "district", "city", "other"), url.queryParameterValues("layer"))
+        assertEquals(listOf("IT", "SM", "VA"), url.queryParameterValues("countrycode"))
+    }
+
+    @Test
+    fun `route search is not narrowed to places`() {
+        val url = requestedUrl("it")
+        assertEquals(emptyList<String>(), url.queryParameterValues("layer"))
+        assertEquals(emptyList<String>(), url.queryParameterValues("countrycode"))
+    }
+
+    @Test
+    fun `places leave out company areas, points of interest and what is abroad`() {
+        fun place(name: String, lon: Double, lat: Double, type: String, key: String) =
+            feature(lon, lat, """"name":"$name","type":"$type","osm_key":"$key","countrycode":"IT"""")
+        val json = listOf(
+            place("Vigevano", 8.85, 45.31, "city", "place"),
+            place("Isola d'Elba", 10.27, 42.78, "other", "place"),
+            place("Area Eni", 8.90, 45.30, "locality", "landuse"),
+            place("Eni", 8.91, 45.30, "other", "amenity"),
+            place("Nice", 7.26, 43.70, "city", "place")
+        ).joinToString(",", """{"features":[""", "]}")
+        val results = PhotonGeocoder(OkHttpClient()).parsePlaces(json)
+        assertEquals(listOf("Vigevano", "Isola d'Elba"), results.map { it.displayName })
+    }
+
+    private fun requestedUrl(
+        language: String,
+        search: suspend PhotonGeocoder.(String) -> Result<*> = { searchAddress("Roma", it) }
+    ): HttpUrl {
         var requested: HttpUrl? = null
         val http = OkHttpClient.Builder().addInterceptor { chain ->
             requested = chain.request().url
@@ -68,7 +100,7 @@ class PhotonGeocoderTest {
                 .body("""{"features":[]}""".toResponseBody())
                 .build()
         }.build()
-        runBlocking { PhotonGeocoder(http).searchAddress("Roma", language) }.getOrThrow()
+        runBlocking { PhotonGeocoder(http).search(language) }.getOrThrow()
         return requested!!
     }
 }

@@ -2,6 +2,7 @@ APPieno shows the fuel prices that Italian stations report to the ministry and h
 
 WHAT YOU CAN DO
 • Compare petrol, diesel, LPG and CNG on a map or in a list
+• Search for a town or a street and see the prices around it
 • Find stations along the route from your location to any destination
 • Work out the total cost of a fill-up, detour included
 • Filter by brand, self-service or attended, type of road and age of the price
@@ -12,17 +13,17 @@ WHAT YOU CAN DO
 Light and dark theme. English, Italian and French.
 
 PRIVACY
-No account, no ads, no tracking. The search around you happens on the phone. Your location is neither stored nor sent to the developer. OpenFreeMap receives the map area you view, which on opening can be the one around you. If you ask for a route, departure and destination go to the server that calculates it. The destination you type goes to the search service when you press Search or, if you turn suggestions on, as you type.
+No account, no ads, no tracking. The search around you happens on the phone. Your location is neither stored nor sent to the developer. OpenFreeMap receives the map area you view, which on opening can be the one around you. If you ask for a route, departure and destination go to the server that calculates it. The place or destination you type goes to the search service when you press Search or, if you turn suggestions on, as you type.
 
 GOOD TO KNOW
-The ministry's file comes out once a day and lists the prices in force at 8 am the day before: the one shown at the pump always applies. Some locations are already wrong in the source data. Routes and addresses rely on free public services that may not always answer. Do not use the app while driving.
+The ministry's file comes out once a day and lists the prices in force at 8 am the day before: the one shown at the pump always applies. Some locations are already wrong in the source data. Routes and place search rely on free public services that may not always answer. Do not use the app while driving.
 
 SOURCES
 APPieno is an independent app. It does not represent the ministry or any other public body and is not affiliated with them.
 Prices and stations: Ministero delle Imprese e del Made in Italy (MIMIT), IODL 2.0 licence (https://www.dati.gov.it/iodl/2.0/)
 https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti
 Maps: OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors
-Addresses: Photon (komoot). Routes: OSRM on FOSSGIS servers
+Places and addresses: Photon (komoot). Routes: OSRM on FOSSGIS servers
 Map errors: https://www.openstreetmap.org/fixthemap
 Some screenshots show demo data.
 

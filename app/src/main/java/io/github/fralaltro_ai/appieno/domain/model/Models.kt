@@ -98,7 +98,9 @@ data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Until the notice about the online services used for routes is accepted, nothing is sent to them. */
     val routeNoticeAccepted: Boolean = false,
-    /** Results while typing in the route planner. */
+    /** The same for the search of a place, which has its own notice. */
+    val placeNoticeAccepted: Boolean = false,
+    /** Results while typing, in the route planner and in the search of a place. */
     val routeSuggestions: Boolean = false,
     /** The app asks for the location by itself only once. */
     val locationAsked: Boolean = false,

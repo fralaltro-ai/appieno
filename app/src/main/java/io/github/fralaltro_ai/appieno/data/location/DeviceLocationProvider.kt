@@ -8,6 +8,7 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Build
 import android.os.CancellationSignal
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import kotlin.coroutines.resume
@@ -18,6 +19,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+
+/** Older than this a remembered fix can be kilometres away: it is not where the user is. */
+private const val MAX_FALLBACK_AGE_NANOS = 60_000_000_000L
+
+/** Both times come from the clock that counts since boot, which the settings of the phone cannot change. */
+internal fun isRecentFix(fixNanos: Long, nowNanos: Long): Boolean = nowNanos - fixNanos <= MAX_FALLBACK_AGE_NANOS
 
 data class UserLocation(
     val lat: Double,
@@ -60,14 +67,10 @@ class DeviceLocationProvider(
         withContext(Dispatchers.Main.immediate) {
             if (!hasLocationPermission()) return@withContext LocationOutcome.PermissionDenied
 
-            val bestLastKnown = findBestLastKnownLocation()
-            val tenMinutesAgo = System.currentTimeMillis() - 10 * 60 * 1000L
-            if (bestLastKnown != null && bestLastKnown.time >= tenMinutesAgo && bestLastKnown.accuracy <= 150f) {
-                return@withContext LocationOutcome.Success(bestLastKnown.toUserLocation())
-            }
-
             val providers = activeProviders()
-            if (providers.isEmpty() && bestLastKnown == null) return@withContext LocationOutcome.ProviderDisabled
+            if (!LocationManagerCompat.isLocationEnabled(locationManager) || providers.isEmpty()) {
+                return@withContext LocationOutcome.ProviderDisabled
+            }
 
             // Asked together, the first answer wins: without a network location service the fused
             // provider never turns the GPS on by itself.
@@ -79,15 +82,13 @@ class DeviceLocationProvider(
                 }.firstOrNull()
             }
 
-            when {
-                fresh != null -> LocationOutcome.Success(fresh.toUserLocation())
-                bestLastKnown != null -> LocationOutcome.Success(bestLastKnown.toUserLocation())
-                else -> LocationOutcome.Unavailable
-            }
+            // Read after the wait, so that a fix which arrived in the meantime counts too.
+            val location = fresh ?: findRecentLastKnownLocation()
+            if (location == null) LocationOutcome.Unavailable else LocationOutcome.Success(location.toUserLocation())
         }
 
     @SuppressLint("MissingPermission")
-    private fun findBestLastKnownLocation(): Location? {
+    private fun findRecentLastKnownLocation(): Location? {
         val providers = buildList {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 add(LocationManager.FUSED_PROVIDER)
@@ -97,14 +98,12 @@ class DeviceLocationProvider(
             add(LocationManager.PASSIVE_PROVIDER)
         }
 
+        val now = SystemClock.elapsedRealtimeNanos()
         return providers.mapNotNull { provider ->
             runCatching { locationManager.getLastKnownLocation(provider) }.getOrNull()
-        }.maxWithOrNull(
-            compareBy<Location>(
-                { it.time / (5 * 60 * 1000L) },
-                { -it.accuracy }
-            )
-        )
+        }
+            .filter { isRecentFix(it.elapsedRealtimeNanos, now) }
+            .minByOrNull { it.accuracy }
     }
 
     private fun activeProviders(): List<String> {

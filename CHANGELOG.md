@@ -5,6 +5,9 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+### Fixed
+- **La posizione è quella di adesso.** La centratura e la partenza del percorso non riusano più una posizione di minuti prima. Se il telefono non risponde o ha la posizione spenta, l'app lo dice invece di mostrare un punto vecchio.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

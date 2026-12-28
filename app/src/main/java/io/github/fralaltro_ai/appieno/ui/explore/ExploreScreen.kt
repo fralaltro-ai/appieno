@@ -39,6 +39,7 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -502,7 +503,7 @@ private fun MapArea(
             Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
                 viewport?.let { SearchHereButton(state, it, viewModel) }
             }
-            MapButton(R.drawable.ic_my_location, R.string.map_center_on_me, onLocate)
+            MapButton(R.drawable.ic_my_location, R.string.map_center_on_me, onLocate, isBusy = state.isLocating)
         }
     }
 }
@@ -525,15 +526,26 @@ private fun SearchHereButton(state: ExploreUiState, viewport: MapViewport, viewM
 }
 
 @Composable
-private fun MapButton(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Unit) {
+private fun MapButton(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Unit, isBusy: Boolean = false) {
     FloatingActionButton(
-        onClick = onClick,
+        // A fresh position can take some seconds: a second tap would start the wait again.
+        onClick = { if (!isBusy) onClick() },
         shape = CircleShape,
         containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.size(48.dp)
     ) {
-        Icon(painterResource(icon), stringResource(label))
+        if (isBusy) {
+            val searching = stringResource(R.string.location_searching)
+            CircularProgressIndicator(
+                strokeWidth = 2.dp,
+                modifier = Modifier
+                    .size(20.dp)
+                    .semantics { contentDescription = searching }
+            )
+        } else {
+            Icon(painterResource(icon), stringResource(label))
+        }
     }
 }
 

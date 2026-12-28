@@ -352,7 +352,8 @@ class ExploreViewModel(
                 LocationOutcome.ProviderDisabled -> null to LocationIssue.DISABLED
                 LocationOutcome.Unavailable -> null to LocationIssue.UNAVAILABLE
             }
-            _uiState.update { it.copy(userLocation = location ?: it.userLocation, locationIssue = issue) }
+            // A failed search also removes the old dot: it would pass for the current position.
+            _uiState.update { it.copy(userLocation = location, locationIssue = issue) }
             return location
         } finally {
             _uiState.update { it.copy(isLocating = false) }
@@ -369,6 +370,8 @@ class ExploreViewModel(
     }
 
     fun searchInArea(viewport: MapViewport) {
+        // A position that arrives later must not take the map away from the area just chosen.
+        locationJob?.cancel()
         queryArea.value = SearchArea(viewport.center.lat, viewport.center.lon, viewport.box)
         // With the permission every opening starts from the position: there is nothing to remember.
         if (!container.locationProvider.hasLocationPermission()) {

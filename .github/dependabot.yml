@@ -1,0 +1,41 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    labels: [ dependencies ]
+    commit-message:
+      prefix: "chore(deps)"
+    # These versions depend on each other. Everything else goes in the second group.
+    groups:
+      build-tools:
+        patterns:
+          - "com.android.*"
+          - "org.jetbrains.kotlin*"
+          - "com.google.devtools.ksp*"
+        exclude-patterns:
+          - "org.jetbrains.kotlinx*"
+      libraries:
+        patterns: [ "*" ]
+    # Major versions need work on the code: the owner starts them by hand.
+    ignore:
+      - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 2
+    labels: [ dependencies ]
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        patterns: [ "*" ]

@@ -1,0 +1,30 @@
+name: Proposta / Feature request
+description: Una funzione nuova o un miglioramento. / A new feature or an improvement.
+labels: [ enhancement ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Scrivi in italiano o in inglese. / Write in Italian or English.
+
+        APPieno resta senza account, pubblicità, tracciamento, chiavi API e server propri, e copre solo l'Italia.
+        *APPieno stays without accounts, ads, tracking, API keys or its own servers, and covers Italy only.*
+  - type: textarea
+    id: problem
+    attributes:
+      label: Che problema risolve / What problem it solves
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Che cosa proponi / What you propose
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Prima di inviare / Before you send
+      options:
+        - label: Non ho inserito posizione o dati personali. / I did not include my location or personal data.
+          required: true

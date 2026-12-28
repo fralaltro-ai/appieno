@@ -1,0 +1,53 @@
+name: Problema / Bug report
+description: Qualcosa nell'app non funziona. / Something in the app does not work.
+labels: [ bug ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Scrivi in italiano o in inglese. / Write in Italian or English.
+
+        **Le segnalazioni sono pubbliche: togli posizione, indirizzi e dati personali da testi e schermate.**
+        *Reports are public: remove your location, addresses and personal data from text and screenshots.*
+
+        Prezzi e posizioni sbagliati vengono quasi sempre dai dati del ministero (MIMIT) e APPieno non può correggerli. Gli errori della mappa si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
+        *Wrong prices and station positions almost always come from ministry data, and APPieno cannot fix them. Map errors are fixed on [OpenStreetMap](https://www.openstreetmap.org/fixthemap).*
+  - type: input
+    id: app-version
+    attributes:
+      label: Versione di APPieno / APPieno version
+      placeholder: 0.3.0
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Telefono e versione di Android / Phone and Android version
+      placeholder: Pixel 8, Android 16
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Che cosa hai fatto / What you did
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Che cosa è successo e che cosa ti aspettavi / What happened and what you expected
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Prima di inviare / Before you send
+      options:
+        - label: Ho tolto posizione, indirizzi e dati personali. / I removed my location, addresses and personal data.
+          required: true
+        - label: Non riguarda solo un prezzo o un distributore sbagliato nei dati. / This is not just a wrong price or station in the data.
+          required: true

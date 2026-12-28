@@ -1,0 +1,12 @@
+# Every change needs the owner's approval. The last matching line wins.
+* @fralaltro-ai
+
+# Listed on purpose, so that a future helper on the lines above never gets these too.
+/app/ @fralaltro-ai
+/gradle/ @fralaltro-ai
+/.github/ @fralaltro-ai
+/scripts/ @fralaltro-ai
+/LICENSE @fralaltro-ai
+/THIRD_PARTY_LICENSES.md @fralaltro-ai
+/PRIVACY_POLICY.md @fralaltro-ai
+/docs/COMPLIANCE_AND_LICENSES.md @fralaltro-ai

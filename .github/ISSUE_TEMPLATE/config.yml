@@ -1,0 +1,17 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilità / Security vulnerability
+    url: https://github.com/fralaltro-ai/appieno/security/advisories/new
+    about: Segnalala in privato, mai in una issue pubblica. / Report it privately, never in a public issue.
+  - name: Domande / Questions
+    url: https://github.com/fralaltro-ai/appieno/discussions/categories/q-a
+    about: Come si usa l'app, dubbi, aiuto. / How to use the app, doubts, help.
+  - name: Idee da discutere / Ideas to discuss
+    url: https://github.com/fralaltro-ai/appieno/discussions/categories/ideas
+    about: Proposte ancora da definire. / Proposals that still need shaping.
+  - name: Prezzo o distributore sbagliato / Wrong price or station
+    url: https://github.com/fralaltro-ai/appieno#da-sapere
+    about: Vengono dai dati del ministero e APPieno non può correggerli. / They come from ministry data and APPieno cannot fix them.
+  - name: Errore sulla mappa / Map error
+    url: https://www.openstreetmap.org/fixthemap
+    about: Si corregge su OpenStreetMap. / Fix it on OpenStreetMap.

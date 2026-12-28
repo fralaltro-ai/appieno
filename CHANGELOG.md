@@ -5,6 +5,8 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
 ### Added
 - **Cerca un luogo:** un pulsante sulla mappa trova un paese, una frazione, una via o un'isola e mostra i prezzi lì intorno, senza calcolare un percorso. Il testo va a Photon (komoot), con un avviso al primo uso; la posizione non viene mai inviata.
 

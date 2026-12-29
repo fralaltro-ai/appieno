@@ -47,7 +47,13 @@ case "$LEVEL" in
   minor) NEXT="$MAJOR.$((MINOR + 1)).0" ;;
   patch) NEXT="$MAJOR.$MINOR.$((PATCH + 1))" ;;
 esac
-NEXT_CODE="$((CODE + 1))"
+# A trial version released from another branch may already have used a higher code.
+LAST_CODE="$CODE"
+for tag in $(git tag -l 'v*'); do
+  TAG_CODE="$(git show "$tag:$GRADLE_FILE" | sed -nE 's/^ *versionCode = ([0-9]+)$/\1/p')"
+  if [[ -n "$TAG_CODE" && "$TAG_CODE" -gt "$LAST_CODE" ]]; then LAST_CODE="$TAG_CODE"; fi
+done
+NEXT_CODE="$((LAST_CODE + 1))"
 echo "Versione $CURRENT ($CODE) -> $NEXT ($NEXT_CODE), incremento $LEVEL"
 
 awk '/^## \[Unreleased\]/ { on = 1; next } /^## \[/ { on = 0 } on && /^- / { n++ } END { exit !n }' CHANGELOG.md \

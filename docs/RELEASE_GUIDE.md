@@ -58,7 +58,7 @@ KEY_PASSWORD='...' \
 | Almeno un `feat:` | minor | 0.1.1, 0.2.0 |
 | Modifica incompatibile: `!` dopo il tipo o `BREAKING CHANGE:` nel testo | major; minor prima di 1.0.0 | 1.4.2, 2.0.0 |
 
-Conta la modifica più importante. `versionCode` cresce sempre di 1, su qualunque canale. Per scegliere tu il livello, per esempio per arrivare a 1.0.0: `./scripts/bump-version.sh major`.
+Conta la modifica più importante. `versionCode` cresce sempre di 1, su qualunque canale: lo script parte dal più alto fra tutti i tag, comprese le versioni di prova di altri rami. Per scegliere tu il livello, per esempio per arrivare a 1.0.0: `./scripts/bump-version.sh major`.
 
 1. Porta in un commit tutte le modifiche all'app e descrivile in `[Unreleased]` di `CHANGELOG.md`: diventano le note della release.
 2. Scrivi le novità in `changelogs/<nuovo versionCode>.txt`, in ogni lingua di `fastlane/metadata/android/` (massimo 500 caratteri).

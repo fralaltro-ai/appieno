@@ -1,0 +1,1 @@
+• Fixed the position of 74 more stations that the ministry publishes over 1 km from the real place: map, distances and directions now lead to the right spot. After updating, tap "Update prices now" to apply it at once.

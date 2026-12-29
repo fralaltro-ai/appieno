@@ -206,7 +206,7 @@ object MimitCsvParser {
             return null
         }
 
-        return Station(
+        val station = Station(
             idImpianto = idImpianto,
             gestore = gestore,
             bandiera = bandiera.ifBlank { "Pompe Bianche" },
@@ -219,6 +219,7 @@ object MimitCsvParser {
             lon = lon,
             isWhitePump = FuelNormalizer.isWhitePump(bandiera)
         )
+        return StationCorrections.apply(station)
     }
 
     internal fun parsePriceLine(line: String, delimiter: Char): FuelPrice? {

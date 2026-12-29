@@ -8,6 +8,9 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 ### Security
 - Ogni APK pubblicato ha un'attestazione firmata che dimostra che è stato compilato da questo repository.
 
+### Fixed
+- **Distributore IP di Suello (SS 36, km 41+650):** il ministero lo pubblica a 4,8 km dal punto reale. Ora mappa, distanza, percorso e indicazioni usano la posizione giusta, dal primo aggiornamento dei dati.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

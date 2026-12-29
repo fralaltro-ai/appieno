@@ -40,6 +40,23 @@ class MimitCsvParserTest {
     }
 
     @Test
+    fun `a known wrong position is corrected only while the ministry publishes it`() {
+        fun suello(lat: String, lon: String) = MimitCsvParser.parseStationLine(
+            "5947|IP SERVICES S.R.L.|Api-Ip|Stradale|SUELLO|SS 36 Valassina KM 41+650  23867|SUELLO|LC|$lat|$lon",
+            '|'
+        )!!
+
+        val corrected = suello("45.773220", "9.287780")
+        assertEquals(45.8115352, corrected.lat, 0.0)
+        assertEquals(9.3169347, corrected.lon, 0.0)
+        assertEquals("SS 36 Valassina KM 41+650  23867", corrected.indirizzo)
+
+        val updatedByMinistry = suello("45.8116", "9.3170")
+        assertEquals(45.8116, updatedByMinistry.lat, 0.0)
+        assertEquals(9.3170, updatedByMinistry.lon, 0.0)
+    }
+
+    @Test
     fun `parse stations with pipe delimiter and ISO-8859-1 accented bytes`() {
         val csv = "Estrazione del 2026-12-20\n" +
             "idImpianto|Gestore|Bandiera|Tipo Impianto|Nome Impianto|Indirizzo|Comune|Provincia|Latitudine|Longitudine\n" +

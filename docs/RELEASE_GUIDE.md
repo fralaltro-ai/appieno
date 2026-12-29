@@ -66,6 +66,8 @@ Conta la modifica più importante. `versionCode` cresce sempre di 1, su qualunqu
 4. Controlla il risultato ed esegui i comandi che lo script stampa. Il push del tag avvia la pubblicazione.
 5. Apri il workflow *Release* nella scheda *Actions* e premi *Review deployments*, poi *Approve and deploy*.
 
+**Versione di prova:** su un ramo scrivi a mano un `versionName` come `0.4.0-beta.1`, aumenta `versionCode` di 1, aggiungi la sezione in `CHANGELOG.md` e crea il tag `v0.4.0-beta.1` su quel ramo. La release esce come *pre-release* e non diventa la più recente. Prima di unire il ramo a `main` rimetti il `versionName` dell'ultima versione stabile, ma lascia il `versionCode` raggiunto: `bump-version.sh` riparte da lì.
+
 Nelle pull request il titolo diventa il commit: correggilo prima di unire, perché decide l'incremento. Le pull request di Dependabot sulle librerie cambiano l'APK e portano a una patch. Prima di unirle prova l'app e aggiorna `THIRD_PARTY_LICENSES.md` e `THIRD_PARTY_NOTICES.txt`.
 
 ## 5. Verifica integrità

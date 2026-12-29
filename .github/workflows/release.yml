@@ -142,8 +142,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+        # A tag such as v1.2.0-beta.1 is a trial: it must not become the latest release.
         run: |
           gh release create "$GITHUB_REF_NAME" dist/* \
             --verify-tag \
+            --prerelease="$([[ "$GITHUB_REF_NAME" == *-* ]] && echo true || echo false)" \
             --title "APPieno ${GITHUB_REF_NAME#v}" \
             --notes-file notes.md

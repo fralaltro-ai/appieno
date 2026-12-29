@@ -7,7 +7,7 @@ Indica versione dell'app, versione di Android, che cosa hai fatto e che cosa è 
 
 Per domande e idee usa le [Discussions](https://github.com/fralaltro-ai/appieno/discussions), per le vulnerabilità segui [SECURITY.md](SECURITY.md).
 
-Un prezzo o una posizione sbagliati vengono quasi sempre dai dati del ministero e APPieno non può correggerli. Gli errori della mappa si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
+Un prezzo o una posizione sbagliati vengono quasi sempre dai dati del ministero. APPieno non può correggere i prezzi e corregge solo le posizioni verificate una per una (vedi [ADR-030](docs/DECISIONS.md#adr-030-correzioni-verificate-delle-posizioni)). Gli errori della mappa si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
 
 ## Proporre una modifica
 1. Per i cambiamenti grandi apri prima una segnalazione.

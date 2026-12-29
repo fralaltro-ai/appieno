@@ -5,6 +5,16 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+### Removed
+- **Verifica dell'ultimo prezzo** nella scheda della stazione. Il servizio del ministero che usava non ha condizioni d'uso pubblicate. Restano i prezzi del file giornaliero.
+
+### Changed
+- **Privacy, fonti e licenze:** la schermata dichiara le posizioni corrette con OpenStreetMap e il copyright. L'informativa aggiunge la copia locale della mappa, i dati tecnici ricevuti dai servizi e i diritti di chi scrive un'email.
+- I testi pubblici non chiamano più "ufficiali" i prezzi: li comunicano i gestori al ministero.
+
+### Fixed
+- Le richieste di rete dichiarano la versione reale dell'app, non sempre la 0.1.
+
 ## [0.3.2] - 2026-12-29
 
 ### Fixed

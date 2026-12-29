@@ -16,7 +16,7 @@ PRIVACY
 No account, no ads, no tracking. The search around you happens on the phone. Your location is neither stored nor sent to the developer. OpenFreeMap receives the map area you view, which on opening can be the one around you. If you ask for a route, departure and destination go to the server that calculates it. The place or destination you type goes to the search service when you press Search or, if you turn suggestions on, as you type.
 
 GOOD TO KNOW
-The ministry's file comes out once a day and lists the prices in force at 8 am the day before: the one shown at the pump always applies. Some locations are already wrong in the source data. Routes and place search rely on free public services that may not always answer. Do not use the app while driving.
+The ministry's file comes out once a day and lists the prices in force at 8 am the day before: the one shown at the pump always applies. Some locations are already wrong in the source data: the app corrects only those checked one by one with OpenStreetMap. Routes and place search rely on free public services that may not always answer. Do not use the app while driving.
 
 SOURCES
 APPieno is an independent app. It does not represent the ministry or any other public body and is not affiliated with them.

@@ -189,3 +189,18 @@
 - **Limite:** L'elenco resta sotto i 100 punti. Le linee guida della licenza ODbL considerano non sostanziale un estratto di OpenStreetMap sotto quella soglia.
 - **Alternative scartate:** La sostituzione automatica con le posizioni di OpenStreetMap: quando le due fonti non concordano, non è sempre OpenStreetMap ad avere ragione.
 - **Conseguenze:** Nessun nuovo traffico di rete. Una correzione nuova arriva con una nuova versione dell'app e ha effetto al primo file aggiornato del ministero o con l'aggiornamento manuale dei prezzi.
+
+## ADR-031: Licenza GPL-3.0-only
+- **Stato:** Accettato (registra una scelta presente dalla prima versione)
+- **Contesto:** APPieno è pubblico e distribuito come APK. La licenza deve essere compatibile con le librerie incluse e mantenere libere le versioni modificate che vengono distribuite.
+- **Decisione:** GNU GPL, solo versione 3. Chi distribuisce l'app, anche modificata, deve offrire i sorgenti con la stessa licenza. È compatibile con le librerie Apache-2.0, mentre la GPL-2.0 da sola non lo è. È una licenza libera ammessa da F-Droid e non impedisce la pubblicazione su Google Play. Esclude garanzie e responsabilità nei limiti della legge.
+- **Perché "solo versione 3":** Con "o successiva" chi riceve il codice potrebbe usare anche una futura GPL che oggi nessuno conosce.
+- **Alternative scartate:** MIT e Apache-2.0 permettono versioni chiuse. La AGPL aggiunge obblighi per chi offre il programma in rete, ma APPieno non ha un server.
+- **Conseguenze:** Chiunque può vendere una copia, purché rispetti la licenza. Per cambiare licenza servirà il consenso di chi ha contribuito, perché non c'è un accordo di cessione dei diritti. La licenza copre il codice, non il nome "APPieno". Parte del codice è scritta con l'aiuto dell'IA: la tutela d'autore di quelle parti è incerta, e con essa la possibilità di farvi valere la GPL.
+
+## ADR-032: Rimozione della verifica dell'ultimo prezzo
+- **Stato:** Accettato
+- **Contesto:** Un pulsante nella scheda della stazione chiedeva i prezzi più recenti a `carburanti.mise.gov.it/ospzApi`, il servizio usato dal sito Osservaprezzi. Non sono state trovate condizioni d'uso, e la licenza IODL 2.0 è dichiarata per i file CSV, non per questo servizio.
+- **Decisione:** Togliere la funzione. I prezzi vengono solo dai CSV pubblicati come open data.
+- **Alternative scartate:** Tenere il pulsante dichiarando il rischio: l'autorizzazione resterebbe mancante.
+- **Conseguenze:** Un servizio esterno in meno. I prezzi non sono mai più recenti del file giornaliero. La funzione può tornare solo con un'autorizzazione o con condizioni pubblicate.

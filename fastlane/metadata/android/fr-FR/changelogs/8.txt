@@ -1,0 +1,2 @@
+• Suppression de la vérification du dernier prix : le service du ministère utilisé n'a pas de conditions d'utilisation publiées. Les prix du fichier quotidien restent.
+• Politique de confidentialité et écran sur les sources et licences plus complets.

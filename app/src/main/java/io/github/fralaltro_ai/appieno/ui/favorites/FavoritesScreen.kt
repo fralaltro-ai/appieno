@@ -32,9 +32,6 @@ import androidx.compose.ui.unit.dp
 import io.github.fralaltro_ai.appieno.AppContainer
 import io.github.fralaltro_ai.appieno.R
 import io.github.fralaltro_ai.appieno.data.local.toDomain
-import io.github.fralaltro_ai.appieno.data.remote.toNetworkError
-import io.github.fralaltro_ai.appieno.domain.model.LiveStationInfo
-import io.github.fralaltro_ai.appieno.domain.model.NetworkError
 import io.github.fralaltro_ai.appieno.domain.model.PriceTier
 import io.github.fralaltro_ai.appieno.domain.model.StationDetail
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
@@ -97,9 +94,6 @@ fun FavoritesScreen(
     loaded?.let { (fuelKey, _) -> ScrollToTopOnChange(fuelKey, listState) }
 
     var detail by remember { mutableStateOf<StationDetail?>(null) }
-    var liveInfo by remember { mutableStateOf<LiveStationInfo?>(null) }
-    var isLoadingLive by remember { mutableStateOf(false) }
-    var liveError by remember { mutableStateOf<NetworkError?>(null) }
 
     Column(modifier = modifier.fillMaxSize()) {
         Text(
@@ -150,8 +144,6 @@ fun FavoritesScreen(
                                     StationDetail(st, pr, true)
                                 }
                                 detail = refreshed
-                                liveInfo = null
-                                liveError = null
                             }
                         },
                         onToggleFavorite = {
@@ -172,24 +164,11 @@ fun FavoritesScreen(
             detail = currentDetail,
             activeFuel = prefs.activeFuel,
             preferredNavPackage = prefs.preferredNavPackage,
-            liveInfo = liveInfo,
-            isLoadingLive = isLoadingLive,
-            liveError = liveError,
             onToggleFavorite = {
                 scope.launch(Dispatchers.IO) {
                     container.fuelDao.removeFavorite(currentDetail.station.idImpianto)
                 }
                 detail = null
-            },
-            onCheckLive = {
-                scope.launch {
-                    isLoadingLive = true
-                    liveError = null
-                    container.liveStationClient.fetchLiveStation(currentDetail.station.idImpianto)
-                        .onSuccess { liveInfo = it }
-                        .onFailure { liveError = it.toNetworkError() }
-                    isLoadingLive = false
-                }
             },
             onDismiss = { detail = null }
         )

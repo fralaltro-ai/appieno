@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,19 +17,16 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,8 +39,6 @@ import androidx.compose.ui.unit.dp
 import io.github.fralaltro_ai.appieno.R
 import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
 import io.github.fralaltro_ai.appieno.domain.model.FuelPrice
-import io.github.fralaltro_ai.appieno.domain.model.LiveStationInfo
-import io.github.fralaltro_ai.appieno.domain.model.NetworkError
 import io.github.fralaltro_ai.appieno.domain.model.StationDetail
 import io.github.fralaltro_ai.appieno.domain.util.NavigationUriBuilder
 import io.github.fralaltro_ai.appieno.ui.components.BrandBadge
@@ -57,7 +50,6 @@ import io.github.fralaltro_ai.appieno.ui.components.Totem
 import io.github.fralaltro_ai.appieno.ui.components.TotemPrice
 import io.github.fralaltro_ai.appieno.ui.components.appLocale
 import io.github.fralaltro_ai.appieno.ui.components.displayName
-import io.github.fralaltro_ai.appieno.ui.components.messageRes
 import io.github.fralaltro_ai.appieno.ui.components.openNavigation
 import io.github.fralaltro_ai.appieno.ui.components.priceAge
 import io.github.fralaltro_ai.appieno.ui.components.serviceLabelRes
@@ -68,27 +60,16 @@ fun StationDetailSheet(
     detail: StationDetail,
     activeFuel: FuelCategory,
     preferredNavPackage: String?,
-    liveInfo: LiveStationInfo?,
-    isLoadingLive: Boolean,
-    liveError: NetworkError?,
     onToggleFavorite: () -> Unit,
-    onCheckLive: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
-    val locale = appLocale()
     val station = detail.station
     val name = station.displayName(context)
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
 
-    val scrollState = rememberScrollState()
-    // The answer to the live check appears at the bottom, usually below the visible part.
-    LaunchedEffect(liveInfo, liveError) {
-        if (liveInfo != null || liveError != null) scrollState.animateScrollTo(scrollState.maxValue)
-    }
-
-    // Never half open: the answer to the live check would arrive below the edge of the screen.
+    // Never half open: the prices would end below the edge of the screen.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -120,7 +101,7 @@ fun StationDetailSheet(
         Column(
             modifier = Modifier
                 .weight(1f, fill = false)
-                .verticalScroll(scrollState)
+                .verticalScroll(rememberScrollState())
         ) {
             val shown = detail.prices.bestFor(activeFuel)
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -182,46 +163,6 @@ fun StationDetailSheet(
             }
 
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                OutlinedButton(onClick = onCheckLive, enabled = !isLoadingLive, modifier = Modifier.fillMaxWidth()) {
-                    if (isLoadingLive) {
-                        CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-                    } else {
-                        Text(stringResource(R.string.live_check))
-                    }
-                }
-                Text(
-                    text = stringResource(R.string.live_check_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = secondary,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-                if (liveError != null) {
-                    Text(
-                        text = stringResource(liveError.messageRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                }
-                if (liveInfo != null) {
-                    Text(
-                        text = liveInfo.lastUpdatedMillis
-                            ?.let { stringResource(R.string.live_updated, Formatters.dateTime(it, locale)) }
-                            ?: stringResource(R.string.live_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
-                    )
-                    liveInfo.prices.forEach { price ->
-                        Row(modifier = Modifier.padding(vertical = 4.dp)) {
-                            Text(
-                                text = "${price.descCarburante} • ${stringResource(serviceLabelRes(price.isSelf))}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f)
-                            )
-                            PriceText(price = price.price, style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-                }
                 // Only Google Maps receives the address, and it does not know every one of them.
                 if (address != null && preferredNavPackage == null) {
                     TextButton(

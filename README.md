@@ -1,8 +1,8 @@
 # APPieno
 
-**Prezzi ufficiali dei carburanti in Italia, intorno a te o lungo il percorso.** App Android libera, senza account, pubblicità o tracciamento.
+**Prezzi dei carburanti in Italia, intorno a te o lungo il percorso.** I prezzi sono quelli che i gestori comunicano al ministero. App Android libera, senza account, pubblicità o tracciamento.
 
-*APPieno shows official Italian fuel prices, around you or along a route, in Italy only. Free Android app in Italian, English and French, with no account, ads or tracking.*
+*APPieno shows the fuel prices that Italian stations report to the ministry, around you or along a route, in Italy only. Free Android app in Italian, English and French, with no account, ads or tracking.*
 
 <p>
   <img src="fastlane/metadata/android/it-IT/images/phoneScreenshots/1.png" width="24%" alt="Mappa con i prezzi della benzina a Milano">
@@ -31,7 +31,7 @@ L'APK firmato è nella pagina [Releases](https://github.com/fralaltro-ai/appieno
 ## Da sapere
 - **APPieno copre solo i distributori in Italia**, gli unici presenti nei dati del ministero. La mappa mostra anche le zone di confine, senza prezzi.
 - I prezzi li comunicano i gestori al ministero e il file esce una volta al giorno, con i prezzi in vigore alle 8 del giorno prima. **Vale sempre il prezzo esposto alla pompa.**
-- Alcune stazioni hanno una posizione sbagliata già nei dati del ministero. Controlla il comune indicato.
+- Alcune stazioni hanno una posizione sbagliata già nei dati del ministero. L'app corregge solo quelle [verificate una per una](docs/DECISIONS.md#adr-030-correzioni-verificate-delle-posizioni) con OpenStreetMap. Per le altre controlla il comune indicato.
 - La distanza dal percorso è in linea d'aria: in autostrada una stazione può trovarsi sull'altra carreggiata.
 - Mappe, indirizzi e percorsi dipendono da servizi pubblici gratuiti, senza garanzia di continuità.
 - APPieno è un'app indipendente, non affiliata al ministero né ad altri enti pubblici.
@@ -56,6 +56,7 @@ Altri dettagli: [sviluppo](docs/DEVELOPMENT.md), [architettura](docs/ARCHITECTUR
 - **Mappe:** [OpenFreeMap](https://openfreemap.org), [© OpenMapTiles](https://www.openmaptiles.org), dati [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) con licenza ODbL.
 - **Luoghi e indirizzi:** [Photon](https://photon.komoot.io) di komoot.
 - **Percorsi:** [OSRM](https://project-osrm.org) su server [FOSSGIS](https://routing.openstreetmap.de/about.html).
+- **Posizioni corrette dall'app:** OpenStreetMap, licenza ODbL.
 - **Errori della mappa:** si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
 
 ## Contatti

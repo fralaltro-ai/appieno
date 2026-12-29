@@ -11,7 +11,7 @@ contact_links:
     about: Proposte ancora da definire. / Proposals that still need shaping.
   - name: Prezzo o distributore sbagliato / Wrong price or station
     url: https://github.com/fralaltro-ai/appieno#da-sapere
-    about: Vengono dai dati del ministero e APPieno non può correggerli. / They come from ministry data and APPieno cannot fix them.
+    about: Vengono quasi sempre dai dati del ministero: leggi che cosa APPieno può correggere. / They almost always come from ministry data: see what APPieno can fix.
   - name: Errore sulla mappa / Map error
     url: https://www.openstreetmap.org/fixthemap
     about: Si corregge su OpenStreetMap. / Fix it on OpenStreetMap.

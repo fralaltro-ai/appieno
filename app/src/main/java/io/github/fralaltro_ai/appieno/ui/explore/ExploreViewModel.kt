@@ -18,7 +18,6 @@ import io.github.fralaltro_ai.appieno.domain.model.FreshnessFilter
 import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
 import io.github.fralaltro_ai.appieno.domain.model.FuelPrice
 import io.github.fralaltro_ai.appieno.domain.model.GeocodingResult
-import io.github.fralaltro_ai.appieno.domain.model.LiveStationInfo
 import io.github.fralaltro_ai.appieno.domain.model.NetworkError
 import io.github.fralaltro_ai.appieno.domain.model.RoadTypeFilter
 import io.github.fralaltro_ai.appieno.domain.model.RoutePoint
@@ -134,9 +133,6 @@ data class ExploreUiState(
     val askLocation: Boolean = false,
     val locationIssue: LocationIssue? = null,
     val selectedStationDetail: StationDetail? = null,
-    val liveInfo: LiveStationInfo? = null,
-    val isLoadingLive: Boolean = false,
-    val liveError: NetworkError? = null,
     val activeRoute: ActiveRoute? = null,
     val fitRouteBoundsToken: Int = 0,
     val planner: RoutePlannerState = RoutePlannerState()
@@ -464,39 +460,12 @@ class ExploreViewModel(
                 val favIds = container.fuelDao.getFavoriteIds()
                 StationDetail(station, prices, idImpianto in favIds)
             }
-            _uiState.update {
-                it.copy(
-                    selectedStationDetail = detail,
-                    liveInfo = null,
-                    liveError = null,
-                    isLoadingLive = false
-                )
-            }
+            _uiState.update { it.copy(selectedStationDetail = detail) }
         }
     }
 
     fun dismissStationDetail() {
-        _uiState.update {
-            it.copy(
-                selectedStationDetail = null,
-                liveInfo = null,
-                liveError = null,
-                isLoadingLive = false
-            )
-        }
-    }
-
-    fun fetchLiveStation(idImpianto: Long) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingLive = true, liveError = null, liveInfo = null) }
-            container.liveStationClient.fetchLiveStation(idImpianto)
-                .onSuccess { info ->
-                    _uiState.update { it.copy(isLoadingLive = false, liveInfo = info) }
-                }
-                .onFailure { err ->
-                    _uiState.update { it.copy(isLoadingLive = false, liveError = err.toNetworkError()) }
-                }
-        }
+        _uiState.update { it.copy(selectedStationDetail = null) }
     }
 
     // --- Search of a place ---

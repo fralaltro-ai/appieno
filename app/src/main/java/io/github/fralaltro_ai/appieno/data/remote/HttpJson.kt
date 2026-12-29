@@ -1,5 +1,6 @@
 package io.github.fralaltro_ai.appieno.data.remote
 
+import io.github.fralaltro_ai.appieno.BuildConfig
 import io.github.fralaltro_ai.appieno.domain.model.NetworkError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -16,7 +17,7 @@ import java.net.SocketTimeoutException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resumeWithException
 
-internal const val USER_AGENT = "APPieno-Android-FOSS/0.1"
+internal const val USER_AGENT = "APPieno-Android-FOSS/${BuildConfig.VERSION_NAME}"
 
 /** A request that failed for a reason the UI can explain. */
 class ServiceException(val error: NetworkError, message: String? = null) : IOException(message ?: error.name)

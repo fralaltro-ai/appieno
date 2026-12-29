@@ -81,10 +81,6 @@
     <string name="prices_reported">Prix communiqués</string>
     <string name="prices_reported_note">D\'après le fichier quotidien du ministère. Seul le prix affiché à la pompe fait foi.</string>
     <string name="prices_none">Cette station n\'a communiqué aucun prix.</string>
-    <string name="live_check">Vérifier le dernier prix</string>
-    <string name="live_check_note">Interroge le site du ministère pour cette station uniquement.</string>
-    <string name="live_title">Derniers prix</string>
-    <string name="live_updated">Derniers prix, mis à jour le %s</string>
     <string name="directions">Itinéraire</string>
     <string name="directions_coordinates">Adresse erronée ? Utiliser les coordonnées</string>
     <string name="directions_no_app">Aucune application ne peut ouvrir l\'itinéraire.</string>
@@ -204,7 +200,7 @@
     <string name="about_title">Confidentialité, sources et licences</string>
     <string name="about_note">D\'où viennent les données et ce qui quitte le téléphone</string>
     <string name="about_data_title">Prix des carburants</string>
-    <string name="about_data_body">APPieno couvre uniquement l\'Italie. Les prix et les stations proviennent des données ouvertes du ministère italien des Entreprises et du Made in Italy (MIMIT), publiées sous licence IODL 2.0. Ils sont communiqués par les exploitants. Le fichier du ministère indique les prix en vigueur à 8 h la veille de sa publication. APPieno est une application indépendante, sans lien avec le ministère ni avec un organisme public.</string>
+    <string name="about_data_body">APPieno couvre uniquement l\'Italie. Les prix et les stations proviennent des données ouvertes du ministère italien des Entreprises et du Made in Italy (MIMIT), publiées sous licence IODL 2.0. Ils sont communiqués par les exploitants. Le fichier du ministère indique les prix en vigueur à 8 h la veille de sa publication. Pour quelques stations que le ministère place au mauvais endroit, l\'application utilise la position d\'OpenStreetMap, vérifiée au cas par cas. APPieno est une application indépendante, sans lien avec le ministère ni avec un organisme public.</string>
     <string name="about_privacy_title">Confidentialité</string>
     <string name="about_privacy_body">Il n\'y a ni compte, ni publicité, ni suivi. La recherche autour de vous se fait sur le téléphone. Quand vous demandez un itinéraire, les coordonnées de départ et d\'arrivée sont envoyées au serveur OSRM. Quand vous cherchez un lieu ou la destination d\'un itinéraire, le texte est envoyé à Photon. La carte télécharge les tuiles de la zone affichée. Comme tout site, ces services voient votre adresse IP.</string>
     <string name="about_maps_title">Cartes, lieux et itinéraires</string>
@@ -212,7 +208,7 @@
     <string name="about_brands_title">Marques</string>
     <string name="about_brands_body">Les noms des enseignes servent uniquement à identifier les stations et appartiennent à leurs propriétaires. L\'application n\'utilise pas leurs logos.</string>
     <string name="about_license_title">Logiciel libre</string>
-    <string name="about_license_body">APPieno est un logiciel libre sous licence GNU GPL 3.0. Vous pouvez l\'utiliser, l\'étudier, le partager et le modifier. Il est fourni sans aucune garantie.</string>
+    <string name="about_license_body">Copyright (C) 2026 fralaltro-ai. APPieno est un logiciel libre sous licence GNU GPL, version 3 uniquement. Vous pouvez l\'utiliser, l\'étudier, le partager et le modifier. Il est fourni sans aucune garantie.</string>
 
     <plurals name="age_days">
         <item quantity="one">Il y a %d jour</item>

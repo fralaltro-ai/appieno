@@ -122,18 +122,6 @@ data class GeocodingResult(
     val lon: Double
 )
 
-data class LiveStationPrice(
-    val descCarburante: String,
-    val price: Double,
-    val isSelf: Boolean
-)
-
-data class LiveStationInfo(
-    val idImpianto: Long,
-    val lastUpdatedMillis: Long?,
-    val prices: List<LiveStationPrice>
-)
-
 data class RoutePoint(
     val lat: Double,
     val lon: Double

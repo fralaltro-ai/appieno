@@ -327,11 +327,7 @@ fun ExploreScreen(
             detail = detail,
             activeFuel = state.prefs.activeFuel,
             preferredNavPackage = state.prefs.preferredNavPackage,
-            liveInfo = state.liveInfo,
-            isLoadingLive = state.isLoadingLive,
-            liveError = state.liveError,
             onToggleFavorite = { viewModel.toggleFavorite(detail.station.idImpianto, detail.isFavorite) },
-            onCheckLive = { viewModel.fetchLiveStation(detail.station.idImpianto) },
             onDismiss = viewModel::dismissStationDetail
         )
     }

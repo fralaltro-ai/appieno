@@ -7,8 +7,7 @@ The APK also contains the components below, each under its own licence.
 The texts are copied from the upstream projects.
 
  1. Apache License 2.0: AndroidX, Kotlin standard library, kotlinx.coroutines,
-    kotlinx.serialization, JetBrains annotations, OkHttp, Okio, Gson, Timber,
-    Guava ListenableFuture, Conscrypt
+    OkHttp, Okio, Gson, Timber, Guava ListenableFuture, Conscrypt
  2. NOTICE files: kotlinx.coroutines, Conscrypt, OkHttp
  3. BoringSSL (inside Conscrypt)
  4. MapLibre Native 11.8.0 and the code it contains

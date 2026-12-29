@@ -4,7 +4,7 @@
 - **Nome:** APPieno
 - **Package:** `io.github.fralaltro_ai.appieno`
 - **Licenza:** GPL-3.0 (`LICENSE`)
-- **Obiettivo:** app Android nativa open source, privacy-first, zero backend e zero API key per consultare i prezzi ufficiali carburanti in Italia (Open Data MIMIT).
+- **Obiettivo:** app Android nativa open source, privacy-first, zero backend e zero API key per consultare i prezzi dei carburanti comunicati al ministero in Italia (Open Data MIMIT). Non scrivere "prezzi ufficiali" nei testi pubblici: la IODL 2.0 vieta di suggerire ufficialità.
 
 ## Struttura Repository
 - `app/src/main/java/io/github/fralaltro_ai/appieno/`
@@ -55,9 +55,9 @@ source .local/env.sh
 2. **Zero Google Play Services / Analytics / Crashlytics / Pubblicità:** usa esclusivamente `LocationManager` / `LocationManagerCompat` nativo Android.
 3. **Posizione:** le coordinate GPS restano sul dispositivo, tranne la zona della mappa richiesta a OpenFreeMap (all'apertura centrata sul GPS) e partenza e arrivo inviati a OSRM quando l'utente chiede un percorso. Mai scriverle nei log. Il permesso si chiede da solo una volta, alla prima apertura; poi solo su azione dell'utente. L'unica zona salvata è l'ultima cercata a mano (sulla mappa o scegliendo un luogo) senza permesso, mai il GPS.
 4. **Unico traffico di rete ammesso:**
-   - CSV ufficiali MIMIT (`anagrafica_impianti_attivi.csv`, `prezzo_alle_8.csv`) via HTTPS.
+   - CSV open data MIMIT (`anagrafica_impianti_attivi.csv`, `prezzo_alle_8.csv`) via HTTPS.
    - Tile vettoriali OpenFreeMap (`tiles.openfreemap.org`).
-   - On-demand su azione esplicita: scheda live singolo impianto via `idImpianto` (`carburanti.mise.gov.it/ospzApi/...`) e geocoding Photon (`photon.komoot.io`) per la destinazione di un percorso o per cercare un luogo sulla mappa. Le ricerche di testo sono solo queste due.
+   - On-demand su azione esplicita: geocoding Photon (`photon.komoot.io`) per la destinazione di un percorso o per cercare un luogo sulla mappa. Le ricerche di testo sono solo queste due.
    - Percorsi OSRM (`router.project-osrm.org`), massimo una richiesta al secondo, solo nel percorso. Ogni ricerca Photon parte solo dopo il proprio avviso al primo uso; i suggerimenti durante la digitazione solo se attivati nelle Impostazioni (spenti all'inizio). La posizione non va mai a Photon.
    - App gratuita e senza pubblicità: i termini FOSSGIS ammettono l'uso commerciale del server OSRM solo se non è parte sostanziale dell'offerta.
 5. **Sicurezza build FOSS:** `android:allowBackup="false"`, `dependenciesInfo { includeInApk = false; includeInBundle = false }`, nessun segreto/keystore nel repository.

@@ -81,10 +81,6 @@
     <string name="prices_reported">Prezzi comunicati</string>
     <string name="prices_reported_note">Dal file giornaliero del ministero. Vale sempre il prezzo esposto alla pompa.</string>
     <string name="prices_none">Questa stazione non ha comunicato prezzi.</string>
-    <string name="live_check">Verifica l\'ultimo prezzo</string>
-    <string name="live_check_note">Interroga il sito del ministero solo per questa stazione.</string>
-    <string name="live_title">Ultimi prezzi</string>
-    <string name="live_updated">Ultimi prezzi, aggiornati il %s</string>
     <string name="directions">Indicazioni</string>
     <string name="directions_coordinates">Indirizzo sbagliato? Usa le coordinate</string>
     <string name="directions_no_app">Nessuna app può aprire le indicazioni.</string>
@@ -204,7 +200,7 @@
     <string name="about_title">Privacy, fonti e licenze</string>
     <string name="about_note">Da dove vengono i dati e che cosa esce dal telefono</string>
     <string name="about_data_title">Prezzi dei carburanti</string>
-    <string name="about_data_body">APPieno copre solo l\'Italia. Prezzi e impianti vengono dagli open data del Ministero delle Imprese e del Made in Italy (MIMIT), pubblicati con licenza IODL 2.0. Li comunicano i gestori. Il file del ministero riporta i prezzi in vigore alle 8 del giorno prima della pubblicazione. APPieno è un\'app indipendente: non è affiliata al ministero né ad altri enti pubblici.</string>
+    <string name="about_data_body">APPieno copre solo l\'Italia. Prezzi e impianti vengono dagli open data del Ministero delle Imprese e del Made in Italy (MIMIT), pubblicati con licenza IODL 2.0. Li comunicano i gestori. Il file del ministero riporta i prezzi in vigore alle 8 del giorno prima della pubblicazione. Per alcune stazioni che il ministero colloca nel punto sbagliato, l\'app usa la posizione di OpenStreetMap, controllata caso per caso. APPieno è un\'app indipendente: non è affiliata al ministero né ad altri enti pubblici.</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy_body">Non ci sono account, pubblicità o tracciamento. La ricerca intorno a te avviene sul telefono. Quando chiedi un percorso, le coordinate di partenza e arrivo vanno al server OSRM. Quando cerchi un luogo o la destinazione di un percorso, il testo va a Photon. La mappa scarica le tessere della zona che guardi. Come ogni sito, questi servizi vedono il tuo indirizzo IP.</string>
     <string name="about_maps_title">Mappe, luoghi e percorsi</string>
@@ -212,7 +208,7 @@
     <string name="about_brands_title">Marchi</string>
     <string name="about_brands_body">I nomi delle insegne servono solo a riconoscere gli impianti e appartengono ai rispettivi proprietari. L\'app non usa i loro loghi.</string>
     <string name="about_license_title">Software libero</string>
-    <string name="about_license_body">APPieno è software libero con licenza GNU GPL 3.0. Puoi usarlo, studiarlo, condividerlo e modificarlo. È fornito senza alcuna garanzia.</string>
+    <string name="about_license_body">Copyright (C) 2026 fralaltro-ai. APPieno è software libero con licenza GNU GPL, solo versione 3. Puoi usarlo, studiarlo, condividerlo e modificarlo. È fornito senza alcuna garanzia.</string>
 
     <plurals name="age_days">
         <item quantity="one">%d giorno fa</item>

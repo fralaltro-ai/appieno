@@ -14,7 +14,6 @@ flowchart LR
     PREFS["UserPreferencesRepository\n(DataStore)"] --> UC
     UC --> VM["ExploreViewModel\n(StateFlow)"]
     VM --> UI["Jetpack Compose UI\n+ MapLibre (OpenFreeMap)"]
-    UI -.->|on-demand| LIVE["LiveStationClient\n(ospzApi by idImpianto)"]
     UI -.->|on-demand| PHOTON["PhotonGeocoder\n(Komoot OSM)"]
     UI -.->|on-demand| OSRM["OsrmRouteClient\n(router.project-osrm.org)"]
 ```
@@ -22,7 +21,7 @@ flowchart LR
 ## Layer
 
 ### `domain/`
-- **Modelli:** `FuelCategory`, `ServiceFilter`, `RoadTypeFilter`, `FreshnessFilter`, `SortMode`, `PriceTier`, `Station`, `FuelPrice`, `StationWithPrice`, `ZoneStats`, `FilterResult`, `UserPreferences`, `GeocodingResult`, `LiveStationInfo`, `RoutePoint`, `ActiveRoute`, `ThemeMode`, `NetworkError`. Nessuna etichetta: i testi stanno in `ui/components/Labels.kt`.
+- **Modelli:** `FuelCategory`, `ServiceFilter`, `RoadTypeFilter`, `FreshnessFilter`, `SortMode`, `PriceTier`, `Station`, `FuelPrice`, `StationWithPrice`, `ZoneStats`, `FilterResult`, `UserPreferences`, `GeocodingResult`, `RoutePoint`, `ActiveRoute`, `ThemeMode`, `NetworkError`. Nessuna etichetta: i testi stanno in `ui/components/Labels.kt`.
 - **Utility pure:**
   - `GeoMath`: distanza Haversine (km), `BoundingBox`, semplificazione della linea a 50 m, distanza dal percorso e chilometro progressivo, linea retta di ripiego.
   - `NavigationUriBuilder`: etichette per URI `geo:`, collegamento Google Maps Directions con coordinate `Locale.US` e `postalAddress`, che ricava dall'indirizzo MIMIT una forma cercabile oppure `null` se mancano via o numero civico.
@@ -40,7 +39,6 @@ flowchart LR
 - **Database locale (`data/local/`):** Room SQLite (`FuelDatabase`).
 - **Rete (`data/remote/`):**
   - `FuelSyncRepository`: download condizionale con `If-None-Match` / `If-Modified-Since` e gestione `304 Not Modified`. Se download o parsing falliscono, i dati locali precedenti restano intatti.
-  - `LiveStationClient`: verifica live opzionale via `idImpianto`.
   - `PhotonGeocoder`: indirizzi per il percorso (`searchAddress`, `bbox` Italia) e luoghi per la mappa (`searchPlace`: solo città, frazioni, vie e isole dentro il contorno), su richiesta; durante la digitazione solo se l'utente attiva i suggerimenti. `lang` solo per inglese e francese, perché Photon rifiuta `it`.
   - `OsrmRouteClient`: calcolo percorso gratuito opzionale su `router.project-osrm.org` (geometria completa), al massimo una richiesta al secondo, solo quando l'utente chiede un percorso. Se fallisce si mostra una linea retta dichiarata come stima.
   - `HttpJson.kt`: richieste annullabili ed errori tipizzati (`NetworkError`), tradotti dalla UI.
@@ -66,5 +64,6 @@ flowchart LR
 ## Strategia Caching & Offline
 - I due CSV MIMIT vengono importati in una singola transazione SQLite atomica (`replaceDataset`).
 - Gli header HTTP `ETag` e `Last-Modified` evitano download inutili (`304 Not Modified`).
+- MapLibre conserva le tessere della mappa in `mbgl-offline.db`, con il limite predefinito di 50 MB. L'app non lo cambia e non scarica zone in anticipo.
 - Senza rete restano utilizzabili elenco, filtri e preferiti sulla cache locale.
 - Senza permesso di posizione si cerca nella zona inquadrata. L'ultima cercata si salva in DataStore e si riapre all'avvio.

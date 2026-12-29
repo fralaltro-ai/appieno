@@ -54,7 +54,7 @@ ruleset "release tags: owner only" tag "refs/tags/v*" '[{"type": "creation"}, {"
 # The description stays out: a line of the template could look like a breaking change.
 send PATCH "" <<'JSON'
 {
-  "description": "Prezzi ufficiali dei carburanti in Italia, intorno a te o lungo il percorso. Official Italian fuel prices, around you or along a route. Free Android app, no account, ads or tracking.",
+  "description": "Prezzi dei carburanti in Italia, intorno a te o lungo il percorso. Fuel prices in Italy, around you or along a route. Free Android app, no account, ads or tracking.",
   "homepage": "https://github.com/fralaltro-ai/appieno/releases/latest",
   "pull_request_creation_policy": "all",
   "has_issues": true, "has_wiki": false, "has_projects": false,

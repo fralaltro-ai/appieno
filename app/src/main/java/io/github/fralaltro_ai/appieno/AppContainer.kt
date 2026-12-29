@@ -5,7 +5,6 @@ import io.github.fralaltro_ai.appieno.data.local.FuelDatabase
 import io.github.fralaltro_ai.appieno.data.location.DeviceLocationProvider
 import io.github.fralaltro_ai.appieno.data.preferences.UserPreferencesRepository
 import io.github.fralaltro_ai.appieno.data.remote.FuelSyncRepository
-import io.github.fralaltro_ai.appieno.data.remote.LiveStationClient
 import io.github.fralaltro_ai.appieno.data.remote.OsrmRouteClient
 import io.github.fralaltro_ai.appieno.data.remote.PhotonGeocoder
 import io.github.fralaltro_ai.appieno.domain.usecase.FilterStationsUseCase
@@ -26,7 +25,6 @@ class AppContainer(context: Context) {
     val fuelDao = database.fuelDao()
 
     val syncRepository = FuelSyncRepository(appContext, database, okHttpClient)
-    val liveStationClient = LiveStationClient(okHttpClient)
     val photonGeocoder = PhotonGeocoder(okHttpClient)
     val osrmRouteClient = OsrmRouteClient(okHttpClient)
     val locationProvider = DeviceLocationProvider(appContext)

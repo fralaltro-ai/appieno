@@ -49,12 +49,6 @@ object Formatters {
             LocalDate.parse(isoDate).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
         }.getOrDefault(isoDate)
 
-    fun dateTime(millis: Long, locale: Locale): String =
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-            .withLocale(locale)
-            .withZone(ITALY)
-            .format(Instant.ofEpochMilli(millis))
-
     /** Calendar days since the price was reported, or null when the date is unknown. */
     fun daysAgo(updatedAtMillis: Long, nowMillis: Long): Int? {
         if (updatedAtMillis <= 0L) return null

@@ -85,37 +85,128 @@ F-Droid chiede almeno 6 mesi di sviluppo in pubblico, salvo eccezioni. IzzyOnDro
 - Apri una richiesta di inclusione sul repository `fdroiddata` puntando al tag pubblico.
 
 ## 7. Pubblicazione su Google Play (facoltativa)
-Il pacchetto da caricare è il `.aab` di `bundleRelease`. Testi, icona, banner e schermate sono in `fastlane/metadata/android/`. Google Play richiede API 36, già impostata.
+Percorso completo, nell'ordine in cui va svolto. Regole controllate il 29 dicembre 2026: i nomi dei menu possono cambiare, le domande della console prevalgono su questa guida.
 
-Prima di pubblicare:
-1. Controlla "APPieno" nei registri dei marchi UIBM ed EUIPO.
-2. Apri l'account sviluppatore e verifica l'identità.
-3. Se l'account è personale e creato dopo il 13 novembre 2023, svolgi un test chiuso con almeno 12 persone per 14 giorni consecutivi.
-4. In Play App Signing scegli **Change key** e carica la chiave di firma dell'app **prima** di pubblicare in test aperto o in produzione. Con la chiave generata da Google, le installazioni da GitHub e da Play avrebbero firme diverse e non si aggiornerebbero a vicenda.
-5. Crea una chiave di caricamento separata e firma con quella solo i pacchetti per Play. Gli APK di GitHub restano firmati con la chiave dell'app.
-6. Registra package e impronta della chiave per la [verifica degli sviluppatori Android](https://developer.android.com/developer-verification). Riguarda anche gli APK distribuiti da GitHub; l'estensione a tutti i Paesi è prevista dal 2027.
-7. Compila la dichiarazione sulle app che riportano informazioni governative: APPieno non rappresenta un ente pubblico; la fonte è il MIMIT, con collegamento agli open data nella descrizione e nell'app.
-8. Compila la [dichiarazione trader](https://support.google.com/googleplay/android-developer/answer/17594752), obbligatoria per tutti. "Non trader" vale solo finché l'app è un hobby senza ricavi. Un trader con account personale rende pubblici indirizzo e telefono. Google mostra comunque nome legale, Paese ed email.
-9. Non inserire link a donazioni nell'app distribuita su Play.
+### Passo 1. Prima di aprire l'account
+- [ ] Cerca "APPieno" nei registri dei marchi UIBM ed EUIPO.
+- [ ] Rileggi nel browser i [termini FOSSGIS](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/) sul server dei percorsi. Gli altri rischi sono in `COMPLIANCE_AND_LICENSES.md`, sezione 7.
+- [ ] Inserisci il tuo nome legale come titolare in `PRIVACY_POLICY.md`, nelle tre lingue. Google Play lo mostra comunque.
+- [ ] Pubblica su GitHub una versione successiva alla 0.3.2 (sezione 4). La 0.3.2 contiene ancora la verifica dell'ultimo prezzo, tolta con ADR-032.
+
+### Passo 2. Account sviluppatore
+1. Registrati su [Google Play Console](https://play.google.com/console/signup) e paga la quota una tantum.
+2. Verifica identità, email e telefono.
+3. Compila la [dichiarazione trader](https://support.google.com/googleplay/android-developer/answer/17594752). Finché l'app è un hobby senza ricavi, "non trader" è la risposta probabile, ma la valutazione è tua: una dichiarazione falsa può portare alla sospensione. Un trader con account personale rende pubblici indirizzo e telefono.
+4. Usa `fralaltrodev@gmail.com` come contatto pubblico. Google mostra anche nome legale e Paese.
+
+### Passo 3. App e chiave di firma
+**La scelta della chiave viene prima di qualsiasi test aperto o produzione.** Con la chiave generata da Google, le installazioni da GitHub e da Play avrebbero firme diverse e non si aggiornerebbero a vicenda.
+
+1. *Crea app*: nome `APPieno`, lingua predefinita italiano, tipo App, gratuita. Un'app gratuita non può diventare a pagamento.
+2. Apri la pagina *Play app signing* e premi **Change key**.
+3. Scegli di fornire una copia della tua chiave. La console offre lo strumento PEPK e il comando da eseguire: indica il file `appieno-release.jks` e l'alias `appieno`. Carica solo il file cifrato che lo strumento produce, mai il `.jks` o la password.
+4. Controlla che l'impronta SHA-256 della *chiave di firma dell'app* sia questa. Se è diversa, fermati:
+
+```text
+d5004f0e9b35278b4497e8a0b6326aa3f52fec0ba873e6474c639bfcefaaf6d0
+```
+
+**Chiave di caricamento:** è la stessa chiave dell'app, perché `release.yml` firma con quella anche l'AAB. Google non lo vieta ma [consiglia due chiavi diverse](https://support.google.com/googleplay/android-developer/answer/9842756). Qui una seconda chiave protegge poco: quella dell'app deve comunque stare nei secret di GitHub per firmare gli APK. Se la console chiede una chiave diversa, l'AAB va firmato di nuovo con quella prima del caricamento.
+
+### Passo 4. Pacchetto da caricare
+L'AAB non è nella pagina Releases: è un artifact del workflow, disponibile per 90 giorni.
+
+```bash
+gh run list --workflow release.yml --limit 5
+gh run download <id> --name play-bundle-X.Y.Z --dir <cartella>
+```
+
+Dentro ci sono il file `.aab` e `mapping.txt`. Il secondo serve a leggere gli errori: caricalo nella pagina del pacchetto, se la console non lo trova già nell'AAB.
+
+### Passo 5. Contenuti dell'app
+In *Contenuti dell'app* compila ogni modulo. Le risposte valgono per il codice attuale.
+
+| Modulo | Risposta |
+|---|---|
+| Norme sulla privacy | `https://github.com/fralaltro-ai/appieno/blob/main/PRIVACY_POLICY.md` |
+| Annunci | No |
+| Accesso all'app | Tutte le funzioni sono disponibili senza credenziali |
+| Pubblico di destinazione | 18 anni e oltre. L'app non è pensata per i bambini |
+| Classificazione dei contenuti | Categoria utilità. Nessun contenuto sensibile, nessun acquisto, nessun contenuto creato o scambiato tra utenti. L'app non mostra la posizione ad altri utenti |
+| Sicurezza dei dati | Vedi la tabella sotto |
+| App governative | L'app **non** è sviluppata da un ente pubblico né per suo conto. Se è richiesta la fonte: MIMIT, con il link agli open data già presente nella descrizione e nell'app |
+| Funzioni finanziarie | Nessuna. Il modulo è obbligatorio per tutte le app |
+| App per la salute | Nessuna funzione |
+| ID pubblicità | Non usato: il permesso `AD_ID` non c'è |
+
+Nessuna dichiarazione per i permessi: l'app non chiede la posizione in background, non avvia servizi in primo piano di un tipo da dichiarare e non legge SMS, chiamate o tutti i file. `FOREGROUND_SERVICE`, `WAKE_LOCK` e `RECEIVE_BOOT_COMPLETED` compaiono nel pacchetto perché li aggiunge WorkManager, `ACCESS_WIFI_STATE` perché lo aggiunge MapLibre.
+
+#### Sicurezza dei dati
+Per Google "raccogliere" significa trasmettere dati fuori dal telefono, anche verso terzi. Quindi la risposta è sì, anche se lo sviluppatore non riceve nulla. "Condividere" [esclude](https://support.google.com/googleplay/android-developer/answer/10787469) i trasferimenti avviati da un'azione specifica dell'utente che se li aspetta.
+
+| Dato | Raccolto | Condiviso | Perché |
+|---|---|---|---|
+| Posizione precisa | Sì, facoltativa | No | Va a OSRM solo quando l'utente chiede un percorso, dopo l'avviso |
+| Posizione approssimativa | Sì, facoltativa | Sì | Con il permesso, all'apertura OpenFreeMap riceve la zona della mappa intorno all'utente. Non serve un tocco, quindi è più prudente dichiararla |
+| Cronologia delle ricerche in-app | Sì, facoltativa | No | Il luogo o l'indirizzo cercato va a Photon dopo l'avviso. I suggerimenti partono solo se attivati |
+| Ogni altro dato | No | No | Preferiti, veicolo e impostazioni restano sul telefono |
+
+- **Finalità:** solo funzionamento dell'app.
+- **Trattamento temporaneo:** no, perché la conservazione dipende dai server di terzi.
+- **Cifratura in transito:** sì, sempre HTTPS.
+- **Richiesta di cancellazione:** no. Lo sviluppatore non ha i dati e non può cancellarli dai server di terzi.
+
+Da confermare con le domande della console:
+- La soglia tra posizione approssimativa e precisa è 3 km². Una tessera della mappa al massimo dettaglio copre circa 3 km², poco meno nel Nord Italia. All'apertura la zona richiesta è molto più ampia.
+- Se una domanda non considera "avviati dall'utente" i percorsi e le ricerche, dichiarali anche come condivisi.
+
+### Passo 6. Scheda dello store
+Tutto è in `fastlane/metadata/android/<lingua>/`, per `it-IT`, `en-US` e `fr-FR`.
+
+| Campo | File |
+|---|---|
+| Nome, descrizione breve, descrizione completa | `title.txt`, `short_description.txt`, `full_description.txt` |
+| Icona e immagine in evidenza | `images/icon.png`, `images/featureGraphic.png` |
+| Schermate del telefono | `images/phoneScreenshots/` |
+| Novità della versione | `changelogs/<versionCode>.txt` |
+
+Categoria consigliata: *Mappe e navigazione*. Non togliere dalla descrizione la fonte dei dati e la frase che esclude legami con enti pubblici: servono per le regole sulle informazioni governative. Non chiamare "ufficiali" i prezzi e non aggiungere link a donazioni.
+
+### Passo 7. Test
+1. **Test interno**, fino a 100 persone: carica l'AAB e prova l'app installata da Play. Controlla anche che si installi sopra l'APK di GitHub senza perdere i preferiti.
+2. **Test chiuso.** Se l'account è personale e creato dopo il 13 novembre 2023 servono [almeno 12 persone iscritte per 14 giorni consecutivi](https://support.google.com/googleplay/android-developer/answer/14151465). Il test interno non conta.
+3. **Richiedi l'accesso alla produzione** e rispondi alle domande sul test. La risposta arriva di solito entro 7 giorni.
+
+### Passo 8. Verifica degli sviluppatori Android
+Nella pagina *Android developer verification* della console controlla che package `io.github.fralaltro_ai.appieno` e impronta del passo 3 siano registrati. [Vale anche per gli APK di GitHub](https://developer.android.com/developer-verification/guides/open-source-app-registration): stessa chiave, quindi una sola registrazione. Senza, nei Paesi in cui la regola è attiva chi installa da GitHub deve seguire una procedura avanzata. L'estensione a tutti i Paesi è prevista nel 2027.
+
+### Passo 9. Produzione e versioni successive
+1. Crea la release di produzione con lo stesso AAB provato. Scegli i Paesi: l'app copre solo l'Italia.
+2. Per ogni versione nuova: sezione 4, poi passo 4, poi carica l'AAB e le novità. GitHub e Play devono avere lo stesso `versionCode`.
+3. Se cambia un servizio di rete, un permesso o una libreria, ricontrolla informativa e *Sicurezza dei dati* **prima** di pubblicare.
+
+### Scadenze
+| Quando | Che cosa |
+|---|---|
+| 27 gennaio 2027 | Dichiarazione sulla posizione precisa, **solo** per le app con `targetSdk` 37 o superiore. APPieno è a 36 |
+| 1 febbraio 2027 | Dichiarazione trader per tutti gli account; i nuovi la compilano subito |
+| Nel 2027 | Verifica degli sviluppatori estesa a tutti i Paesi |
 
 ### Convivenza tra GitHub e Google Play
 - Google Play non vieta di distribuire la stessa app anche altrove. Vieta all'app installata da Play di [aggiornarsi con altri metodi](https://support.google.com/googleplay/android-developer/answer/9888379): APPieno non deve quindi scaricare né installare APK, e non contiene inviti a farlo.
 - Chi installa da GitHub non riceve aggiornamenti automatici, salvo passare a Play con la stessa firma e un `versionCode` più alto.
 
-### Bozza per Data Safety
-Da ricontrollare con le domande mostrate dalla console al momento della compilazione.
+## 8. Android Auto: che cosa manca
+**La versione stabile non supporta Android Auto.** Può andare su Google Play senza, e fino ad allora scheda, informativa e moduli non devono nominarlo. Il ramo `feat/android-auto` e la prova `0.4.0-beta.1` contengono solo una schermata che conta le stazioni intorno.
 
-| Voce | Risposta proposta |
-|---|---|
-| L'app raccoglie o condivide dati? | Sì: "raccogliere" comprende i dati trasmessi fuori dal telefono, anche verso servizi di terzi |
-| Posizione precisa | Trasmessa a OSRM solo quando l'utente chiede un percorso. Facoltativa, per il funzionamento dell'app |
-| Posizione approssimativa | Con il permesso, la zona della mappa intorno all'utente va a OpenFreeMap; partenza e arrivo vanno a OSRM. Facoltativa, per il funzionamento dell'app |
-| Cronologia delle ricerche in-app | Testo cercato come luogo sulla mappa o come destinazione di un percorso, inviato a Photon. Facoltativo, per il funzionamento dell'app |
-| Trattamento temporaneo | Non dichiararlo: la conservazione dipende da server di terzi |
-| Dati cifrati in transito | Sì, HTTPS |
-| Cancellazione dei dati | Lo sviluppatore non conserva dati. Quelli sul telefono si cancellano svuotando l'app |
-| Pubblicità e statistiche | Nessuna |
+Nell'ordine:
+1. **Prova in un'auto vera, con il telefono bloccato.** Blocca tutto il resto: dice se la posizione arriva. Se non arriva serve un servizio in primo piano, con permessi in più e una dichiarazione su Play. Mai la posizione in background.
+2. **Funzioni reali.** Google richiede una funzione utile alla guida, e la schermata di prova non basta. Servono elenco, filtro per carburante, preferiti, dettaglio e avvio delle indicazioni.
+3. **[Regole di qualità per le auto](https://developer.android.com/docs/quality-guidelines/car-app-quality).** Al massimo 5 schermate in sequenza, risposta ai tocchi entro 2 secondi, contenuti entro 10, nessun invito a guardare il telefono durante la guida.
+4. **Testi.** L'avviso "Non usare l'app mentre guidi" va riscritto, perché in auto l'app si userebbe proprio lì.
+5. **Privacy.** Android Auto, quindi Google, riceverebbe nomi, coordinate e distanze delle stazioni, da cui si può ricavare la posizione. Informativa, schermata sulle fonti, avviso iniziale e *Sicurezza dei dati* cambiano con la funzione, non prima.
+6. **Unione con `main`.** Il ramo non ha le modifiche dalla 0.3.1 in poi. Il `versionCode` deve superare quello di ogni versione già pubblicata, prove comprese.
+7. **Console.** *Impostazioni avanzate*, *Fattori di forma*, aggiungi *Android Auto*, accetta le condizioni e carica il pacchetto in un test. Il test interno non prevede la revisione per le auto; in quello chiuso non blocca la pubblicazione; in test aperto e produzione la blocca.
+8. **Istruzioni per chi revisiona.** I dati coprono solo l'Italia: spiega come simulare una posizione italiana.
 
-L'ultima zona cercata a mano senza permesso resta sul telefono: non cambia le risposte, che riguardano i dati trasmessi.
-
-L'indirizzo dell'informativa è quello pubblico di `PRIVACY_POLICY.md`: funziona solo quando il repository è pubblico.
+Le app non installate da Play di norma non compaiono nell'auto. Per provare un APK di GitHub vanno attivate le origini sconosciute nelle impostazioni sviluppatore di Android Auto.

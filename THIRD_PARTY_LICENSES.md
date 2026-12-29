@@ -27,11 +27,13 @@ Elenco delle librerie dichiarate in `gradle/libs.versions.toml` e relative licen
 | Libreria | Licenza |
 |---|---|
 | Altri moduli `androidx.*` | Apache-2.0 |
-| Kotlin stdlib, `kotlinx-serialization-core`, JetBrains annotations | Apache-2.0 |
+| Kotlin stdlib | Apache-2.0 |
 | Okio, Gson, Timber, Guava `listenablefuture` | Apache-2.0 |
 | MapLibre Gestures `0.0.3` | BSD-2-Clause, con parti di terzi |
 | MapLibre Java (GeoJSON, Turf) `6.0.1` | MIT nel repository, Apache-2.0 nel POM |
 | Public Suffix List, dentro OkHttp | MPL-2.0 |
+
+Servono solo alla compilazione, perché R8 le toglie dall'APK (controllato in `mapping.txt` il 29 dicembre 2026): `kotlinx-serialization-core`, runtime `parcelize` di Kotlin, JetBrains annotations e JSpecify, tutte Apache-2.0.
 
 ### Font nell'APK
 | Font | Versione | Licenza | Note |
@@ -41,8 +43,8 @@ Elenco delle librerie dichiarate in `gradle/libs.versions.toml` e relative licen
 Tutte sono compatibili con la GPL-3.0. Quando cambi una versione, aggiorna anche `THIRD_PARTY_NOTICES.txt`.
 
 ## Servizi Open Data & Dati Cartografici
-- **Ministero delle Imprese e del Made in Italy — Osservaprezzi Carburanti**: Italian Open Data License v2.0 (IODL 2.0).
-- **OpenStreetMap**: Open Database License (ODbL). `© OpenStreetMap contributors`.
+- **Ministero delle Imprese e del Made in Italy — Osservaprezzi Carburanti**: Italian Open Data License v2.0 (IODL 2.0). L'app corregge alcune posizioni, vedi ADR-030.
+- **OpenStreetMap**: Open Database License (ODbL). `© OpenStreetMap contributors`. Fonte della mappa e delle posizioni corrette in `StationCorrections.kt`.
 - **OpenFreeMap**: tessere vettoriali pubbliche senza chiave. Attribuzione: OpenFreeMap, © OpenMapTiles, dati OpenStreetMap.
 - **Photon (komoot)**: ricerca di indirizzi su dati OpenStreetMap, uso equo.
-- **OSRM su server FOSSGIS**: calcolo dei percorsi su dati OpenStreetMap, uso equo secondo i [termini FOSSGIS](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/). L'uso commerciale è ammesso solo se il servizio non è parte sostanziale dell'offerta.
+- **OSRM su server FOSSGIS**: calcolo dei percorsi su dati OpenStreetMap, uso equo secondo i [termini FOSSGIS](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/). L'uso commerciale è ammesso solo se il servizio non è parte sostanziale dell'offerta; la [pagina di OSRM](https://github.com/Project-OSRM/osrm-backend/wiki/Demo-server) parla di solo uso non commerciale. Vale la regola più severa.

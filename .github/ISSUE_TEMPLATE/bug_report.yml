@@ -10,8 +10,8 @@ body:
         **Le segnalazioni sono pubbliche: togli posizione, indirizzi e dati personali da testi e schermate.**
         *Reports are public: remove your location, addresses and personal data from text and screenshots.*
 
-        Prezzi e posizioni sbagliati vengono quasi sempre dai dati del ministero (MIMIT) e APPieno non può correggerli. Gli errori della mappa si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
-        *Wrong prices and station positions almost always come from ministry data, and APPieno cannot fix them. Map errors are fixed on [OpenStreetMap](https://www.openstreetmap.org/fixthemap).*
+        Prezzi e posizioni sbagliati vengono quasi sempre dai dati del ministero (MIMIT). APPieno non può correggere i prezzi e corregge solo poche posizioni verificate. Gli errori della mappa si correggono su [OpenStreetMap](https://www.openstreetmap.org/fixthemap).
+        *Wrong prices and station positions almost always come from ministry data. APPieno cannot fix prices and corrects only a few verified positions. Map errors are fixed on [OpenStreetMap](https://www.openstreetmap.org/fixthemap).*
   - type: input
     id: app-version
     attributes:

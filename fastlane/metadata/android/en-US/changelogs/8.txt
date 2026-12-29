@@ -1,0 +1,2 @@
+• Removed the check of the latest price: the ministry service it used has no published terms of use. Prices from the daily file remain.
+• More complete privacy policy and screen about sources and licences.

@@ -5,6 +5,8 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-29
+
 ### Security
 - Ogni APK pubblicato ha un'attestazione firmata che dimostra che è stato compilato da questo repository.
 

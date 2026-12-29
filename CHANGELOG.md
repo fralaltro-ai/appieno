@@ -5,6 +5,8 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-29
+
 ### Removed
 - **Verifica dell'ultimo prezzo** nella scheda della stazione. Il servizio del ministero che usava non ha condizioni d'uso pubblicate. Restano i prezzi del file giornaliero.
 

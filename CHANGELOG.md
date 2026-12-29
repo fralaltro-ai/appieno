@@ -8,6 +8,17 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 ### Security
 - Ogni APK pubblicato ha un'attestazione firmata che dimostra che è stato compilato da questo repository.
 
+## [0.4.0-beta.1] - 2026-12-29
+
+Versione di prova per Android Auto. Per l'uso normale resta consigliata la 0.3.0.
+
+### Added
+- **Android Auto, schermata di prova:** sullo schermo dell'auto compare solo il numero di distributori intorno, oppure il motivo per cui la posizione non arriva. Elenco, prezzi e indicazioni non ci sono ancora. Va provata a veicolo fermo.
+- Ad Android Auto arriva solo quel testo, mai le coordinate.
+
+### Known issues
+- Android Auto può nascondere le app non installate da Google Play, anche con "Origini sconosciute" attivo.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

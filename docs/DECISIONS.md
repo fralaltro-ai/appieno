@@ -185,5 +185,7 @@
 - **Stato:** Accettato
 - **Contesto:** Alcune stazioni hanno coordinate sbagliate nel file del ministero. Mappa, distanza e percorso ne risentono. Se l'indirizzo è una progressiva chilometrica, anche le indicazioni portano nel punto sbagliato, perché usano le coordinate.
 - **Decisione:** Un elenco breve in `data/parser/StationCorrections.kt`, per `idImpianto`, controllato a mano e applicato durante la lettura del file. Ogni correzione vale solo finché il ministero pubblica le stesse coordinate errate. La fonte della posizione è scritta accanto a ogni voce.
+- **Criterio:** Il controllo del 2026-12-29 ha confrontato le stazioni che OpenStreetMap collega al ministero con `ref:mise`: 131 distano più di 1 km. Una entra nell'elenco solo se comune, via, civico, progressiva o un'altra scheda del ministero confermano il punto di OpenStreetMap e smentiscono quello pubblicato. Se la via è la stessa in entrambi i punti e nient'altro decide, la stazione resta com'è.
+- **Limite:** L'elenco resta sotto i 100 punti. Le linee guida della licenza ODbL considerano non sostanziale un estratto di OpenStreetMap sotto quella soglia.
 - **Alternative scartate:** La sostituzione automatica con le posizioni di OpenStreetMap: quando le due fonti non concordano, non è sempre OpenStreetMap ad avere ragione.
 - **Conseguenze:** Nessun nuovo traffico di rete. Una correzione nuova arriva con una nuova versione dell'app e ha effetto al primo file aggiornato del ministero o con l'aggiornamento manuale dei prezzi.

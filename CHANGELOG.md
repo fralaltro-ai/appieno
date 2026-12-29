@@ -5,6 +5,9 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+### Fixed
+- **Altri 74 distributori nel posto giusto:** il ministero li pubblica a più di 1 km dal punto reale, in alcuni casi in un altro comune o in mare. Ora mappa, distanza, percorso e indicazioni usano la posizione confermata dall'indirizzo.
+
 ## [0.3.1] - 2026-12-29
 
 ### Security

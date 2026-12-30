@@ -1,0 +1,3 @@
+Novità di APPieno 0.4.0:
+- Supporto completo ad Android Auto: distributori vicini con mappa e prezzi, preferiti (anche senza GPS), scelta del carburante, dettaglio stazione con data MIMIT e avvio delle indicazioni sul navigatore dell'auto.
+- Aggiornati avviso di sicurezza alla guida e informativa privacy per Android Auto.

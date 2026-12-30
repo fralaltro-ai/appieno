@@ -187,7 +187,7 @@
     <string name="settings_info">Informazioni</string>
     <string name="source_code">Codice sorgente</string>
     <string name="version">Versione</string>
-    <string name="safety_note">Non usare l\'app mentre guidi. I prezzi sono indicativi: vale sempre quello esposto alla pompa.</string>
+    <string name="safety_note">Non usare il telefono mentre guidi. I prezzi sono indicativi: vale sempre quello esposto alla pompa.</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">Quale carburante usi?</string>
@@ -202,13 +202,21 @@
     <string name="about_data_title">Prezzi dei carburanti</string>
     <string name="about_data_body">APPieno copre solo l\'Italia. Prezzi e impianti vengono dagli open data del Ministero delle Imprese e del Made in Italy (MIMIT), pubblicati con licenza IODL 2.0. Li comunicano i gestori. Il file del ministero riporta i prezzi in vigore alle 8 del giorno prima della pubblicazione. Per alcune stazioni che il ministero colloca nel punto sbagliato, l\'app usa la posizione di OpenStreetMap, controllata caso per caso. APPieno è un\'app indipendente: non è affiliata al ministero né ad altri enti pubblici.</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy_body">Non ci sono account, pubblicità o tracciamento. La ricerca intorno a te avviene sul telefono. Quando chiedi un percorso, le coordinate di partenza e arrivo vanno al server OSRM. Quando cerchi un luogo o la destinazione di un percorso, il testo va a Photon. La mappa scarica le tessere della zona che guardi. Come ogni sito, questi servizi vedono il tuo indirizzo IP.</string>
+    <string name="about_privacy_body">Non ci sono account, pubblicità o tracciamento. La ricerca intorno a te avviene sul telefono. Quando chiedi un percorso, le coordinate di partenza e arrivo vanno al server OSRM. Quando cerchi un luogo o la destinazione di un percorso, il testo va a Photon. La mappa scarica le tessere della zona che guardi. Quando usi Android Auto, nomi, prezzi, indirizzi e distanze dei distributori vengono passati ad Android Auto (Google) per mostrarli sullo schermo dell\'auto, e avviare le indicazioni invia le coordinate della stazione all\'app di navigazione dell\'auto. Come ogni sito, questi servizi vedono il tuo indirizzo IP.</string>
     <string name="about_maps_title">Mappe, luoghi e percorsi</string>
     <string name="about_maps_body">I dati della mappa sono dei contributori di OpenStreetMap, con licenza ODbL. La mappa è fornita da OpenFreeMap con lo schema OpenMapTiles, luoghi e indirizzi da Photon (komoot) e i percorsi da OSRM su server FOSSGIS.</string>
     <string name="about_brands_title">Marchi</string>
     <string name="about_brands_body">I nomi delle insegne servono solo a riconoscere gli impianti e appartengono ai rispettivi proprietari. L\'app non usa i loro loghi.</string>
     <string name="about_license_title">Software libero</string>
     <string name="about_license_body">Copyright (C) 2026 fralaltro-ai. APPieno è software libero con licenza GNU GPL, solo versione 3. Puoi usarlo, studiarlo, condividerlo e modificarlo. È fornito senza alcuna garanzia.</string>
+
+    <!-- Android Auto -->
+    <string name="auto_no_data">Nessun prezzo salvato. Apri APPieno sul telefono a veicolo fermo.</string>
+    <string name="auto_no_stations">Nessun distributore trovato vicino con i filtri attuali.</string>
+    <string name="auto_no_favorites">Nessun distributore preferito salvato.</string>
+    <string name="auto_nearby">Vicini</string>
+    <string name="auto_fuel_picker_title">Scegli carburante</string>
+    <string name="auto_navigation_unavailable">Nessuna app di navigazione disponibile su Android Auto.</string>
 
     <plurals name="age_days">
         <item quantity="one">%d giorno fa</item>

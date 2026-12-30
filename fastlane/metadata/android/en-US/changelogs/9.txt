@@ -1,0 +1,3 @@
+What's new in APPieno 0.4.0:
+- Full Android Auto support: nearby stations with map and prices, favourites (even without GPS), fuel selector, station details with MIMIT data date, and turn-by-turn directions on the car's navigation app.
+- Updated driving safety notice and privacy information for Android Auto.

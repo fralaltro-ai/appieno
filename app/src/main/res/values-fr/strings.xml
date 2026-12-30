@@ -187,7 +187,7 @@
     <string name="settings_info">À propos</string>
     <string name="source_code">Code source</string>
     <string name="version">Version</string>
-    <string name="safety_note">N\'utilisez pas l\'application en conduisant. Les prix sont indicatifs : seul celui affiché à la pompe fait foi.</string>
+    <string name="safety_note">N\'utilisez pas le téléphone en conduisant. Les prix sont indicatifs : seul celui affiché à la pompe fait foi.</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">Quel carburant utilisez-vous ?</string>
@@ -202,13 +202,21 @@
     <string name="about_data_title">Prix des carburants</string>
     <string name="about_data_body">APPieno couvre uniquement l\'Italie. Les prix et les stations proviennent des données ouvertes du ministère italien des Entreprises et du Made in Italy (MIMIT), publiées sous licence IODL 2.0. Ils sont communiqués par les exploitants. Le fichier du ministère indique les prix en vigueur à 8 h la veille de sa publication. Pour quelques stations que le ministère place au mauvais endroit, l\'application utilise la position d\'OpenStreetMap, vérifiée au cas par cas. APPieno est une application indépendante, sans lien avec le ministère ni avec un organisme public.</string>
     <string name="about_privacy_title">Confidentialité</string>
-    <string name="about_privacy_body">Il n\'y a ni compte, ni publicité, ni suivi. La recherche autour de vous se fait sur le téléphone. Quand vous demandez un itinéraire, les coordonnées de départ et d\'arrivée sont envoyées au serveur OSRM. Quand vous cherchez un lieu ou la destination d\'un itinéraire, le texte est envoyé à Photon. La carte télécharge les tuiles de la zone affichée. Comme tout site, ces services voient votre adresse IP.</string>
+    <string name="about_privacy_body">Il n\'y a ni compte, ni publicité, ni suivi. La recherche autour de vous se fait sur le téléphone. Quand vous demandez un itinéraire, les coordonnées de départ et d\'arrivée sont envoyées au serveur OSRM. Quand vous cherchez un lieu ou la destination d\'un itinéraire, le texte est envoyé à Photon. La carte télécharge les tuiles de la zone affichée. Quand vous utilisez Android Auto, les noms, prix, adresses et distances des stations sont transmis à Android Auto (Google) pour les afficher dans la voiture, et lancer un itinéraire envoie les coordonnées de la station à l\'application de navigation du véhicule. Comme tout site, ces services voient votre adresse IP.</string>
     <string name="about_maps_title">Cartes, lieux et itinéraires</string>
     <string name="about_maps_body">Les données cartographiques appartiennent aux contributeurs d\'OpenStreetMap, sous licence ODbL. La carte est fournie par OpenFreeMap avec le schéma OpenMapTiles, les lieux et les adresses par Photon (komoot) et les itinéraires par OSRM sur les serveurs de FOSSGIS.</string>
     <string name="about_brands_title">Marques</string>
     <string name="about_brands_body">Les noms des enseignes servent uniquement à identifier les stations et appartiennent à leurs propriétaires. L\'application n\'utilise pas leurs logos.</string>
     <string name="about_license_title">Logiciel libre</string>
     <string name="about_license_body">Copyright (C) 2026 fralaltro-ai. APPieno est un logiciel libre sous licence GNU GPL, version 3 uniquement. Vous pouvez l\'utiliser, l\'étudier, le partager et le modifier. Il est fourni sans aucune garantie.</string>
+
+    <!-- Android Auto -->
+    <string name="auto_no_data">Aucun prix enregistré. Ouvrez APPieno sur le téléphone à l\'arrêt.</string>
+    <string name="auto_no_stations">Aucune station trouvée à proximité avec les filtres actuels.</string>
+    <string name="auto_no_favorites">Aucune station favorite enregistrée.</string>
+    <string name="auto_nearby">À proximité</string>
+    <string name="auto_fuel_picker_title">Choisir le carburant</string>
+    <string name="auto_navigation_unavailable">Aucune application de navigation disponible sur Android Auto.</string>
 
     <plurals name="age_days">
         <item quantity="one">Il y a %d jour</item>

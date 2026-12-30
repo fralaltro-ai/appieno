@@ -196,17 +196,11 @@ Nella pagina *Android developer verification* della console controlla che packag
 - Google Play non vieta di distribuire la stessa app anche altrove. Vieta all'app installata da Play di [aggiornarsi con altri metodi](https://support.google.com/googleplay/android-developer/answer/9888379): APPieno non deve quindi scaricare né installare APK, e non contiene inviti a farlo.
 - Chi installa da GitHub non riceve aggiornamenti automatici, salvo passare a Play con la stessa firma e un `versionCode` più alto.
 
-## 8. Android Auto: che cosa manca
-**La versione stabile non supporta Android Auto.** Può andare su Google Play senza, e fino ad allora scheda, informativa e moduli non devono nominarlo. Il ramo `feat/android-auto` e la prova `0.4.0-beta.1` contengono solo una schermata che conta le stazioni intorno.
+## 8. Android Auto
+Da `0.4.0` Android Auto è integrato direttamente in `main` (categoria `POI`, `androidx.car.app:app:1.8.0`, `minCarApiLevel = 5`).
 
-Nell'ordine:
-1. **Prova in un'auto vera, con il telefono bloccato.** Blocca tutto il resto: dice se la posizione arriva. Se non arriva serve un servizio in primo piano, con permessi in più e una dichiarazione su Play. Mai la posizione in background.
-2. **Funzioni reali.** Google richiede una funzione utile alla guida, e la schermata di prova non basta. Servono elenco, filtro per carburante, preferiti, dettaglio e avvio delle indicazioni.
-3. **[Regole di qualità per le auto](https://developer.android.com/docs/quality-guidelines/car-app-quality).** Al massimo 5 schermate in sequenza, risposta ai tocchi entro 2 secondi, contenuti entro 10, nessun invito a guardare il telefono durante la guida.
-4. **Testi.** L'avviso "Non usare l'app mentre guidi" va riscritto, perché in auto l'app si userebbe proprio lì.
-5. **Privacy.** Android Auto, quindi Google, riceverebbe nomi, coordinate e distanze delle stazioni, da cui si può ricavare la posizione. Informativa, schermata sulle fonti, avviso iniziale e *Sicurezza dei dati* cambiano con la funzione, non prima.
-6. **Unione con `main`.** Il ramo non ha le modifiche dalla 0.3.1 in poi. Il `versionCode` deve superare quello di ogni versione già pubblicata, prove comprese.
-7. **Console.** *Impostazioni avanzate*, *Fattori di forma*, aggiungi *Android Auto*, accetta le condizioni e carica il pacchetto in un test. Il test interno non prevede la revisione per le auto; in quello chiuso non blocca la pubblicazione; in test aperto e produzione la blocca.
-8. **Istruzioni per chi revisiona.** I dati coprono solo l'Italia: spiega come simulare una posizione italiana.
-
-Le app non installate da Play di norma non compaiono nell'auto. Per provare un APK di GitHub vanno attivate le origini sconosciute nelle impostazioni sviluppatore di Android Auto.
+Prima della produzione su Google Play:
+1. **Prova in un'auto vera, con il telefono bloccato.** Verifica che la posizione arrivi a schermo spento. Installando l'APK firmato da GitHub via `adb`: attiva *Origini sconosciute* e modalità *Sviluppatore* nelle impostazioni sviluppatore di Android Auto, poi esegui `adb install -i "com.android.vending" appieno-0.4.0.apk`.
+2. **Console.** *Impostazioni avanzate*, *Fattori di forma*, aggiungi *Android Auto*, accetta le condizioni e carica il pacchetto in un test. Il test interno non prevede la revisione per le auto; in quello chiuso non blocca la pubblicazione; in test aperto e produzione la blocca.
+3. **Istruzioni per chi revisiona.** I dati coprono solo l'Italia: spiega come simulare una posizione italiana e come aprire una stazione per avviare le indicazioni.
+4. **Sicurezza dei dati.** Conferma nella console il trasferimento dei dati delle stazioni mostrate su Android Auto (Google) e delle coordinate passate al navigatore dell'auto quando si avviano le indicazioni.

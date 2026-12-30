@@ -1,0 +1,3 @@
+Nouveautés d'APPieno 0.4.0 :
+- Prise en charge complète d'Android Auto : stations à proximité avec carte et prix, favoris (même sans GPS), choix du carburant, fiche station avec date MIMIT et lancement de l'itinéraire dans la navigation de la voiture.
+- Mise à jour de l'avertissement de sécurité et des informations de confidentialité pour Android Auto.

@@ -14,6 +14,10 @@ flowchart LR
     PREFS["UserPreferencesRepository\n(DataStore)"] --> UC
     UC --> VM["ExploreViewModel\n(StateFlow)"]
     VM --> UI["Jetpack Compose UI\n+ MapLibre (OpenFreeMap)"]
+    LOC --> AUTO["ApPienoCarAppService\n(Android Auto)"]
+    UC --> AUTO
+    DB --> AUTO
+    PREFS --> AUTO
     UI -.->|on-demand| PHOTON["PhotonGeocoder\n(Komoot OSM)"]
     UI -.->|on-demand| OSRM["OsrmRouteClient\n(router.project-osrm.org)"]
 ```
@@ -51,6 +55,7 @@ flowchart LR
 - **Design System (`ui/theme/`, `ui/components/`):** palette crema, inchiostro e arancio, colori dei prezzi con varianti chiare e scure, font Overpass, molle comuni in `Motion.kt`. `Totem` mostra il prezzo chiave di una schermata; `PriceText` usa `tnum` e riduce il terzo decimale; `BrandBadge` è un monogramma neutro; `StationRow` è comune a lista e preferiti. `Controls.kt` e `SegmentedSelector` contengono pulsanti, chip, intestazioni dei fogli e stati vuoti. `ThemeContrastTest` controlla i contrasti WCAG.
 - **Schermate:** `OnboardingScreen`; `ExploreScreen` con `ApPienoMap` a tutto schermo (MapLibre, stili `positron` e `dark` di OpenFreeMap, pillole prezzo disegnate con `Canvas`; la più economica vince quando si sovrappongono) e un pannello trascinabile (`ExploreSheet.kt`): chiuso mostra prezzo minimo o percorso, carburante, azioni e data dei dati; aperto aggiunge ordinamento ed elenco, nascosto lascia la mappa con una barra sottile per la data MIMIT. Da qui si aprono `FilterBottomSheet`; `RoutePlannerSheet` (destinazione di un percorso); `PlaceSearchSheet` (un luogo da guardare, con la logica in `PlaceSearch`); `StationDetailSheet`; `FavoritesScreen`; `SettingsScreen` (schede Distributori e App); `AboutLegalScreen`.
 - **Qualità dei dati:** alcune stazioni hanno coordinate errate già nel file del ministero (circa lo 0,5% dista oltre 25 km dal proprio comune). L'app mostra sempre il comune dichiarato, ma corregge la posizione solo dei casi verificati a mano in `data/parser/StationCorrections.kt` (ADR-030).
+- **Android Auto (`ui/auto/`):** basato su `androidx.car.app:app` (`minCarApiLevel = 5`, categoria `POI`, zero GMS). `ApPienoCarAppService` accetta qualsiasi host in debug e solo gli host ufficiali in release (`HostValidator`). `NearbyStationsScreen` osserva il ciclo di vita, rispetta il limite del `ConstraintManager` e usa `PlaceListMapTemplate` (o `ListTemplate` per preferiti senza GPS) con `AutoStationLoader`, riusando `FilterStationsUseCase` (Haversine e regola GPL). `StationDetailCarScreen` mostra prezzo, età, indirizzo, avviso MIMIT, preferiti e avvia la navigazione dell'auto (`CarContext.ACTION_NAVIGATE`). `FuelPickerScreen` permette di cambiare il carburante attivo.
 
 ## Schema Database Room (SQLite)
 

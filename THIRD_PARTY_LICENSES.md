@@ -15,6 +15,7 @@ Elenco delle librerie dichiarate in `gradle/libs.versions.toml` e relative licen
 | `androidx.datastore:datastore-preferences` | `1.1.1` | Apache-2.0 | Preferenze locali async |
 | `androidx.work:work-runtime-ktx` | `2.10.0` | Apache-2.0 | Sincronizzazione opzionale Wi-Fi |
 | `androidx.appcompat:appcompat` | `1.7.1` | Apache-2.0 | Lingua e tema scelti nell'app |
+| `androidx.car.app:app` | `1.8.0` | Apache-2.0 | Schermate per Android Auto |
 | `org.conscrypt:conscrypt-android` | `2.10.0` | Apache-2.0 (include BoringSSL) | TLS 1.3 su Android 8 e 9 |
 | `com.squareup.okhttp3:okhttp` | `4.12.0` | Apache-2.0 | Client HTTP leggero |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.9.0` | Apache-2.0 | Coroutine Kotlin |
@@ -28,7 +29,7 @@ Elenco delle librerie dichiarate in `gradle/libs.versions.toml` e relative licen
 |---|---|
 | Altri moduli `androidx.*` | Apache-2.0 |
 | Kotlin stdlib | Apache-2.0 |
-| Okio, Gson, Timber, Guava `listenablefuture` | Apache-2.0 |
+| Okio, Gson, Timber, Guava | Apache-2.0 |
 | MapLibre Gestures `0.0.3` | BSD-2-Clause, con parti di terzi |
 | MapLibre Java (GeoJSON, Turf) `6.0.1` | MIT nel repository, Apache-2.0 nel POM |
 | Public Suffix List, dentro OkHttp | MPL-2.0 |

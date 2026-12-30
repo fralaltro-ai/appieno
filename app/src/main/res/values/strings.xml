@@ -188,7 +188,7 @@
     <string name="settings_info">About</string>
     <string name="source_code">Source code</string>
     <string name="version">Version</string>
-    <string name="safety_note">Do not use the app while driving. Prices are indicative: the one shown at the pump always applies.</string>
+    <string name="safety_note">Do not use your phone while driving. Prices are indicative: the one shown at the pump always applies.</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title">Which fuel do you use?</string>
@@ -203,13 +203,21 @@
     <string name="about_data_title">Fuel prices</string>
     <string name="about_data_body">APPieno covers Italy only. Prices and stations come from the open data of the Italian Ministry of Enterprises and Made in Italy (MIMIT), published under the IODL 2.0 licence. Station operators report them. The ministry\'s file lists the prices in force at 8 am on the day before it is published. For a few stations that the ministry puts in the wrong place, the app uses the position from OpenStreetMap, checked one by one. APPieno is an independent app: it is not affiliated with the ministry or with any public body.</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy_body">There is no account, advertising or tracking. Searches near you are worked out on the phone. When you ask for a route, the coordinates of departure and destination go to the OSRM server. When you search for a place or for the destination of a route, its text goes to Photon. Map tiles are requested for the area you are viewing. Like any website, these services see your IP address.</string>
+    <string name="about_privacy_body">There is no account, advertising or tracking. Searches near you are worked out on the phone. When you ask for a route, the coordinates of departure and destination go to the OSRM server. When you search for a place or for the destination of a route, its text goes to Photon. Map tiles are requested for the area you are viewing. When you use Android Auto, station names, prices, addresses and distances are passed to Android Auto (Google) to display them in the car, and starting directions sends the station coordinates to the car\'s navigation app. Like any website, these services see your IP address.</string>
     <string name="about_maps_title">Maps, places and routes</string>
     <string name="about_maps_body">Map data belongs to the OpenStreetMap contributors, under the ODbL licence. The map is served by OpenFreeMap with the OpenMapTiles schema, places and addresses by Photon (komoot) and routes by OSRM on FOSSGIS servers.</string>
     <string name="about_brands_title">Brands</string>
     <string name="about_brands_body">Brand names only identify the stations and belong to their owners. The app does not use their logos.</string>
     <string name="about_license_title">Free software</string>
     <string name="about_license_body">Copyright (C) 2026 fralaltro-ai. APPieno is free software under the GNU GPL, version 3 only. You may use, study, share and change it. It comes without any warranty.</string>
+
+    <!-- Android Auto -->
+    <string name="auto_no_data">No saved prices yet. Open APPieno on your phone when parked.</string>
+    <string name="auto_no_stations">No stations found nearby for the current filters.</string>
+    <string name="auto_no_favorites">No favourite stations saved yet.</string>
+    <string name="auto_nearby">Nearby</string>
+    <string name="auto_fuel_picker_title">Select fuel</string>
+    <string name="auto_navigation_unavailable">No navigation app available on Android Auto.</string>
 
     <plurals name="age_days">
         <item quantity="one">%d day ago</item>

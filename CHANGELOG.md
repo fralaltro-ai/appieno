@@ -5,6 +5,17 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+### Added
+- **Android Auto:** elenco dei distributori vicini (`PlaceListMapTemplate`), preferiti accessibili anche senza GPS (`ListTemplate`), scelta del carburante attivo, dettaglio stazione con data MIMIT, gestione preferiti e avvio indicazioni verso il navigatore dell'auto.
+- **Release:** i tag con suffisso (es. `-beta.1`) vengono pubblicati come pre-release su GitHub.
+
+### Changed
+- L'avviso di sicurezza invita a non usare il *telefono* mentre si guida, così da essere coerente con Android Auto.
+- Informativa privacy e schermata *Privacy, fonti e licenze* spiegano quali dati delle stazioni passano ad Android Auto (Google) e al navigatore dell'auto.
+
+### Fixed
+- Il caricamento su Android Auto riusa `FilterStationsUseCase` (raggio Haversine e regola GPL solo servito), gestisce il database vuoto ed evita race condition sul ciclo di vita.
+
 ## [0.3.3] - 2026-12-29
 
 ### Removed

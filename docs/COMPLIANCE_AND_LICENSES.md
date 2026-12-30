@@ -34,9 +34,10 @@
 - Permesso chiesto una sola volta, alla prima apertura di Esplora, dopo la spiegazione nell'onboarding. Dopo un rifiuto l'app non lo chiede più da sola.
 - Senza permesso, l'ultima zona cercata a mano, sulla mappa o scegliendo un luogo, resta solo sul telefono (DataStore) e si cancella quando arriva il permesso. Non deriva mai dal GPS.
 - `android:allowBackup="false"` e `data_extraction_rules.xml` configurati per evitare backup cloud involontari.
+- **Android Auto:** usa `androidx.car.app:app` (Apache-2.0, zero GMS) con sola posizione in foreground. I dati mostrati sul display dell'auto (nomi, prezzi, indirizzi e distanze delle stazioni) vengono passati ad Android Auto (Google), come dichiarato in `PRIVACY_POLICY.md` e nei testi dell'app.
 
 ## 5. Sicurezza alla Guida
-- L'app include un avviso discreto in Onboarding e Impostazioni che chiede di non usare l'app mentre si guida.
+- L'app include un avviso discreto in Onboarding e Impostazioni che chiede di non usare il telefono mentre si guida. Su Android Auto l'interfaccia usa solo template ufficiali `Car App Library` per limitare la distrazione.
 
 ## 6. Requisiti per Canale di Distribuzione
 
@@ -45,7 +46,7 @@
 | **GitHub Releases** | Solo APK firmati, sempre con la stessa chiave (backup cifrato), `SHA256SUMS.txt` per ogni release, note da `CHANGELOG.md`. Il repository deve essere pubblico: solo così chi riceve l'APK può ottenere i sorgenti. |
 | **F-Droid** | [Almeno 6 mesi di sviluppo in pubblico](https://f-droid.org/docs/Inclusion_Policy/), salvo eccezioni. Licenza GPL-3.0, zero GMS/Firebase/analytics, `dependenciesInfo` disabilitato (`includeInApk = false`, `includeInBundle = false`), metadati Fastlane `it-IT`, `en-US`, `fr-FR`, build riproducibile da sorgente. |
 | **IzzyOnDroid** | **Oggi non ammissibile** secondo la sua [policy](https://izzyondroid.org/docs/general/AppInclusionPolicy/): esclude le app con codice creato anche in parte da IA generativa e indica un limite di circa 30 MB per APK (la 0.1.0 pesa 56,6 MB). |
-| **Google Play (opzionale)** | Android App Bundle (`.aab`), `targetSdk = 36`, sola localizzazione in foreground (mai `ACCESS_BACKGROUND_LOCATION`), modulo *Data Safety* coerente con `PRIVACY_POLICY.md`, dichiarazione sulle informazioni governative, dichiarazione trader o non trader, email pubblica, test chiuso (12 tester / 14 giorni) per account personali recenti, nome legale nell'informativa, stessa chiave di GitHub in Play App Signing, nessun aggiornamento dall'interno dell'app. Vedi `RELEASE_GUIDE.md`. |
+| **Google Play (opzionale)** | Android App Bundle (`.aab`), `targetSdk = 36`, sola localizzazione in foreground (mai `ACCESS_BACKGROUND_LOCATION`), modulo *Data Safety* coerente con `PRIVACY_POLICY.md`, fattore di forma Android Auto con revisione Car App Quality, dichiarazione sulle informazioni governative, dichiarazione trader o non trader, email pubblica, test chiuso (12 tester / 14 giorni) per account personali recenti, nome legale nell'informativa, stessa chiave di GitHub in Play App Signing, nessun aggiornamento dall'interno dell'app. Vedi `RELEASE_GUIDE.md`. |
 
 ## 7. Rischi aperti
 Nessun testo può eliminarli. Verifica del 29 dicembre 2026; non è un parere legale.

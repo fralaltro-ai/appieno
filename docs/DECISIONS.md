@@ -204,3 +204,10 @@
 - **Decisione:** Togliere la funzione. I prezzi vengono solo dai CSV pubblicati come open data.
 - **Alternative scartate:** Tenere il pulsante dichiarando il rischio: l'autorizzazione resterebbe mancante.
 - **Conseguenze:** Un servizio esterno in meno. I prezzi non sono mai più recenti del file giornaliero. La funzione può tornare solo con un'autorizzazione o con condizioni pubblicate.
+
+## ADR-033: Integrazione Android Auto con Jetpack Car App Library
+- **Stato:** Accettato
+- **Contesto:** L'app serve a confrontare i prezzi mentre si è in viaggio. Lo spike iniziale (`LocationProbeScreen`) contava solo le stazioni senza elenco, prezzi o navigazione e non rispettava i requisiti di qualità Android Auto.
+- **Decisione:** Integrare Android Auto sullo stesso APK/AAB usando `androidx.car.app:app:1.8.0` (Apache-2.0, zero Google Play Services), `minCarApiLevel = 5` e categoria `POI`. `ApPienoCarAppService` usa `ALLOW_ALL_HOSTS_VALIDATOR` solo sulle build debug e `hosts_allowlist_sample` in release. Le schermate (`NearbyStationsScreen`, `StationDetailCarScreen`, `FuelPickerScreen`) riusano `FilterStationsUseCase` (incluso raggio Haversine e regola GPL solo servito), rispettano `ConstraintManager`, gestiscono il database vuoto e usano solo la posizione in foreground senza `ACCESS_BACKGROUND_LOCATION`. Le indicazioni partono tramite `CarContext.ACTION_NAVIGATE`.
+- **Alternative scartate:** Mantenere la schermata di solo conteggio (rifiutata in review Google Play) o aggiungere Google Play Services (`FusedLocationProviderClient`), vietato dalla policy FOSS del progetto.
+- **Conseguenze:** Una sola versione dell'app per GitHub, F-Droid e Google Play. L'avviso sulla sicurezza invita a non usare il *telefono* mentre si guida. Informativa privacy e testi in-app dichiarano che nomi, prezzi, indirizzi e distanze vengono passati ad Android Auto (Google).

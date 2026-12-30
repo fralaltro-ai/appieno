@@ -1,6 +1,6 @@
 # Informativa sulla privacy di APPieno
 
-**Ultimo aggiornamento:** 29 dicembre 2026. [English](#privacy-policy-english) · [Français](#politique-de-confidentialité-français)
+**Ultimo aggiornamento:** 30 dicembre 2026. [English](#privacy-policy-english) · [Français](#politique-de-confidentialité-français)
 
 APPieno è un'app Android open source con licenza GPL-3.0, sviluppata da `fralaltro-ai`. Lo sviluppatore non gestisce server e l'app non gli invia alcun dato.
 
@@ -29,6 +29,8 @@ La ricerca di un luogo e il percorso mostrano ciascuno un avviso al primo uso. P
 
 Quando tocchi **Indicazioni**, APPieno passa l'indirizzo o le coordinate della stazione all'app di mappe o al browser. Da quel momento vale la loro informativa. Lo stesso accade con **Condividi** e con l'app che scegli.
 
+Quando usi **Android Auto**, l'app passa ad Android Auto (Google) i nomi, i prezzi, gli indirizzi e le distanze dei distributori da mostrare sullo schermo dell'auto. Quando avvii le indicazioni dall'auto, le coordinate della stazione vengono passate all'app di navigazione dell'auto. Da quel momento valgono le rispettive informative.
+
 Lo sviluppatore non riceve i dati inviati a questi servizi e non può consultarli né cancellarli. Valgono le loro informative:
 - [OpenFreeMap](https://openfreemap.org/privacy/) dichiara che i registri degli errori possono contenere indirizzo IP e richiesta e si cancellano dopo 7 giorni.
 - [FOSSGIS](https://www.fossgis.de/datenschutzerklärung) dichiara che le richieste di percorso finiscono nei registri del server.
@@ -53,7 +55,7 @@ Per gli altri temi puoi aprire una segnalazione nel repository del progetto. Non
 
 # Privacy policy (English)
 
-**Last updated:** 29 December 2026.
+**Last updated:** 30 December 2026.
 
 APPieno is an open source Android app under the GPL-3.0 licence, developed by `fralaltro-ai`. The developer runs no servers and the app sends the developer no data.
 
@@ -82,6 +84,8 @@ The search for a place and the route planner each show a notice on first use. Un
 
 When you tap **Directions**, APPieno hands the address or the coordinates of the station to your maps app or browser, whose own policy then applies. The same goes for **Share** and the app you pick.
 
+When you use **Android Auto**, the app passes station names, prices, addresses and distances to Android Auto (Google) to show them on the car display. When you start directions from the car, the station coordinates are handed to the car's navigation app. Their own policies then apply.
+
 The developer does not receive the data sent to these services and cannot view or delete it. Their own policies apply:
 - [OpenFreeMap](https://openfreemap.org/privacy/) states that error logs may contain the IP address and the request, and are deleted after 7 days.
 - [FOSSGIS](https://www.fossgis.de/datenschutzerklärung) states that route requests are saved in the server's logs.
@@ -106,7 +110,7 @@ For anything else you can open an issue in the project repository. Please leave 
 
 # Politique de confidentialité (français)
 
-**Dernière mise à jour :** 29 décembre 2026.
+**Dernière mise à jour :** 30 décembre 2026.
 
 APPieno est une application Android open source sous licence GPL-3.0, développée par `fralaltro-ai`. Le développeur ne gère aucun serveur et l'application ne lui envoie aucune donnée.
 
@@ -134,6 +138,8 @@ Chaque service voit votre adresse IP, comme n'importe quel site, ainsi que le no
 La recherche d'un lieu et l'itinéraire affichent chacun un avis à la première utilisation. Tant que vous n'y avez pas répondu, la recherche d'un lieu n'envoie rien à Photon et l'itinéraire n'envoie rien à Photon ni à OSRM. Les suggestions sont désactivées : vous pouvez les activer dans les Réglages, section Stations. Le texte recherché n'est pas enregistré sur le téléphone.
 
 Quand vous touchez **Itinéraire** dans la fiche d'une station, APPieno transmet l'adresse ou les coordonnées de la station à votre application de cartes ou au navigateur, dont la politique s'applique alors. Il en va de même pour **Partager** et l'application que vous choisissez.
+
+Quand vous utilisez **Android Auto**, l'application transmet à Android Auto (Google) les noms, prix, adresses et distances des stations pour les afficher sur l'écran de la voiture. Lorsque vous lancez un itinéraire depuis la voiture, les coordonnées de la station sont transmises à l'application de navigation du véhicule. Leurs propres politiques s'appliquent alors.
 
 Le développeur ne reçoit pas les données envoyées à ces services et ne peut ni les consulter ni les supprimer. Leurs politiques s'appliquent :
 - [OpenFreeMap](https://openfreemap.org/privacy/) indique que les journaux d'erreurs peuvent contenir l'adresse IP et la requête, et sont supprimés après 7 jours.

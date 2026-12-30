@@ -132,6 +132,7 @@ dependencies {
     implementation(libs.conscrypt.android)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.maplibre.android.sdk)
+    implementation(libs.androidx.car.app)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -5,6 +5,8 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
 ### Added
 - **Android Auto:** elenco dei distributori vicini (`PlaceListMapTemplate`), preferiti accessibili anche senza GPS (`ListTemplate`), scelta del carburante attivo, dettaglio stazione con data MIMIT, gestione preferiti e avvio indicazioni verso il navigatore dell'auto.
 - **Release:** i tag con suffisso (es. `-beta.1`) vengono pubblicati come pre-release su GitHub.

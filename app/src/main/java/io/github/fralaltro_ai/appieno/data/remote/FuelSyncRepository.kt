@@ -9,6 +9,7 @@ import io.github.fralaltro_ai.appieno.data.parser.MimitCsvParser
 import io.github.fralaltro_ai.appieno.domain.model.NetworkError
 import io.github.fralaltro_ai.appieno.domain.model.SyncInfo
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -16,6 +17,9 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileInputStream
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.UnknownHostException
 import kotlin.coroutines.cancellation.CancellationException
 
 sealed class SyncOutcome {
@@ -174,7 +178,7 @@ class FuelSyncRepository(
         val lastModified: String?
     )
 
-    private fun downloadConditional(
+    private suspend fun downloadConditional(
         url: String,
         targetFile: File,
         etag: String?,
@@ -189,31 +193,63 @@ class FuelSyncRepository(
         if (!lastModified.isNullOrBlank()) {
             builder.header("If-Modified-Since", lastModified)
         }
+        val request = builder.build()
 
-        httpClient.newCall(builder.build()).execute().use { response ->
-            if (response.code == 304) {
-                return DownloadResult(notModified = true, etag = etag, lastModified = lastModified)
-            }
-            if (!response.isSuccessful) {
-                throw httpError(response.code)
-            }
-            val body = response.body ?: throw ServiceException(NetworkError.INVALID_RESPONSE)
-            val tmpFile = File(targetFile.parentFile, "${targetFile.name}.tmp")
-            body.byteStream().use { input ->
-                tmpFile.outputStream().use { output ->
-                    input.copyTo(output, bufferSize = 16 * 1024)
+        return retryTransientIo {
+            httpClient.newCall(request).execute().use { response ->
+                if (response.code == 304) {
+                    return@retryTransientIo DownloadResult(
+                        notModified = true,
+                        etag = etag,
+                        lastModified = lastModified
+                    )
                 }
+                if (!response.isSuccessful) {
+                    throw httpError(response.code)
+                }
+                val body = response.body ?: throw ServiceException(NetworkError.INVALID_RESPONSE)
+                val tmpFile = File(targetFile.parentFile, "${targetFile.name}.tmp")
+                try {
+                    body.byteStream().use { input ->
+                        tmpFile.outputStream().use { output ->
+                            input.copyTo(output, bufferSize = 16 * 1024)
+                        }
+                    }
+                    if (targetFile.exists()) targetFile.delete()
+                    if (!tmpFile.renameTo(targetFile)) {
+                        tmpFile.copyTo(targetFile, overwrite = true)
+                    }
+                } finally {
+                    tmpFile.delete()
+                }
+                DownloadResult(
+                    notModified = false,
+                    etag = response.header("ETag"),
+                    lastModified = response.header("Last-Modified")
+                )
             }
-            if (targetFile.exists()) targetFile.delete()
-            if (!tmpFile.renameTo(targetFile)) {
-                tmpFile.copyTo(targetFile, overwrite = true)
-                tmpFile.delete()
-            }
-            return DownloadResult(
-                notModified = false,
-                etag = response.header("ETag"),
-                lastModified = response.header("Last-Modified")
-            )
+        }
+    }
+}
+
+/** Retries dropped connections. Timeouts and a missing network fail at once: retrying only adds waiting. */
+internal suspend fun <T> retryTransientIo(
+    maxRetries: Int = 2,
+    baseDelayMs: Long = 600L,
+    block: suspend () -> T
+): T {
+    var attempt = 0
+    while (true) {
+        try {
+            return block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            val isTransient =
+                e !is ServiceException && e !is InterruptedIOException && e !is UnknownHostException
+            if (!isTransient || attempt >= maxRetries) throw e
+            delay(baseDelayMs * (attempt + 1))
+            attempt++
         }
     }
 }

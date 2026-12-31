@@ -214,9 +214,18 @@
     <string name="auto_no_data">Nessun prezzo salvato. Apri APPieno sul telefono a veicolo fermo.</string>
     <string name="auto_no_stations">Nessun distributore trovato vicino con i filtri attuali.</string>
     <string name="auto_no_favorites">Nessun distributore preferito salvato.</string>
-    <string name="auto_nearby">Vicini</string>
     <string name="auto_fuel_picker_title">Scegli carburante</string>
     <string name="auto_navigation_unavailable">Nessuna app di navigazione disponibile su Android Auto.</string>
+    <string name="auto_options">Ordina e filtri</string>
+    <string name="auto_active">Attivo</string>
+    <string name="auto_badge_cheapest">Più economico</string>
+    <string name="auto_badge_closest">Più vicino</string>
+    <string name="auto_badge_best">Più economico · Vicino</string>
+    <string name="auto_badge_best_value">Conviene</string>
+    <string name="auto_badge_price_low">Prezzo basso</string>
+    <string name="auto_badge_price_medium">Prezzo medio</string>
+    <string name="auto_badge_price_high">Prezzo alto</string>
+    <string name="auto_gpl_served_only">GPL: solo servito</string>
 
     <plurals name="age_days">
         <item quantity="one">%d giorno fa</item>

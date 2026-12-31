@@ -5,6 +5,17 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+### Changed
+- **Android Auto:** passaggio da `PlaceListMapTemplate` a lista pura (`ListTemplate`) a schermo intero con badge colorati (`Più economico`, `Più vicino`, `Più economico · Vicino`, `Conviene`, fascia prezzo), normalizzazione Title Case dei nomi MIMIT e nuova schermata `Ordina e filtri` (`AutoOptionsScreen`) per cambiare rapidamente ordinamento, preferiti, servizio e raggio (2, 5, 10, 20 o 50 km, come sul telefono). I badge confrontano tutti i distributori trovati, non solo quelli visibili.
+
+### Removed
+- **Android Auto:** rimossa la mappa bloccata di `PlaceListMapTemplate` e il permesso `androidx.car.app.MAP_TEMPLATES`; le indicazioni continuano ad aprirsi nel navigatore dell'auto tramite `CarContext.ACTION_NAVIGATE`.
+
+### Fixed
+- **Android Auto:** corretto il blocco dell'app con preferiti senza GPS o elenco vuoto, presente dalla 0.4.0: la barra delle azioni conteneva due pulsanti con testo, ma `ListTemplate` e `MessageTemplate` ne ammettono uno solo.
+- **Android Auto:** *Riprova* e il ritorno da un elenco vuoto non esauriscono più il limite di cinque schermate imposto da Android Auto.
+- **Sincronizzazione MIMIT:** retry automatico sui reset di connessione transienti durante il download dei CSV giornalieri (non su timeout o rete assente) e rimozione dei file parziali dei download interrotti.
+
 ## [0.4.1] - 2026-12-31
 
 ### Fixed

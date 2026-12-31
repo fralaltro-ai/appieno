@@ -7,26 +7,23 @@ import androidx.car.app.Screen
 import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
-import androidx.car.app.model.CarLocation
-import androidx.car.app.model.Distance
-import androidx.car.app.model.DistanceSpan
+import androidx.car.app.model.CarColor
+import androidx.car.app.model.CarIcon
+import androidx.car.app.model.ForegroundCarColorSpan
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.MessageTemplate
-import androidx.car.app.model.Metadata
-import androidx.car.app.model.Place
-import androidx.car.app.model.PlaceListMapTemplate
-import androidx.car.app.model.PlaceMarker
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
+import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import io.github.fralaltro_ai.appieno.AppContainer
 import io.github.fralaltro_ai.appieno.R
 import io.github.fralaltro_ai.appieno.data.location.LocationOutcome
-import io.github.fralaltro_ai.appieno.data.location.UserLocation
 import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
+import io.github.fralaltro_ai.appieno.domain.model.SortMode
 import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
 import io.github.fralaltro_ai.appieno.ui.components.Formatters
 import io.github.fralaltro_ai.appieno.ui.components.appLocale
@@ -41,7 +38,7 @@ import kotlinx.coroutines.launch
 private const val LOCATION_TIMEOUT_MS = 8_000L
 private const val DEFAULT_MAX_ITEMS = 6
 
-/** Main Android Auto screen listing nearby or favorite fuel stations. */
+/** Main Android Auto screen listing nearby or favorite fuel stations in a pure ListTemplate. */
 class NearbyStationsScreen(
     carContext: CarContext,
     private val container: AppContainer
@@ -67,8 +64,12 @@ class NearbyStationsScreen(
 
     private fun reload() {
         loadJob?.cancel()
-        state = AutoStationsState.Loading
-        invalidate()
+        // A message stays on screen while retrying: going through the loading template would use up
+        // the five templates the host allows, while the same message again is a free refresh.
+        if (state is AutoStationsState.Loaded) {
+            state = AutoStationsState.Loading
+            invalidate()
+        }
 
         val maxItems = resolveMaxItems()
         loadJob = lifecycleScope.launch {
@@ -91,18 +92,15 @@ class NearbyStationsScreen(
 
     private fun resolveMaxItems(): Int = runCatching {
         carContext.getCarService(ConstraintManager::class.java)
-            .getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_PLACE_LIST)
+            .getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
     }.getOrDefault(DEFAULT_MAX_ITEMS).coerceAtLeast(1)
 
-    private fun buildActionStrip(): ActionStrip {
-        val fuelLabel = carContext.getString(activeFuel.labelRes)
-        val toggleLabel = carContext.getString(
-            if (favoritesMode) R.string.auto_nearby else R.string.favorites
-        )
-        return ActionStrip.Builder()
+    // ListTemplate allows a single action with a title in the strip, so the options are an icon.
+    private fun buildActionStrip(): ActionStrip =
+        ActionStrip.Builder()
             .addAction(
                 Action.Builder()
-                    .setTitle(fuelLabel)
+                    .setTitle(carContext.getString(activeFuel.labelRes))
                     .setOnClickListener {
                         screenManager.push(FuelPickerScreen(carContext, container))
                     }
@@ -110,15 +108,21 @@ class NearbyStationsScreen(
             )
             .addAction(
                 Action.Builder()
-                    .setTitle(toggleLabel)
+                    .setIcon(
+                        CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_filters))
+                            .setTint(CarColor.DEFAULT)
+                            .build()
+                    )
                     .setOnClickListener {
-                        favoritesMode = !favoritesMode
-                        reload()
+                        screenManager.push(
+                            AutoOptionsScreen(carContext, container, favoritesMode) { selectedFavorites ->
+                                favoritesMode = selectedFavorites
+                            }
+                        )
                     }
                     .build()
             )
             .build()
-    }
 
     // Header replaces setTitle/setHeaderAction only on newer car API levels than minCarApiLevel = 5.
     @Suppress("DEPRECATION")
@@ -126,7 +130,7 @@ class NearbyStationsScreen(
         val appName = carContext.getString(R.string.app_name)
         return when (val current = state) {
             AutoStationsState.Loading -> {
-                PlaceListMapTemplate.Builder()
+                ListTemplate.Builder()
                     .setTitle(appName)
                     .setHeaderAction(Action.APP_ICON)
                     .setLoading(true)
@@ -202,96 +206,96 @@ class NearbyStationsScreen(
         val title = when {
             loaded.favoritesOnly -> "${carContext.getString(R.string.favorites)} • $fuelLabel"
             loaded.gplSelfFallbackActive -> "$fuelLabel • ${carContext.getString(R.string.service_attended)}"
-            else -> fuelLabel
+            else -> "$fuelLabel • ${carContext.getString(loaded.prefs.sortMode.labelRes)}"
         }
-        val actionStrip = buildActionStrip()
 
-        if (loaded.items.isEmpty()) {
-            val emptyMessage = carContext.getString(
+        // The empty case is a list too: after a pop the host refuses a different template type.
+        val itemListBuilder = ItemList.Builder().setNoItemsMessage(
+            carContext.getString(
                 if (loaded.favoritesOnly) R.string.auto_no_favorites else R.string.auto_no_stations
             )
-            return MessageTemplate.Builder(emptyMessage)
-                .setTitle(title)
-                .setHeaderAction(Action.APP_ICON)
-                .setActionStrip(actionStrip)
-                .addAction(
-                    Action.Builder()
-                        .setTitle(carContext.getString(R.string.action_retry))
-                        .setOnClickListener { reload() }
-                        .build()
+        )
+        loaded.items.forEach { item ->
+            itemListBuilder.addItem(
+                buildStationRow(
+                    item = item,
+                    extractionDate = loaded.extractionDate,
+                    sortMode = loaded.prefs.sortMode,
+                    badge = loaded.badges[item.station.idImpianto]
                 )
-                .build()
+            )
         }
 
-        val anchor = loaded.centerLocation
-        val useMapTemplate = anchor != null && loaded.items.all { it.distanceKm != null }
-        val itemListBuilder = ItemList.Builder()
-        for (item in loaded.items) {
-            itemListBuilder.addItem(buildStationRow(item, loaded.extractionDate, includeDistanceSpan = useMapTemplate))
-        }
-        val itemList = itemListBuilder.build()
-
-        return if (useMapTemplate) {
-            PlaceListMapTemplate.Builder()
-                .setTitle(title)
-                .setHeaderAction(Action.APP_ICON)
-                .setActionStrip(actionStrip)
-                .setAnchor(Place.Builder(CarLocation.create(anchor.lat, anchor.lon)).build())
-                .setCurrentLocationEnabled(container.locationProvider.hasLocationPermission())
-                .setItemList(itemList)
-                .build()
-        } else {
-            ListTemplate.Builder()
-                .setTitle(title)
-                .setHeaderAction(Action.APP_ICON)
-                .setActionStrip(actionStrip)
-                .setSingleList(itemList)
-                .build()
-        }
+        return ListTemplate.Builder()
+            .setTitle(title)
+            .setHeaderAction(Action.APP_ICON)
+            .setActionStrip(buildActionStrip())
+            .setSingleList(itemListBuilder.build())
+            .build()
     }
 
     private fun buildStationRow(
         item: StationWithPrice,
         extractionDate: String?,
-        includeDistanceSpan: Boolean
+        sortMode: SortMode,
+        badge: AutoStationBadge?
     ): Row {
         val locale = carContext.appLocale
         val priceText = "${Formatters.price(item.selectedPrice.price, locale)} €"
-        val stationName = item.station.displayName(carContext)
+        val stationName = formatAutoLabel(item.station.displayName(carContext), locale)
+        val comune = formatAutoLabel(item.station.comune, locale)
         val serviceLabel = carContext.getString(serviceLabelRes(item.selectedPrice.isSelf))
 
-        val detailLine: CharSequence = if (includeDistanceSpan && item.distanceKm != null) {
-            val (value, unit) = distanceSpec(item.distanceKm)
-            val distance = Distance.create(value, unit)
-            val suffix = " • $serviceLabel • ${item.station.comune}"
-            // Car App requires a placeholder token covered by DistanceSpan.
-            val placeholder = "0"
-            SpannableString("$placeholder$suffix").apply {
-                setSpan(DistanceSpan.create(distance), 0, placeholder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        // The badge comes first, so that it survives when the host cuts a long line.
+        val badgeText = badge?.let { carContext.getString(it.labelRes) }
+        val fullText = listOfNotNull(
+            badgeText,
+            item.distanceKm?.let { Formatters.distanceKm(it, locale) },
+            serviceLabel,
+            comune.ifBlank { null }
+        ).joinToString(" • ")
+
+        val color = badge?.let(::badgeColor)
+        val detailLine: CharSequence = if (badgeText != null && color != null) {
+            SpannableString(fullText).apply {
+                setSpan(
+                    ForegroundCarColorSpan.create(color),
+                    0,
+                    badgeText.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
             }
         } else {
-            "$serviceLabel • ${item.station.comune}"
+            fullText
         }
 
         val rowBuilder = Row.Builder()
+            // Android Auto forbids ForegroundCarColorSpan inside row titles.
             .setTitle("$priceText • $stationName")
             .addText(detailLine)
             .setBrowsable(true)
             .setOnClickListener {
-                screenManager.push(StationDetailCarScreen(carContext, container, item, extractionDate))
+                screenManager.push(StationDetailCarScreen(carContext, container, item, extractionDate, badge))
             }
 
-        if (includeDistanceSpan) {
-            rowBuilder.setMetadata(
-                Metadata.Builder()
-                    .setPlace(
-                        Place.Builder(CarLocation.create(item.station.lat, item.station.lon))
-                            .setMarker(PlaceMarker.Builder().build())
-                            .build()
-                    )
-                    .build()
+        if (sortMode == SortMode.CONVENIENCE_ASC && item.estimatedTotalCost != null) {
+            rowBuilder.addText(
+                carContext.getString(
+                    R.string.station_total_cost,
+                    Formatters.euro(item.estimatedTotalCost, locale)
+                )
             )
         }
         return rowBuilder.build()
+    }
+
+    private fun badgeColor(badge: AutoStationBadge): CarColor? = when (badge) {
+        AutoStationBadge.BEST,
+        AutoStationBadge.CHEAPEST,
+        AutoStationBadge.BEST_VALUE,
+        AutoStationBadge.TIER_LOW -> CarColor.GREEN
+        AutoStationBadge.CLOSEST -> CarColor.BLUE
+        AutoStationBadge.TIER_HIGH -> CarColor.RED
+        AutoStationBadge.TIER_MEDIUM -> null
     }
 }

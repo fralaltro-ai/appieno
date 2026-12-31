@@ -215,9 +215,18 @@
     <string name="auto_no_data">No saved prices yet. Open APPieno on your phone when parked.</string>
     <string name="auto_no_stations">No stations found nearby for the current filters.</string>
     <string name="auto_no_favorites">No favourite stations saved yet.</string>
-    <string name="auto_nearby">Nearby</string>
     <string name="auto_fuel_picker_title">Select fuel</string>
     <string name="auto_navigation_unavailable">No navigation app available on Android Auto.</string>
+    <string name="auto_options">Sort &amp; filters</string>
+    <string name="auto_active">Active</string>
+    <string name="auto_badge_cheapest">Cheapest</string>
+    <string name="auto_badge_closest">Closest</string>
+    <string name="auto_badge_best">Cheapest · Closest</string>
+    <string name="auto_badge_best_value">Best value</string>
+    <string name="auto_badge_price_low">Low price</string>
+    <string name="auto_badge_price_medium">Average price</string>
+    <string name="auto_badge_price_high">High price</string>
+    <string name="auto_gpl_served_only">LPG: attended only</string>
 
     <plurals name="age_days">
         <item quantity="one">%d day ago</item>

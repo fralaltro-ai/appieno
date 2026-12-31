@@ -1,12 +1,14 @@
 package io.github.fralaltro_ai.appieno.ui.auto
 
-import androidx.car.app.model.Distance
 import io.github.fralaltro_ai.appieno.data.local.StationPriceRow
 import io.github.fralaltro_ai.appieno.data.location.UserLocation
 import io.github.fralaltro_ai.appieno.domain.model.FuelCategory
 import io.github.fralaltro_ai.appieno.domain.model.FuelPrice
+import io.github.fralaltro_ai.appieno.domain.model.PriceTier
 import io.github.fralaltro_ai.appieno.domain.model.ServiceFilter
+import io.github.fralaltro_ai.appieno.domain.model.SortMode
 import io.github.fralaltro_ai.appieno.domain.model.Station
+import io.github.fralaltro_ai.appieno.domain.model.StationWithPrice
 import io.github.fralaltro_ai.appieno.domain.model.UserPreferences
 import io.github.fralaltro_ai.appieno.domain.usecase.FilterStationsUseCase
 import io.github.fralaltro_ai.appieno.domain.usecase.StationPriceCandidate
@@ -80,7 +82,7 @@ class AutoStationLoaderTest {
     }
 
     @Test
-    fun `filterNearbyCandidates applies GPL self fallback and circular radius and maxItems`() {
+    fun `filterNearbyCandidates applies GPL self fallback and circular radius`() {
         val useCase = FilterStationsUseCase()
         val prefs = UserPreferences(
             activeFuel = FuelCategory.GPL,
@@ -104,13 +106,11 @@ class AutoStationLoaderTest {
             prefs = prefs,
             centerLat = centerLat,
             centerLon = centerLon,
-            favoriteIds = emptySet(),
-            maxItems = 1
+            favoriteIds = emptySet()
         )
 
         assertTrue(fallback)
-        assertEquals(1, items.size)
-        assertEquals(3L, items.first().station.idImpianto)
+        assertEquals(listOf(3L, 2L), items.map { it.station.idImpianto })
     }
 
     @Test
@@ -128,7 +128,7 @@ class AutoStationLoaderTest {
         )
         val loc = UserLocation(centerLat, centerLon, 10f, 1_700_000_000_000L)
 
-        val (items, fallback) = selectFavoriteItems(listOf(s1, s2), prices, prefs, loc, maxItems = 6)
+        val (items, fallback) = selectFavoriteItems(listOf(s1, s2), prices, prefs, loc)
 
         assertTrue(fallback)
         assertEquals(listOf(20L, 10L), items.map { it.station.idImpianto })
@@ -141,27 +141,129 @@ class AutoStationLoaderTest {
         val s1 = station(id = 10, lat = centerLat, lon = centerLon)
         val prices = listOf(price(10, FuelCategory.BENZINA, 1.800, isSelf = true))
 
-        val (items, fallback) = selectFavoriteItems(listOf(s1), prices, prefs, location = null, maxItems = 6)
+        val (items, fallback) = selectFavoriteItems(listOf(s1), prices, prefs, location = null)
 
         assertFalse(fallback)
         assertEquals(1, items.size)
         assertEquals(null, items.first().distanceKm)
     }
 
-    @Test
-    fun `distanceSpec selects meters below 1km and km above`() {
-        val (meters, meterUnit) = distanceSpec(0.45)
-        assertEquals(450.0, meters, 0.1)
-        assertEquals(Distance.UNIT_METERS, meterUnit)
+    private fun item(
+        id: Long,
+        p: Double,
+        km: Double?,
+        tier: PriceTier,
+        total: Double? = null
+    ) = StationWithPrice(
+        station = station(id, centerLat, centerLon),
+        selectedPrice = price(id, FuelCategory.BENZINA, p, isSelf = true),
+        distanceKm = km,
+        routeKm = null,
+        deltaFromAverage = null,
+        priceTier = tier,
+        estimatedTotalCost = total,
+        isFavorite = false
+    )
 
-        val (km, kmUnit) = distanceSpec(2.3)
-        assertEquals(2.3, km, 0.001)
-        assertEquals(Distance.UNIT_KILOMETERS_P1, kmUnit)
+    @Test
+    fun `computeAutoBadges marks best, cheapest, closest and tiers`() {
+        val sameBest = listOf(
+            item(1, 1.70, 1.0, PriceTier.CHEAP),
+            item(2, 1.85, 3.0, PriceTier.EXPENSIVE)
+        )
+        assertEquals(AutoStationBadge.BEST, computeAutoBadges(sameBest, SortMode.PRICE_ASC)[1L])
+        assertEquals(AutoStationBadge.TIER_HIGH, computeAutoBadges(sameBest, SortMode.PRICE_ASC)[2L])
+
+        val distinct = listOf(
+            item(1, 1.70, 5.0, PriceTier.CHEAP),
+            item(2, 1.75, 1.0, PriceTier.MEDIUM, total = 59.0),
+            item(3, 1.80, 3.0, PriceTier.MEDIUM, total = 62.0),
+            item(4, 1.95, 4.0, PriceTier.EXPENSIVE, total = 68.0)
+        )
+        val byPrice = computeAutoBadges(distinct, SortMode.PRICE_ASC)
+        assertEquals(AutoStationBadge.CHEAPEST, byPrice[1L])
+        assertEquals(AutoStationBadge.CLOSEST, byPrice[2L])
+        assertEquals(AutoStationBadge.TIER_MEDIUM, byPrice[3L])
+        assertEquals(AutoStationBadge.TIER_HIGH, byPrice[4L])
+
+        val withBestValue = listOf(
+            item(1, 1.70, 8.0, PriceTier.CHEAP, total = 65.0),
+            item(2, 1.90, 1.0, PriceTier.EXPENSIVE, total = 64.0),
+            item(3, 1.75, 2.0, PriceTier.MEDIUM, total = 60.0)
+        )
+        val byConvenience = computeAutoBadges(withBestValue, SortMode.CONVENIENCE_ASC)
+        assertEquals(AutoStationBadge.CHEAPEST, byConvenience[1L])
+        assertEquals(AutoStationBadge.CLOSEST, byConvenience[2L])
+        assertEquals(AutoStationBadge.BEST_VALUE, byConvenience[3L])
+    }
+
+    @Test
+    fun `computeAutoBadges puts best value first when sorting by total cost`() {
+        val items = listOf(
+            item(1, 1.70, 1.0, PriceTier.CHEAP, total = 60.0),
+            item(2, 1.85, 3.0, PriceTier.EXPENSIVE, total = 65.0)
+        )
+        assertEquals(AutoStationBadge.BEST_VALUE, computeAutoBadges(items, SortMode.CONVENIENCE_ASC)[1L])
+        assertEquals(AutoStationBadge.BEST, computeAutoBadges(items, SortMode.PRICE_ASC)[1L])
+    }
+
+    @Test
+    fun `computeAutoBadges needs two stations and hides tiers for favorites`() {
+        val single = listOf(item(1, 1.70, 1.0, PriceTier.CHEAP))
+        assertTrue(computeAutoBadges(single, SortMode.PRICE_ASC).isEmpty())
+
+        val favorites = listOf(
+            item(1, 1.70, null, PriceTier.MEDIUM),
+            item(2, 1.85, null, PriceTier.MEDIUM)
+        )
+        assertEquals(
+            mapOf(1L to AutoStationBadge.CHEAPEST),
+            computeAutoBadges(favorites, SortMode.PRICE_ASC, includeTiers = false)
+        )
+    }
+
+    @Test
+    fun `nextRadiusKm and nextServiceFilter cycle values`() {
+        assertEquals(listOf(5, 10, 20, 50, 2), listOf(2, 5, 10, 20, 50).map(::nextRadiusKm))
+
+        val petrol = FuelCategory.BENZINA
+        assertEquals(ServiceFilter.SELF_ONLY, nextServiceFilter(ServiceFilter.ALL, petrol))
+        assertEquals(ServiceFilter.SERVED_ONLY, nextServiceFilter(ServiceFilter.SELF_ONLY, petrol))
+        assertEquals(ServiceFilter.ALL, nextServiceFilter(ServiceFilter.SERVED_ONLY, petrol))
+
+        val lpg = FuelCategory.GPL
+        assertEquals(ServiceFilter.SERVED_ONLY, nextServiceFilter(ServiceFilter.ALL, lpg))
+        assertEquals(ServiceFilter.ALL, nextServiceFilter(ServiceFilter.SELF_ONLY, lpg))
+        assertEquals(ServiceFilter.ALL, nextServiceFilter(ServiceFilter.SERVED_ONLY, lpg))
     }
 
     @Test
     fun `buildNavigationGeoUri returns geo scheme with station coordinates`() {
         val uri = buildNavigationGeoUri(station(1, 45.4642, 9.1900), "Stazione Prova")
         assertTrue(uri.startsWith("geo:45.464200,9.190000?q=45.464200,9.190000("))
+    }
+
+    @Test
+    fun `formatAutoLabel normalizes uniform case and preserves acronyms and mixed case`() {
+        assertEquals("Cernusco Lombardone", formatAutoLabel("CERNUSCO LOMBARDONE"))
+        assertEquals("L'Aquila", formatAutoLabel("L'AQUILA"))
+        assertEquals("Luca", formatAutoLabel("luca"))
+        assertEquals("G.S.S.", formatAutoLabel("G.S.S."))
+        assertEquals("IP", formatAutoLabel("IP"))
+        assertEquals("Q8", formatAutoLabel("Q8"))
+        assertEquals("ENI", formatAutoLabel("ENI"))
+        assertEquals("Esso Express", formatAutoLabel("Esso Express"))
+        assertEquals("", formatAutoLabel("  "))
+    }
+
+    @Test
+    fun `formatAutoLabel treats short words as words and keeps numerals and provinces`() {
+        assertEquals("Sesto San Giovanni", formatAutoLabel("SESTO SAN GIOVANNI"))
+        assertEquals("Via Roma, 12", formatAutoLabel("VIA ROMA, 12"))
+        assertEquals("La Spezia", formatAutoLabel("LA SPEZIA"))
+        assertEquals("Stazione (MI)", formatAutoLabel("STAZIONE (MI)"))
+        assertEquals("Bolzano/Bozen", formatAutoLabel("BOLZANO/BOZEN"))
+        assertEquals("Via XX Settembre", formatAutoLabel("VIA XX SETTEMBRE"))
+        assertEquals("Tamoil SRL", formatAutoLabel("TAMOIL SRL"))
     }
 }

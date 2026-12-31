@@ -214,9 +214,18 @@
     <string name="auto_no_data">Aucun prix enregistré. Ouvrez APPieno sur le téléphone à l\'arrêt.</string>
     <string name="auto_no_stations">Aucune station trouvée à proximité avec les filtres actuels.</string>
     <string name="auto_no_favorites">Aucune station favorite enregistrée.</string>
-    <string name="auto_nearby">À proximité</string>
     <string name="auto_fuel_picker_title">Choisir le carburant</string>
     <string name="auto_navigation_unavailable">Aucune application de navigation disponible sur Android Auto.</string>
+    <string name="auto_options">Tri et filtres</string>
+    <string name="auto_active">Actif</string>
+    <string name="auto_badge_cheapest">Moins cher</string>
+    <string name="auto_badge_closest">Plus proche</string>
+    <string name="auto_badge_best">Moins cher · Proche</string>
+    <string name="auto_badge_best_value">Meilleur choix</string>
+    <string name="auto_badge_price_low">Prix bas</string>
+    <string name="auto_badge_price_medium">Prix moyen</string>
+    <string name="auto_badge_price_high">Prix élevé</string>
+    <string name="auto_gpl_served_only">GPL : avec service</string>
 
     <plurals name="age_days">
         <item quantity="one">Il y a %d jour</item>

@@ -31,7 +31,8 @@ class StationDetailCarScreen(
     carContext: CarContext,
     private val container: AppContainer,
     private val item: StationWithPrice,
-    private val extractionDate: String?
+    private val extractionDate: String?,
+    private val badge: AutoStationBadge? = null
 ) : Screen(carContext) {
 
     private var isFavorite: Boolean = item.isFavorite
@@ -40,15 +41,21 @@ class StationDetailCarScreen(
     @Suppress("DEPRECATION")
     override fun onGetTemplate(): Template {
         val locale = carContext.appLocale
-        val stationName = item.station.displayName(carContext)
+        val stationName = formatAutoLabel(item.station.displayName(carContext), locale)
         val fuelLabel = carContext.getString(item.selectedPrice.fuelCategory.labelRes)
         val serviceLabel = carContext.getString(serviceLabelRes(item.selectedPrice.isSelf))
         val priceSummary = "${Formatters.price(item.selectedPrice.price, locale)} €/L • $fuelLabel • $serviceLabel"
         val priceAge = carContext.resources.priceAge(item.selectedPrice.updatedAtMillis)
+        val priceSubtitle = if (badge != null) {
+            "$priceAge • ${carContext.getString(badge.labelRes)}"
+        } else {
+            priceAge
+        }
 
-        val addressLine = item.station.indirizzo.ifBlank { item.station.comune }
+        val comune = formatAutoLabel(item.station.comune, locale)
+        val addressLine = formatAutoLabel(item.station.indirizzo.ifBlank { item.station.comune }, locale)
         val locationDetails = buildString {
-            append(item.station.comune)
+            append(comune)
             if (item.station.provincia.isNotBlank()) {
                 append(" (").append(item.station.provincia).append(")")
             }
@@ -67,7 +74,7 @@ class StationDetailCarScreen(
             .addRow(
                 Row.Builder()
                     .setTitle(priceSummary)
-                    .addText(priceAge)
+                    .addText(priceSubtitle)
                     .build()
             )
             .addRow(

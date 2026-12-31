@@ -1,0 +1,1 @@
+Corretto l'avvio di APPieno su Android Auto aggiungendo il permesso MAP_TEMPLATES richiesto dalla vista con mappa e elenco distributori.

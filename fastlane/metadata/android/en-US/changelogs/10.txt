@@ -1,0 +1,1 @@
+Fixed APPieno startup on Android Auto by declaring the MAP_TEMPLATES permission required for the map and station list view.

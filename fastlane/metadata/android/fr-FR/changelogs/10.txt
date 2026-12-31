@@ -1,0 +1,1 @@
+Correction du démarrage d'APPieno sur Android Auto en déclarant l'autorisation MAP_TEMPLATES requise pour la carte et la liste des stations.

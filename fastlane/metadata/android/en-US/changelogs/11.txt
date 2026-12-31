@@ -1,0 +1,4 @@
+- Android Auto: full-screen list with "Cheapest", "Closest" and "Best value" labels.
+- Android Auto: new screen to sort and filter by favourites, service and radius.
+- Fixed a crash on Android Auto with an empty list or favourites without GPS.
+- More reliable price downloads when the connection drops.

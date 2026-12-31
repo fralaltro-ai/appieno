@@ -1,0 +1,4 @@
+- Android Auto: elenco a schermo intero con le indicazioni "Più economico", "Più vicino" e "Conviene".
+- Android Auto: nuova schermata per ordinare e filtrare per preferiti, servizio e raggio.
+- Corretto il blocco su Android Auto con elenco vuoto o preferiti senza GPS.
+- Scaricamento dei prezzi più affidabile quando la connessione si interrompe.

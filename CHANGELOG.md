@@ -5,6 +5,8 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
 ### Changed
 - **Android Auto:** passaggio da `PlaceListMapTemplate` a lista pura (`ListTemplate`) a schermo intero con badge colorati (`Più economico`, `Più vicino`, `Più economico · Vicino`, `Conviene`, fascia prezzo), normalizzazione Title Case dei nomi MIMIT e nuova schermata `Ordina e filtri` (`AutoOptionsScreen`) per cambiare rapidamente ordinamento, preferiti, servizio e raggio (2, 5, 10, 20 o 50 km, come sul telefono). I badge confrontano tutti i distributori trovati, non solo quelli visibili.
 

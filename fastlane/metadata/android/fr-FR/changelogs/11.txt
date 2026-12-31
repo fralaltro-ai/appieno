@@ -1,0 +1,4 @@
+- Android Auto : liste plein écran avec les mentions « Moins cher », « Plus proche » et « Meilleur choix ».
+- Android Auto : nouvel écran pour trier et filtrer par favoris, service et rayon.
+- Correction d'un plantage sur Android Auto avec une liste vide ou des favoris sans GPS.
+- Téléchargement des prix plus fiable en cas de coupure de connexion.

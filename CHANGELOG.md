@@ -5,6 +5,8 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-31
+
 ### Fixed
 - **Android Auto:** dichiarato il permesso `androidx.car.app.MAP_TEMPLATES` richiesto da `PlaceListMapTemplate`, che impediva l'avvio dell'app sullo schermo dell'auto.
 

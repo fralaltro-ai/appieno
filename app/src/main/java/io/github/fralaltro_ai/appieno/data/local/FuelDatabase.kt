@@ -31,7 +31,7 @@ abstract class FuelDatabase : RoomDatabase() {
                     FuelDatabase::class.java,
                     DB_NAME
                 )
-                    .fallbackToDestructiveMigration()
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { instance = it }
             }

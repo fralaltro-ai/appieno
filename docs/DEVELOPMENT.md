@@ -4,7 +4,7 @@ L'ambiente di sviluppo è pensato per essere **leggero, isolato, replicabile ed 
 
 ## Prerequisiti
 - macOS o Linux
-- **JDK 17 o 21** (Gradle 8.11.1 non supporta JDK 25+):
+- **JDK 17 o 21** (Gradle 8.14.9 non supporta JDK 25+):
   - macOS: `brew install openjdk@17` (oppure `openjdk@21` se già installato)
   - Debian/Ubuntu: `sudo apt-get install -y openjdk-17-jdk`
 - Strumenti standard: `curl`, `unzip`, `git` (e `adb` per installazione via cavo/Wi-Fi).
@@ -38,7 +38,7 @@ Per compilare, installare su dispositivo Android connesso via USB/Wi-Fi e libera
 ```
 
 ## Profilo memoria ridotto
-`gradle.properties` limita i daemon Gradle (`-Xmx2048m`), Kotlin (`-Xmx1024m`), il numero di worker (`2`) e imposta un timeout di inattività di 2 minuti. Esegui sempre `./gradlew --stop` a fine sessione.
+`gradle.properties` limita i daemon Gradle (`-Xmx2048m`, metaspace fino a 1 GB: con 512 MB lint e R8 si fermano), Kotlin (`-Xmx1024m`), il numero di worker (`2`) e imposta un timeout di inattività di 2 minuti. Esegui sempre `./gradlew --stop` a fine sessione.
 
 ## Rimozione completa dell'ambiente
 ```bash

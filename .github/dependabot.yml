@@ -18,6 +18,16 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: [ "version-update:semver-major" ]
+      # These need compileSdk 37 and AGP 9, see ADR-035. Remove them with that migration.
+      - dependency-name: "androidx.core:core-ktx"
+        versions: [ ">=1.19" ]
+      - dependency-name: "androidx.compose:compose-bom"
+        versions: [ ">=2026.08" ]
+      - dependency-name: "androidx.navigation:navigation-compose"
+        versions: [ ">=2.10" ]
+      # The R8 inside AGP 8.13 supports Kotlin up to 2.3.
+      - dependency-name: "org.jetbrains.kotlin*"
+        versions: [ ">=2.4" ]
 
   - package-ecosystem: github-actions
     directory: /

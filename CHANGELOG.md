@@ -5,6 +5,12 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/) e i
 
 ## [Unreleased]
 
+### Changed
+- **Librerie:** aggiornate alle versioni più recenti compatibili con Android 16 (API 36), con Kotlin 2.3.21 e Android Gradle Plugin 8.13.2. MapLibre 11.13.5 include HarfBuzz e FreeType per disegnare i testi della mappa: le loro licenze sono nell'app.
+
+### Security
+- **OkHttp 4.12.1:** rifiuta otto certificati non più affidabili (CVE-2026-111943).
+
 ## [0.5.0] - 2026-12-31
 
 ### Changed

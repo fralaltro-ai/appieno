@@ -48,7 +48,7 @@ source .local/env.sh
 ./scripts/teardown-dev-env.sh
 ```
 
-> **Nota JDK:** Gradle 8.11.1 richiede JDK 17 o 21 (non JDK 25+). `scripts/setup-dev-env.sh` rileva automaticamente JDK 17/21 e salva `JAVA_HOME` in `.local/env.sh`.
+> **Nota JDK:** Gradle 8.14.9 richiede JDK 17 o 21 (non JDK 25+). `scripts/setup-dev-env.sh` rileva automaticamente JDK 17/21 e salva `JAVA_HOME` in `.local/env.sh`.
 
 ## Vincoli Architetturali & Privacy (Non Negoziabili)
 1. **Zero Backend & Zero API Key:** nessun server proprietario, nessun login, nessun token.
